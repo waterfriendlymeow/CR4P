@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CR4P: Core Review for Papers</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -130,6 +130,12 @@
     .dm-row { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 16px; border: none; background: none; color: var(--text); font-family: var(--font); text-align: left; cursor: pointer; }
     .dm-row:hover, .dm-row.on { background: var(--surface-hover); }
     .dm-row > div { flex: 1; min-width: 0; } .dm-row strong, .dm-row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dm-row strong { font-size: 14px; } .dm-row small { font-size: 12px; color: var(--muted); }
+    .request-box { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .composer { max-width: 720px; margin-bottom: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .composer textarea { width: 100%; padding: 6px; border: none; background: none; color: var(--text); font: 15px/1.5 var(--font); resize: vertical; }
+    .composer-bar { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .composer-bar .hint { margin-left: auto; } .btn-pill:disabled { opacity: 0.45; cursor: default; }
+    .post-preview { position: relative; display: inline-block; } .post-preview img { display: block; max-width: 100%; max-height: 220px; border-radius: 12px; } .post-preview button { position: absolute; top: 6px; right: 6px; }
+    .post-text { white-space: pre-wrap; margin-top: 2px; } .post-photo { display: block; max-width: 100%; max-height: 460px; margin-top: 8px; border-radius: 12px; }
     .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 99px; background: #d3123f; color: #fff; font-size: 11px; font-weight: 800; }
     .dm-thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .dm-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 700; }
@@ -223,8 +229,42 @@
     .comment-text { font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
     .comment-form { display: flex; gap: 8px; }
     .comment-form input { flex: 1; height: 40px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; }
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--pill-active-bg); color: var(--pill-active-text); padding: 10px 18px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 200; white-space: nowrap; }
+    .toast { max-width: calc(100vw - 32px); position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--pill-active-bg); color: var(--pill-active-text); padding: 10px 18px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 200; white-space: nowrap; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 휴대폰·태블릿: 컴퓨터와 같은 기능을 작은 화면에 맞춘다 */
+    .toast { white-space: normal; text-align: center; border-radius: 18px; }
+    #inlineAiQ { min-width: 0; } #inlineAiQ + .btn-pill { flex-shrink: 0; }
+    @media (max-width: 900px) {
+      .modal-backdrop:has(> .split-modal) { padding: 0; }
+      .modal.split-modal { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: none; border-radius: 0; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)); }
+      .split-modal .modal-head { flex-wrap: nowrap; } .split-modal .modal-head h3 { display: none; } .split-modal .modal-head > div { flex-wrap: nowrap !important; min-width: 0; overflow-x: auto; }
+      .split-body, .split-body.mode-pdf, .split-body.mode-review { grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+      .split-body { grid-template-rows: minmax(0, 46fr) minmax(0, 54fr); gap: 8px; }
+      .split-body.mode-pdf, .split-body.mode-review { grid-template-rows: minmax(0, 1fr); }
+      #pdfDownloadLink { font-size: 0 !important; } #pdfDownloadLink::before { content: "⬇"; font-size: 14px; } .split-modal .segmented button { padding: 7px 9px; font-size: 12px; white-space: nowrap; }
+      .pdf-pane { min-height: 0; } .pdf-tools { padding: 2px 6px; }
+    }
+    @media (max-width: 720px) {
+      header { flex-wrap: nowrap; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; padding-top: max(10px, env(safe-area-inset-top)); }
+      header .header-right { width: auto; flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
+      .header-right .btn-pill, .btn-pill { white-space: nowrap; } #headerNick { display: none; } .profile-chip { padding: 0 6px; }
+      .main-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; justify-content: space-around; max-width: none; border-radius: 0; border-width: 1px 0 0; background: var(--surface); padding: 6px 8px max(6px, env(safe-area-inset-bottom)); }
+      .main-tabs button { flex: 1; min-height: 44px; padding: 6px 4px; font-size: 13px; }
+      main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+      .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+      .search-box { flex-basis: 100%; } .chip-group { min-width: 0; }
+      input:not([type="checkbox"]), select, textarea, .field input:not([type="checkbox"]), .field select, .field textarea, .composer textarea { font-size: 16px; }
+      .chat-view, .dm-view.active { height: calc(100vh - 170px); height: calc(100dvh - 170px - env(safe-area-inset-bottom)); }
+      .field-row { grid-template-columns: 1fr 1fr; } .field-row .field:first-child { grid-column: 1 / -1; }
+      .social-bar { flex-wrap: wrap; } .social-left { gap: 2px; flex-wrap: wrap; } .social-btn { min-height: 36px; padding: 4px 6px; }
+      .card-links { gap: 14px; } .card-links button { min-height: 32px; font-size: 12px; }
+      .page-strip button, .page-arrow { min-width: 40px; height: 40px; } .pdf-num { min-width: 24px; height: 24px; }
+      .profile-head { padding: 16px; gap: 14px; } .profile-actions { width: 100%; } .profile-actions .btn-pill { flex: 1; justify-content: center; min-height: 40px; }
+      .modal { padding: 16px; } .modal:not(.split-modal) { max-height: calc(100dvh - 24px); }
+      .person-card { padding: 12px; }
+    }
+    @media (hover: none) { .thumb:hover { transform: none; box-shadow: none; } }
   </style>
 </head>
 <body>
@@ -235,13 +275,14 @@
       <span class="brand-full">Core Review for Papers</span>
     </div>
     <div class="header-right">
-      <div class="segmented">
+      <div class="segmented main-tabs">
         <button id="tabPapers" class="active" onclick="switchTab('papers')">논문</button>
         <button id="tabPeople" onclick="switchTab('people')">사람들</button>
         <button id="tabDm" onclick="switchTab('dm')">메시지<span class="badge" id="dmBadge" style="display:none;"></span></button>
         <button id="tabChat" onclick="switchTab('chat')">AI 채팅</button>
       </div>
       <button class="btn-pill primary" id="addPdfBtn" onclick="triggerAddPaper()">PDF 넣기</button>
+      <button class="btn-pill" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="btn-icon" onclick="toggleTheme()" title="다크/라이트 모드">☀</button>
       <button class="btn-pill accent" id="loginBtn" onclick="signInWithGitHub()">GitHub 로그인</button>
       <button class="profile-chip" id="profileChip" style="display:none;" onclick="openProfile(currentUser?.id)" title="내 프로필">
@@ -249,7 +290,7 @@
           <span id="headerAvatar">👤</span>
           <span class="status-dot online" id="headerStatusDot"></span>
         </span>
-        <span id="headerNick">익명</span>
+        <span id="headerNick">익명</span><span class="badge" id="requestBadge" style="display:none;"></span>
       </button>
     </div>
   </header>
@@ -288,6 +329,13 @@
     </section>
 
     <section id="profileView" class="profile-view"></section>
+
+    <div id="composer" class="composer" style="display:none;">
+      <textarea id="postText" rows="3" maxlength="1000" placeholder="무슨 논문을 읽고 있나요? 짧은 글이나 사진을 올려보세요." oninput="updateComposer()"></textarea>
+      <div id="postPreviewBox" class="post-preview" style="display:none;"><img id="postPreview" alt="올릴 사진" /><button class="btn-icon" onclick="clearPhoto()" aria-label="사진 빼기">✕</button></div>
+      <div class="composer-bar"><button class="btn-pill" onclick="document.getElementById('photoInput').click()">📷 사진</button><span class="hint" id="postCount">0 / 1000</span><button class="btn-pill primary" id="postBtn" onclick="submitPost()" disabled>올리기</button></div>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="pickPhoto(this)" />
+    </div>
 
     <section id="dmView" class="dm-view">
       <div class="dm-list"><h2>메시지</h2><div id="dmList"></div></div>
@@ -378,7 +426,7 @@
           <!-- 번호별 AI 단락 해석 섹션 -->
           <div class="field" id="transBox" style="background:var(--surface-hover); padding:12px; border-radius:12px; border:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <label style="margin:0; color:var(--text);">단락별 AI 해석 (<span id="transPageLabel">1쪽</span>)</label>
+              <label style="margin:0; color:var(--text);"><span>단락별 AI 해석</span> (<span id="transPageLabel"></span>)</label>
               <div style="display:flex; gap:6px; align-items:center;">
                 <button class="btn-pill primary" style="padding:5px 12px; font-size:12px;" id="translatePageBtn" onclick="translateCurrentPage()">이 페이지 해석</button>
                 <button class="btn-pill" style="padding:5px 12px; font-size:12px;" id="translateAllBtn" onclick="translateAll()">끝까지 해석</button>
@@ -388,7 +436,7 @@
             </div>
           </div>
 
-          <div class="field"><label>논문 제목</label><input type="text" id="editTitle" /></div>
+          <div class="field"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;"><label style="margin:0;">논문 제목</label><button class="btn-pill" id="autofillBtn" style="padding:4px 10px; font-size:11px;" onclick="autofillInfo()">제목·저자 자동으로 채우기</button></div><input type="text" id="editTitle" /></div>
           <div class="field-row">
             <div class="field"><label>논문 저자 (실제 저자)</label><input type="text" id="editAuthors" placeholder="예: Vaswani et al." /></div>
             <div class="field"><label>읽은 쪽</label><input type="number" id="editCurrent" min="0" /></div>
@@ -465,6 +513,11 @@
       </div>
 
       <div class="field">
+        <div style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="accountPrivate" style="width:auto;" /><label for="accountPrivate" style="margin:0; cursor:pointer; color:var(--text);">🔒 비공개 계정</label></div>
+        <div class="hint" style="margin-top:4px;">켜면 내가 승인한 팔로워만 내 리포스트, 소식, 팔로잉·팔로워 목록을 볼 수 있어요. 올린 논문과 댓글은 그대로 공개되고, 논문은 하나씩 비공개로 바꿀 수 있어요.</div>
+      </div>
+
+      <div class="field">
         <label>내 기본 AI 제공자</label>
         <select id="aiProvider">
           <option value="local">Local (API 키 없이 기본 응답)</option>
@@ -475,12 +528,16 @@
       </div>
       <div class="field">
         <label>모델 이름</label>
-        <input type="text" id="aiModel" placeholder="예: gemini-3.8-flash / gpt-4o-mini / claude-3-5-sonnet-latest" />
+        <input type="text" id="aiModel" list="modelList" autocomplete="off" placeholder="예: gemini-3.8-flash / gpt-4o-mini / claude-3-5-sonnet-latest" />
       </div>
       <div class="field">
         <label>API Key (내 브라우저에만 임시 저장)</label>
         <input type="password" id="aiApiKey" placeholder="API 키 입력" autocomplete="off" />
       </div>
+      <datalist id="modelList"></datalist>
+      <div><button class="btn-pill" onclick="loadModels()">Gemini 모델 목록 보기</button>
+        <div class="hint" id="modelHint" style="margin-top:6px;">무료 한도를 다 썼다면 다른 모델을 골라보세요. 한도는 모델마다 따로예요.</div>
+        <div id="modelChoices" class="chip-group" style="margin-top:8px;"></div></div>
       <div class="modal-actions">
         <button class="btn-pill danger" onclick="deleteApiKeyNow()">키 삭제</button>
         <div style="display:flex; gap:8px;">
@@ -502,6 +559,281 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
+    /* ---------- 한국어 / English ---------- */
+    let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
+    const EN = {
+      "+ 팔로우": "+ Follow",
+      "+ 팔로우 요청": "+ Request to follow",
+      "1분 한도에 걸려서 {0}초 뒤에 이어서 할게요.": "Hit the per-minute limit. Continuing in {0} seconds.",
+      "<b>PDF 넣기</b>로 첫 논문을 올려보세요!": "Upload your first paper with <b>Add PDF</b>!",
+      "<b>사람들</b> 탭에서 친구를 찾아보세요!": "Find friends in the <b>People</b> tab!",
+      "<b>사람들</b> 탭에서 친구를 팔로우해 보세요!": "Follow friends in the <b>People</b> tab!",
+      "<b>이 페이지 해석</b>을 누르면 원문 단락에 번호가 붙고, 같은 번호의 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다. 원문 단락과 해석은 서로 눌러서 오갈 수 있어요.": "Press <b>Explain this page</b> to number the paragraphs. Matching explanations and <b>In short:</b> summaries appear here. Click a paragraph or an explanation to jump between them.",
+      "AI 논문 보조 채팅 (나만 보임)": "AI paper assistant (only you can see this)",
+      "AI 사용 한도를 넘었어요. 1분쯤 뒤에 다시 하거나, 설정에서 다른 모델을 골라보세요.": "You've reached the AI usage limit. Try again in about a minute, or pick another model in settings.",
+      "AI 서버가 혼잡해요. 잠시 후 다시 시도해 주세요.": "The AI server is busy. Please try again shortly.",
+      "AI 요청 실패 ({0}) {1}": "AI request failed ({0}) {1}",
+      "AI 채팅": "AI chat",
+      "API Key (내 브라우저에만 임시 저장)": "API key (kept temporarily in this browser only)",
+      "API 키 입력": "Enter your API key",
+      "API 키가 삭제되었습니다.": "API key deleted.",
+      "CR4P에 GitHub 로그인한 친구들이 여기에 자동으로 나타납니다.": "Friends who sign in to CR4P with GitHub appear here automatically.",
+      "DB에 저장": "Save",
+      "DB에 저장되었습니다!": "Saved!",
+      "Gemini 모델 목록 보기": "Show Gemini models",
+      "Gemini를 고르고 API 키를 먼저 넣어주세요.": "Choose Gemini and enter your API key first.",
+      "GitHub 로그인": "Sign in with GitHub",
+      "GitHub 연동됨": "Connected to GitHub",
+      "GitHub 유저": "GitHub user",
+      "Google (Gemini - 무료 티어 있음)": "Google (Gemini, free tier available)",
+      "Local (API 키 없이 기본 응답)": "Local (basic replies, no API key)",
+      "Local (데모)": "Local (demo)",
+      "PDF 넣기": "Add PDF",
+      "PDF 다운로드": "Download PDF",
+      "PDF 원본 파일이 있는 논문만 해석할 수 있어요.": "Only papers with a PDF file can be explained.",
+      "PDF를 불러오지 못했습니다: {0}": "Couldn't load the PDF: {0}",
+      "PDF를 아직 불러오는 중이에요.": "The PDF is still loading.",
+      "PDF에서 짐작한 정보예요. 맞는지 확인하고 저장해 주세요.": "This is a best guess from the PDF. Please check it, then save.",
+      "[Local 데모 모드] 프로필 설정에서 Gemini, OpenAI, 또는 Claude API 키를 입력하면 실제 AI 답변을 받을 수 있어요.": "[Local demo mode] Enter a Gemini, OpenAI or Claude API key in your profile settings to get real AI answers.",
+      "{0} / {1}쪽": "Page {0} of {1}",
+      "{0}님이 논문을 리포스트했어요": "{0} reposted a paper",
+      "{0}님이 논문을 올렸어요": "{0} uploaded a paper",
+      "{0}님이 댓글을 남겼어요": "{0} commented",
+      "{0}번 해석 보기": "Show explanation {0}",
+      "{0}분 전": "{0}m ago",
+      "{0}시간 전": "{0}h ago",
+      "{0}일 전": "{0}d ago",
+      "{0}쪽": "Page {0}",
+      "{0}쪽 다시 해석": "Redo page {0}",
+      "{0}쪽 해석": "Explain page {0}",
+      "{0}쪽 해석 중...": "Explaining page {0}...",
+      "{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.": "Stopped at page {0}. Press again to continue.",
+      "{0}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.": "Explaining page {0} paragraph by paragraph... Feel free to look at other pages.",
+      "↻ 리포스트했어요! 내 프로필에서 볼 수 있어요.": "↻ Reposted! You can find it on your profile.",
+      "⚫ 비활성화": "⚫ Offline",
+      "⚫ 비활성화 (오프라인 표시)": "⚫ Offline (appear offline)",
+      "✉ {0}님의 새 메시지": "✉ New message from {0}",
+      "⬇ 새 창 / 다운로드": "⬇ Open / download",
+      "거절": "Decline",
+      "결과": "Result",
+      "결론": "Conclusion",
+      "계정 공개 설정을 바꾸지 못했어요: {0}": "Couldn't change account privacy: {0}",
+      "공식 정보로 채웠어요. 저장을 눌러주세요.": "Filled in from official records. Press Save to keep it.",
+      "그림": "Figure",
+      "글이나 논문을 올리면 여기에 보여요.": "Posts and papers will show up here.",
+      "끝까지 해석": "Explain to the end",
+      "끝까지 해석했어요!": "All pages explained!",
+      "나": "You",
+      "나:": "You:",
+      "나란히": "Side by side",
+      "내 계정 & 상태 설정": "Account & status",
+      "내 기본 AI 제공자": "Default AI provider",
+      "내 소식": "Mine",
+      "내 업로드": "My upload",
+      "내 프로필": "My profile",
+      "내가 올린": "My uploads",
+      "논문": "Papers",
+      "논문 원문 {0}쪽": "Paper, page {0}",
+      "논문 원문 · 해석": "Paper · Explanation",
+      "논문 저자 (실제 저자)": "Paper authors",
+      "논문 제목": "Paper title",
+      "논문 제목, 저자, 카테고리, #태그 찾기": "Search title, author, category or #tag",
+      "논문 카드의 ↻ 버튼을 누르면 여기에 모여요.": "Papers you repost with ↻ are collected here.",
+      "논문을 올리려면 먼저 GitHub 로그인을 해주세요!": "Sign in with GitHub to upload a paper!",
+      "닉네임으로 친구 찾기": "Find friends by nickname",
+      "다시 해석": "Redo",
+      "다음 쪽": "Next page",
+      "다크/라이트 모드": "Dark/light mode",
+      "단락별 AI 해석": "AI explanation",
+      "닫기": "Close",
+      "대화를 시작해 보세요": "Start a conversation",
+      "대화할 사람을 골라주세요.": "Choose someone to talk to.",
+      "댓글": "Comments",
+      "댓글 오류: {0}": "Comment error: {0}",
+      "등록": "Post",
+      "등록했어요! 제목과 저자가 맞는지 확인해 주세요.": "Uploaded! Please check the title and authors.",
+      "등록했어요! 제목과 저자를 공식 정보로 채웠어요.": "Uploaded! Title and authors filled in from official records.",
+      "로그아웃": "Sign out",
+      "로그아웃되었습니다.": "Signed out.",
+      "로그인 오류: {0}": "Sign-in error: {0}",
+      "로그인 후 누를 수 있어요!": "Sign in to do this!",
+      "로그인 후 댓글을 작성할 수 있어요!": "Sign in to comment!",
+      "로그인 후 메시지를 보낼 수 있어요!": "Sign in to send messages!",
+      "로그인 후 팔로우할 수 있어요!": "Sign in to follow people!",
+      "로그인하면 메시지를 볼 수 있어요.": "Sign in to see your messages.",
+      "리포스트": "Reposts",
+      "리포스트를 취소했어요.": "Repost removed.",
+      "멈추기 ({0}쪽 남음)": "Stop ({0} pages left)",
+      "메모": "Notes",
+      "메시지": "Messages",
+      "메시지 보내기": "Write a message",
+      "메시지를 보내지 못했어요: {0}": "Couldn't send the message: {0}",
+      "모델 목록을 불러오지 못했어요: {0}": "Couldn't load the model list: {0}",
+      "모델 이름": "Model name",
+      "모두": "All",
+      "목록으로": "Back to list",
+      "무료 한도를 다 썼다면 다른 모델을 골라보세요. 한도는 모델마다 따로예요.": "Out of free quota? Try another model. Each model has its own limit.",
+      "무슨 논문을 읽고 있나요? 짧은 글이나 사진을 올려보세요.": "What are you reading? Share a short note or a photo.",
+      "문제": "Problem",
+      "방금": "just now",
+      "방법": "Method",
+      "배경": "Background",
+      "북마크 해제": "Bookmark removed",
+      "비공개 계정": "Private account",
+      "사람들": "People",
+      "사진 빼기": "Remove photo",
+      "사진을 불러오지 못했어요.": "Couldn't load the photo.",
+      "삭제": "Delete",
+      "삭제 오류: {0}": "Delete error: {0}",
+      "삭제되었습니다.": "Deleted.",
+      "상태 · AI 설정": "Status & AI settings",
+      "상태와 설정이 저장되었습니다!": "Status and settings saved!",
+      "새 논문을 올리면 여기에 보여요.": "New papers will show up here.",
+      "생각하는 중...": "Thinking...",
+      "선택된 해시태그:": "Selected tag:",
+      "소식": "News",
+      "소식 사진": "Post photo",
+      "소식을 올렸어요!": "Posted!",
+      "소식을 올리지 못했어요: {0}": "Couldn't post: {0}",
+      "수정": "Edit",
+      "쉽게:": "In short:",
+      "승인": "Accept",
+      "아직 댓글이 없습니다.": "No comments yet.",
+      "아직 리포스트한 논문이 없어요": "No reposts yet",
+      "아직 새 소식이 없어요": "No news yet",
+      "아직 올린 논문이 없어요": "No papers yet",
+      "아직 팔로우한 사람이 없어요": "Not following anyone yet",
+      "아직 팔로워가 없어요": "No followers yet",
+      "아직 표시할 사용자가 없습니다": "No users to show yet",
+      "아직 해석하지 않은 쪽이에요.": "This page hasn't been explained yet.",
+      "업로드 중...": "Uploading...",
+      "여기서 나눈 대화는 다른 사람에게 보이지 않습니다. 등록된 논문 리뷰를 바탕으로 요약, 질문, 비교 분석을 도와드립니다.": "Other people can't see this chat. I can summarize, answer questions and compare papers using the reviews on this site.",
+      "연구자 & 친구": "Researchers & friends",
+      "예: Vaswani et al.": "e.g. Vaswani et al.",
+      "예: gemini-3.8-flash / gpt-4o-mini / claude-3-5-sonnet-latest": "e.g. gemini-3.8-flash / gpt-4o-mini / claude-3-5-sonnet-latest",
+      "예: 핵심 기여 3줄 요약해줘": "e.g. Summarize the key contributions in 3 lines",
+      "오류: {0}": "Error: {0}",
+      "오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 논문을 공유해 보세요!": "Press <b>Add PDF</b> at the top right to share your first paper!",
+      "올리기": "Post",
+      "올리는 중...": "Posting...",
+      "올린 논문": "Papers",
+      "올린 사람:": "Uploaded by",
+      "요약 없음": "No summary",
+      "요청함 ✓": "Requested ✓",
+      "원래 크기로": "Reset zoom",
+      "원문만": "Paper",
+      "이 논문으로 AI에게 바로 질문하기 (나만 보임)": "Ask AI about this paper (only you can see this)",
+      "이 논문을 삭제할까요?": "Delete this paper?",
+      "이 모델의 오늘 무료 한도를 다 썼어요. 한도는 한국 시간 오후 4~5시쯤 다시 채워져요. 지금 계속하려면 내 프로필 → 상태 · AI 설정에서 다른 모델을 골라보세요.": "You've used up today's free quota for this model. It resets at midnight Pacific time. To continue now, pick another model in My profile → Status & AI settings.",
+      "이 사진은 열 수 없어요. 다른 사진을 골라주세요.": "This photo can't be opened. Please choose another one.",
+      "이 소식을 삭제할까요?": "Delete this post?",
+      "이 쪽까지만 하고 멈춰요": "Stopping after this page",
+      "이 팔로워를 삭제할까요?": "Remove this follower?",
+      "이 페이지 해석": "Explain this page",
+      "이 페이지에서 추출할 텍스트가 없습니다.": "There's no text to extract on this page.",
+      "이전 쪽": "Previous page",
+      "익명": "Anonymous",
+      "읽은 쪽": "Page read",
+      "읽음": "Read",
+      "자유 메모 / 질문": "Notes / questions",
+      "저자": "Authors",
+      "저자 미입력": "No authors entered",
+      "저자: {0}": "Author: {0}",
+      "저자: 미입력": "Author: not entered",
+      "저장": "Save",
+      "저장 오류: {0}": "Save error: {0}",
+      "저장되었습니다!": "Saved!",
+      "저장된 PDF 원본이 없습니다.": "No PDF file is saved.",
+      "전송": "Send",
+      "전체": "All",
+      "전체 쪽": "Total pages",
+      "제1저자: {0} 외 {1}명": "First author: {0} + {1} more",
+      "제목 순": "By title",
+      "제목·저자 자동으로 채우기": "Autofill title & authors",
+      "제목을 찾지 못했어요. 직접 입력해 주세요.": "Couldn't find the title. Please type it in.",
+      "지원되지 않는 제공자입니다.": "Unsupported provider.",
+      "진행": "Progress",
+      "진행률 높은 순": "Most progress",
+      "질문": "Ask",
+      "질문을 입력하고 Enter...": "Type a question and press Enter...",
+      "참고": "Note",
+      "처음 화면": "Home",
+      "첫 글을 올리거나, 사람들을 팔로우해 보세요.": "Write your first post, or follow some people.",
+      "첫 메시지를 보내보세요. 이 대화는 두 사람에게만 보여요.": "Send the first message. Only the two of you can see this conversation.",
+      "최신 순": "Newest",
+      "축소": "Zoom out",
+      "취소": "Cancel",
+      "카테고리": "Category",
+      "카테고리 없음": "No category",
+      "켜면 내가 승인한 팔로워만 내 리포스트, 소식, 팔로잉·팔로워 목록을 볼 수 있어요. 올린 논문과 댓글은 그대로 공개되고, 논문은 하나씩 비공개로 바꿀 수 있어요.": "When on, only followers you accept can see your reposts, posts, and following/follower lists. Papers you upload and comments stay public. You can make each paper private separately.",
+      "키 삭제": "Delete key",
+      "팔로우 관계가 아니라서 새 메시지는 보낼 수 없어요.": "You can't send new messages because neither of you follows the other.",
+      "팔로우 요청 {0}": "Follow requests: {0}",
+      "팔로우 요청을 보냈어요. 승인되면 여기서 볼 수 있어요.": "Request sent. You'll see this once it's accepted.",
+      "팔로우 요청을 취소했어요.": "Follow request canceled.",
+      "팔로우 요청이 승인되면 리포스트, 소식, 팔로우 목록을 볼 수 있어요.": "Reposts, news and follow lists are visible once your follow request is accepted.",
+      "팔로우를 요청했어요. 상대가 승인하면 소식을 볼 수 있어요.": "Follow requested. You'll see their news once they accept.",
+      "팔로우를 취소했습니다.": "Unfollowed.",
+      "팔로우하거나 나를 팔로우한 사람과 대화할 수 있어요. <b>사람들</b> 탭에서 친구를 찾아보세요!": "You can message people you follow or who follow you. Find friends in the <b>People</b> tab!",
+      "팔로우하면 메시지를 보낼 수 있어요!": "Follow them to send a message!",
+      "팔로우했습니다!": "Followed!",
+      "팔로워": "Followers",
+      "팔로잉": "Following",
+      "팔로잉 ✓": "Following ✓",
+      "페이지 바로가기": "Page shortcuts",
+      "표시할 논문이 없습니다": "No papers to show",
+      "프로필을 찾을 수 없어요.": "Profile not found.",
+      "필터 해제 ✕": "Clear filter ✕",
+      "한줄평이나 질문을 남겨보세요...": "Leave a short review or a question...",
+      "해석 있음": "explained",
+      "해석 중...": "Explaining...",
+      "해석만": "Explanation",
+      "해석을 멈췄어요.": "Stopped explaining.",
+      "해석하는 중...": "Explaining...",
+      "해석한 쪽": "Pages explained",
+      "해시태그 (쉼표로 구분)": "Tags (separated by commas)",
+      "핵심 요약": "Key summary",
+      "핵심 요약 (Core)": "Key summary (Core)",
+      "확대": "Zoom in",
+      "활동 상태 (다른 친구들에게 표시됩니다)": "Status (visible to others)",
+      "📋 복사 완료!": "📋 Copied!",
+      "📋 요약 복사": "📋 Copy summary",
+      "📷 사진": "📷 Photo",
+      "🔒 나만 보기 (비공개)": "🔒 Only me (private)",
+      "🔒 비공개 계정": "🔒 Private account",
+      "🔒 비공개 계정이에요": "🔒 This account is private",
+      "🔖 북마크": "🔖 Bookmarks",
+      "🔖 북마크 저장": "🔖 Bookmarked",
+      "🔥 인기 순": "🔥 Popular",
+      "🟡 자리비움": "🟡 Away",
+      "🟢 활성화": "🟢 Online",
+      "🟢 활성화 (온라인)": "🟢 Online"
+    };
+    const T = (ko, ...a) => (lang === "en" ? EN[ko] ?? ko : ko).replace(/\{(\d)\}/g, (_, i) => a[i]);
+    const locale = () => lang === "en" ? "en-US" : "ko-KR";
+    // 처음 HTML에 적힌 문구만 등록해 둔다. 사용자가 쓴 글은 바꾸지 않는다
+    const staticText = [];
+    (function collect(el) {
+      for (const n of el.childNodes) {
+        if (n.nodeType === 3 && EN[n.data.trim()]) { const ko = n.data.trim(); staticText.push(() => { n.data = n.data.replace(/\S[\s\S]*\S|\S/, () => T(ko)); }); }
+        if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.tagName)) continue;
+        for (const at of ["placeholder", "title", "aria-label"]) { const ko = n.getAttribute(at); if (EN[ko]) staticText.push(() => n.setAttribute(at, T(ko))); }
+        collect(n);
+      }
+    })(document.body);
+    function applyLang() {
+      document.documentElement.lang = lang;
+      staticText.forEach(f => f());
+      const b = document.getElementById("langBtn"); b.textContent = lang === "en" ? "한국어" : "EN"; b.title = b.ariaLabel = lang === "en" ? "한국어로 보기" : "View in English";
+    }
+    function toggleLang() {
+      lang = lang === "en" ? "ko" : "en"; localStorage.setItem("cr4p_lang", lang);
+      applyLang(); updateAuthUI(); renderGrid(); renderPeople(); renderDM(); updateComposer();
+      if (commentingId) openComments(commentingId);
+      if (editingId) { drawPageBar(); renderParagraphs(); drawPdfPage(); }
+    }
+    applyLang();
+
     let currentUser = null, myStatus = "online", papers = [], profiles = [], myFollowingIds = [], commentsMap = {};
     let bookmarkedIds = JSON.parse(localStorage.getItem("cr4p_bookmarks") || "[]");
     let scopeFilter = "all", tagFilter = "", editingId = null, commentingId = null;
@@ -509,7 +841,7 @@
 
     function getApiKey() { return sessionStorage.getItem("cr4p_api_key_session") || ""; }
     function saveApiKey(k) { if (k) sessionStorage.setItem("cr4p_api_key_session", k); else sessionStorage.removeItem("cr4p_api_key_session"); }
-    function deleteApiKeyNow() { sessionStorage.removeItem("cr4p_api_key_session"); document.getElementById("aiApiKey").value = ""; showToast("API 키가 삭제되었습니다."); }
+    function deleteApiKeyNow() { sessionStorage.removeItem("cr4p_api_key_session"); document.getElementById("aiApiKey").value = ""; showToast(T("API 키가 삭제되었습니다.")); }
     function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2200); }
     function toggleTheme() { const h = document.documentElement; h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
 
@@ -539,20 +871,21 @@
     /* ---------- PDF 원문 보기 ---------- */
     const $id = id => document.getElementById(id);
     const KINDS = ["배경", "문제", "방법", "결과", "결론", "그림", "참고"];
-    const PARA_HINT = `<div class="hint"><b>이 페이지 해석</b>을 누르면 원문 단락에 번호가 붙고, 같은 번호의 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다. 원문 단락과 해석은 서로 눌러서 오갈 수 있어요.<div class="kind-legend">${KINDS.map(k => `<span class="para-kind k-${k}">${k}</span>`).join("")}</div></div>`;
+    const paraHint = () => `<div class="hint">${T("<b>이 페이지 해석</b>을 누르면 원문 단락에 번호가 붙고, 같은 번호의 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다. 원문 단락과 해석은 서로 눌러서 오갈 수 있어요.")}<div class="kind-legend">${KINDS.map(k => `<span class="para-kind k-${k}">${T(k)}</span>`).join("")}</div></div>`;
     let pdfDoc = null, pdfTask = null, curPage = 1, pdfZoom = 100, drawNo = 0, drawTask = null;
     let viewMode = "split";
     let transBusy = null;                 // 해석 중인 { id, page }
     const transCache = {};                // transCache[논문 id][쪽] = { cards } | { raw } | { error }
-    const transKey = id => "cr4p_trans_" + id;
+    // 한국어 해석과 영어 해석은 따로 저장한다
+    const transKey = (id, l = lang) => "cr4p_trans_" + id + (l === "en" ? "_en" : "");
     // 해석은 이 브라우저에 저장해 새로고침해도 남긴다
-    const pageCache = id => transCache[id] ??= (() => { try { return JSON.parse(localStorage.getItem(transKey(id))) || {}; } catch (e) { return {}; } })();
-    function saveTrans(id) {
-      const done = Object.fromEntries(Object.entries(pageCache(id)).filter(([, v]) => v.cards));
-      try { localStorage.setItem(transKey(id), JSON.stringify(done)); } catch (e) {}
+    const pageCache = (id, l = lang) => transCache[transKey(id, l)] ??= (() => { try { return JSON.parse(localStorage.getItem(transKey(id, l))) || {}; } catch (e) { return {}; } })();
+    function saveTrans(id, l) {
+      const done = Object.fromEntries(Object.entries(pageCache(id, l)).filter(([, v]) => v.cards));
+      try { localStorage.setItem(transKey(id, l), JSON.stringify(done)); } catch (e) {}
     }
     const kindOf = c => KINDS.includes(c.kind) ? c.kind : "배경";
-    let transAll = null;                  // "끝까지 해석" 진행 중이면 { stop }
+    let transAll = null;                  // T("끝까지 해석") 진행 중이면 { stop }
     const pageTotal = () => pdfDoc?.numPages || Math.max(1, Number(papers.find(x => x.id === editingId)?.total_pages) || 1);
 
     async function loadPdf(p) {
@@ -566,7 +899,7 @@
       } catch (e) {
         if (task !== pdfTask) return;
         $id("pdfScroll").style.display = $id("pdfTools").style.display = "none";
-        $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = "PDF를 불러오지 못했습니다: " + e.message;
+        $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = T("PDF를 불러오지 못했습니다: {0}", e.message);
       }
     }
     function closePdf() {
@@ -585,7 +918,7 @@
     function drawPageBar(scroll) {
       const total = pageTotal(), done = pageCache(editingId), strip = $id("pageStrip");
       strip.innerHTML = Array.from({ length: total }, (_, i) => i + 1).map(n =>
-        `<button class="${n === curPage ? "on" : ""} ${transBusy?.id === editingId && transBusy.page === n ? "busy" : ""} ${done[n]?.cards ? "done" : ""}" onclick="goPage(${n})" aria-label="${n}쪽${done[n]?.cards ? ", 해석 있음" : ""}"${n === curPage ? ' aria-current="page"' : ""}>${n}</button>`).join("");
+        `<button class="${n === curPage ? "on" : ""} ${transBusy?.id === editingId && transBusy.page === n ? "busy" : ""} ${done[n]?.cards ? "done" : ""}" onclick="goPage(${n})" aria-label="${T("{0}쪽", n)}${done[n]?.cards ? ", " + T("해석 있음") : ""}"${n === curPage ? ' aria-current="page"' : ""}>${n}</button>`).join("");
       $id("pageCount").textContent = `${curPage} / ${total}`;
       $id("pagePrev").disabled = curPage <= 1; $id("pageNext").disabled = curPage >= total;
       const on = strip.querySelector(".on");
@@ -611,7 +944,7 @@
       const words = await page.getTextContent();
       if (no !== drawNo) return;
       const cv = $id("pdfCanvas"); cv.width = off.width; cv.height = off.height;
-      cv.getContext("2d").drawImage(off, 0, 0); cv.setAttribute("aria-label", `논문 원문 ${n}쪽`);
+      cv.getContext("2d").drawImage(off, 0, 0); cv.setAttribute("aria-label", T("논문 원문 {0}쪽", n));
       const layer = $id("pdfText"); layer.innerHTML = ""; layer.style.setProperty("--scale-factor", scale);
       pdfjsLib.renderTextLayer({ textContentSource: words, container: layer, viewport: page.getViewport({ scale }) });
     }
@@ -626,22 +959,41 @@
         if (it.str.trim() && Math.abs(t[1]) <= 0.1) {      // 세로로 누운 글자(arXiv 표시 등)는 뺀다
           const box = { x: t[4], y: t[5] - h * 0.85, r: t[4] + it.width, b: t[5] + h * 0.3 };
           if (line && (Math.abs(t[5] - line.base) > Math.max(h, line.h) * 1.2 || box.x < line.x - 2)) line = null;
-          if (!line) lines.push(line = { text: "", base: t[5], h, ...box });
+          if (!line) lines.push(line = { text: "", base: t[5], h, size: 0, ...box });
+          line.size = Math.max(line.size, h);
           line.x = Math.min(line.x, box.x); line.y = Math.min(line.y, box.y); line.r = Math.max(line.r, box.r); line.b = Math.max(line.b, box.b);
         }
         if (line) line.text += it.str;
         if (it.hasEOL) line = null;
       }
-      return lines.map(l => ({ text: l.text.trim(), x: l.x / view.width, y: l.y / view.height, w: (l.r - l.x) / view.width, h: (l.b - l.y) / view.height }));
+      return lines.map(l => ({ text: l.text.trim(), size: l.size, x: l.x / view.width, y: l.y / view.height, w: (l.r - l.x) / view.width, h: (l.b - l.y) / view.height }));
     }
 
     async function translatePage(p, doc, page) {
-      const cache = pageCache(p.id);
+      const l = lang, cache = pageCache(p.id, l);
       transBusy = { id: p.id, page }; drawPageBar(); renderParagraphs();
       try {
         const lines = await pageLines(doc, page);
-        if (!lines.length) throw new Error("이 페이지에서 추출할 텍스트가 없습니다.");
-        const prompt = `너는 AI/CS 논문을 쉽고 정확하게 풀어주는 연구 조교야.
+        if (!lines.length) throw new Error(T("이 페이지에서 추출할 텍스트가 없습니다."));
+        const source = lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n");
+        const prompt = l === "en" ? `You are a research assistant who explains AI/CS papers clearly and accurately.
+Below is page ${page} of the paper "${p.title}". Each line starts with a line number (L1, L2...).
+
+Rules:
+1. Split the text into meaningful units (paragraphs, figure captions) in reading order, and output each one in exactly this format:
+[1] One-line title
+LINES: Lstart-Lend (the source lines this item covers; items must not overlap)
+TYPE: (exactly one of background, problem, method, result, conclusion, figure, note)
+EXPLAIN: (explain the paragraph in clear, natural English, keeping its reasoning and nuance; do not copy it word for word)
+EASY: (1-2 sentences a beginner would understand at a glance)
+
+2. Use one item per body paragraph and do not skip any. Group scattered text inside a figure into one item.
+3. Keep technical terms, model names, formulas and abbreviations exactly as written.
+4. TYPE guide. problem: limits of earlier work or the question asked. method: the proposed approach, architecture or experimental setup. result: measurements and comparisons. conclusion: takeaways, limitations, future work. figure: figures, tables and their captions. background: known facts and related work. note: authors, footnotes, references.
+5. Do not mention line numbers in the explanation. Start directly with [1], with no greeting.
+
+Text:
+${source}` : `너는 AI/CS 논문을 쉽고 정확하게 풀어주는 연구 조교야.
 아래는 논문 "${p.title}"의 ${page}쪽 원문이야. 줄마다 앞에 줄 번호(L1, L2...)가 붙어 있어.
 
 규칙:
@@ -658,13 +1010,13 @@
 5. 해석에는 줄 번호를 쓰지 말고, 군더더기 인사말 없이 바로 [1]부터 시작해.
 
 원문:
-${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
+${source}`;
         const text = await callAI(prompt), cards = parseParagraphs(text, lines);
         cache[page] = cards.length ? { cards } : { raw: text };
-        saveTrans(p.id);
+        saveTrans(p.id, l);
       } catch (e) {
         if (doc === pdfDoc && !cache[page]?.cards) cache[page] = { error: e.message };
-        else if (doc === pdfDoc) showToast("오류: " + e.message);
+        else if (doc === pdfDoc) showToast(T("오류: {0}", e.message));
         return false;
       } finally {
         transBusy = null;
@@ -675,8 +1027,8 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
 
     function readyPaper() {
       const p = papers.find(x => x.id === editingId);
-      if (!p || !p.pdf_url) { showToast("PDF 원본 파일이 있는 논문만 해석할 수 있어요."); return null; }
-      if (!pdfDoc) { showToast("PDF를 아직 불러오는 중이에요."); return null; }
+      if (!p || !p.pdf_url) { showToast(T("PDF 원본 파일이 있는 논문만 해석할 수 있어요.")); return null; }
+      if (!pdfDoc) { showToast(T("PDF를 아직 불러오는 중이에요.")); return null; }
       return p;
     }
     async function translateCurrentPage() {
@@ -697,27 +1049,29 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       if (!editingId) return;
       drawPageBar(); renderParagraphs();
       if (doc !== pdfDoc) return;
-      showToast(failed ? `${failed}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.` : job.stop ? "해석을 멈췄어요." : "끝까지 해석했어요!");
+      showToast(failed ? T("{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.", failed) : job.stop ? T("해석을 멈췄어요.") : T("끝까지 해석했어요!"));
     }
 
+    const KIND_EN = { background: "배경", problem: "문제", method: "방법", result: "결과", conclusion: "결론", figure: "그림", note: "참고" };
     function parseParagraphs(text, lines) {
       const src = "\n" + text.replace(/\r/g, "").replace(/\*\*/g, "");
-      return src.split(/\n(?=[ \t]*\[\d+\][^\n]*\n\s*(?:줄|종류|해석)\s*:)/).slice(1).map(blk => {
+      return src.split(/\n(?=[ \t]*\[\d+\][^\n]*\n\s*(?:줄|종류|해석|LINES|TYPE|EXPLAIN)\s*:)/).slice(1).map(blk => {
         const [, title, rest] = blk.match(/^\s*\[\d+\]\s*([^\n]*)\n([\s\S]*)$/);
-        const range = rest.match(/^\s*줄\s*:\s*L?(\d+)(?:\s*[-~–]\s*L?(\d+))?/);
-        const easy = rest.match(/\n\s*쉽게\s*:\s*([\s\S]*)$/);
-        const kind = KINDS.find(k => (rest.match(/^\s*종류\s*:\s*([^\n]*)/m)?.[1] || "").includes(k)) || "배경";
-        const body = (easy ? rest.slice(0, easy.index) : rest).replace(/^(?:\s*(?:줄|종류)\s*:[^\n]*\n?)+/, "").replace(/^\s*해석\s*:\s*/, "").trim();
+        const range = rest.match(/^\s*(?:줄|LINES)\s*:\s*L?(\d+)(?:\s*[-~–]\s*L?(\d+))?/m);
+        const easy = rest.match(/\n\s*(?:쉽게|EASY)\s*:\s*([\s\S]*)$/);
+        const type = (rest.match(/^\s*(?:종류|TYPE)\s*:\s*([^\n]*)/m)?.[1] || "").toLowerCase();
+        const kind = KINDS.find(k => type.includes(k)) || KIND_EN[Object.keys(KIND_EN).find(k => type.includes(k))] || "배경";
+        const body = (easy ? rest.slice(0, easy.index) : rest).replace(/^(?:\s*(?:줄|종류|LINES|TYPE)\s*:[^\n]*\n?)+/, "").replace(/^\s*(?:해석|EXPLAIN)\s*:\s*/, "").trim();
         const from = range ? Number(range[1]) : 0, to = range ? Number(range[2] || range[1]) : -1;
-        return { title: title.trim(), kind, body, easy: easy ? easy[1].trim() : "", boxes: from >= 1 && to >= from ? lines.slice(from - 1, to) : [] };
+        return { title: title.trim(), kind, body, easy: easy ? easy[1].trim() : "", boxes: from >= 1 && to >= from ? lines.slice(from - 1, to).map(({ x, y, w, h }) => ({ x, y, w, h })) : [] };
       });
     }
 
     function paraCard(c, i, act) {
       return `<div class="para-card k-${kindOf(c)}" data-i="${i}" tabindex="0" onclick="${act}" onkeydown="if(event.key==='Enter') ${act};">
-          <div class="para-head"><span class="para-num">${i + 1}</span><span class="para-kind">${kindOf(c)}</span><span>${escapeHtml(c.title)}</span></div>
+          <div class="para-head"><span class="para-num">${i + 1}</span><span class="para-kind">${T(kindOf(c))}</span><span>${escapeHtml(c.title)}</span></div>
           <div class="para-body">${escapeHtml(c.body)}</div>
-          ${c.easy ? `<div class="para-easy"><b>쉽게:</b> ${escapeHtml(c.easy)}</div>` : ""}
+          ${c.easy ? `<div class="para-easy"><b>${T("쉽게:")}</b> ${escapeHtml(c.easy)}</div>` : ""}
         </div>`;
     }
     // "해석만"에서 해석을 누르면 나란히 보기로 바꾸고 원문의 그 단락으로 간다
@@ -735,32 +1089,32 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       btn.disabled = Boolean(transBusy || transAll);
       all.style.display = transAll || left ? "" : "none";
       all.disabled = Boolean(transAll ? transAll.stop : transBusy);
-      all.textContent = transAll ? (transAll.stop ? "이 쪽까지만 하고 멈춰요" : `멈추기 (${left}쪽 남음)`) : "끝까지 해석";
-      btn.textContent = here ? "해석 중..." : transBusy ? `${transBusy.page}쪽 해석 중...` : r?.cards ? "다시 해석" : "이 페이지 해석";
+      all.textContent = transAll ? (transAll.stop ? T("이 쪽까지만 하고 멈춰요") : T("멈추기 ({0}쪽 남음)", left)) : T("끝까지 해석");
+      btn.textContent = here ? T("해석 중...") : transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? T("다시 해석") : T("이 페이지 해석");
       nums.innerHTML = $id("pdfHl").innerHTML = "";
       const only = viewMode === "review" && Boolean(papers.find(x => x.id === editingId)?.pdf_url);
-      $id("transPageLabel").textContent = only ? "전체" : curPage + "쪽";
+      $id("transPageLabel").textContent = only ? T("전체") : T("{0}쪽", curPage);
       if (only) {
-        btn.textContent = transBusy ? `${transBusy.page}쪽 해석 중...` : r?.cards ? `${curPage}쪽 다시 해석` : `${curPage}쪽 해석`;
+        btn.textContent = transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? T("{0}쪽 다시 해석", curPage) : T("{0}쪽 해석", curPage);
         box.innerHTML = Array.from({ length: pageTotal() }, (_, i) => i + 1).map(n => {
           const d = pageCache(editingId)[n], busy = transBusy?.id === editingId && transBusy.page === n;
-          const inner = busy ? `<div class="hint">해석하는 중...</div>`
+          const inner = busy ? `<div class="hint">${T("해석하는 중...")}</div>`
             : d?.cards ? d.cards.map((c, i) => paraCard(c, i, `showInPaper(${n}, ${i})`)).join("")
             : d?.raw ? `<div class="para-card"><div class="para-body">${escapeHtml(d.raw)}</div></div>`
-            : `<div class="hint"${d?.error ? ' style="color:var(--danger);"' : ""}>${d?.error ? "오류: " + escapeHtml(d.error) : "아직 해석하지 않은 쪽이에요."} <button class="btn-pill" style="padding:4px 10px; font-size:11px;" onclick="goPage(${n}); translateCurrentPage()">${n}쪽 해석</button></div>`;
-          return `<section class="trans-page" id="trans-p${n}"><h4>${n}쪽</h4>${inner}</section>`;
+            : `<div class="hint"${d?.error ? ' style="color:var(--danger);"' : ""}>${d?.error ? T("오류: {0}", escapeHtml(d.error)) : T("아직 해석하지 않은 쪽이에요.")} <button class="btn-pill" style="padding:4px 10px; font-size:11px;" onclick="goPage(${n}); translateCurrentPage()">${T("{0}쪽 해석", n)}</button></div>`;
+          return `<section class="trans-page" id="trans-p${n}"><h4>${T("{0}쪽", n)}</h4>${inner}</section>`;
         }).join("");
         return;
       }
-      if (here) { box.innerHTML = `<div class="hint">${curPage}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.</div>`; return; }
-      if (!r) { box.innerHTML = PARA_HINT; return; }
-      if (r.error) { box.innerHTML = `<div class="hint" style="color:var(--danger);">오류: ${escapeHtml(r.error)}</div>`; return; }
+      if (here) { box.innerHTML = `<div class="hint">${T("{0}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.", curPage)}</div>`; return; }
+      if (!r) { box.innerHTML = paraHint(); return; }
+      if (r.error) { box.innerHTML = `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(r.error))}</div>`; return; }
       if (r.raw) { box.innerHTML = `<div class="para-card"><div class="para-body">${escapeHtml(r.raw)}</div></div>`; return; }
       // 원문 번호와 해석 번호는 같은 목록에서 나오므로 항상 짝이 맞는다
       box.innerHTML = r.cards.map((c, i) => paraCard(c, i, `pickParagraph(${i}, 'card')`)).join("");
       nums.innerHTML = r.cards.map((c, i) => {
         const a = c.boxes[0]; if (!a) return "";
-        return `<button class="pdf-num k-${kindOf(c)}" data-i="${i}" style="left:${Math.max(4, a.x * 100)}%; top:${a.y * 100}%;" onclick="pickParagraph(${i}, 'pdf')" title="${escapeAttr(c.title)}" aria-label="${i + 1}번 해석 보기">${i + 1}</button>`;
+        return `<button class="pdf-num k-${kindOf(c)}" data-i="${i}" style="left:${Math.max(4, a.x * 100)}%; top:${a.y * 100}%;" onclick="pickParagraph(${i}, 'pdf')" title="${escapeAttr(c.title)}" aria-label="${T("{0}번 해석 보기", i + 1)}">${i + 1}</button>`;
       }).join("");
     }
 
@@ -798,23 +1152,23 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       paneWidth = w; clearTimeout(paneTimer); paneTimer = setTimeout(drawPdfPage, 150);
     }).observe($id("pdfScroll"));
 
-    function statusLabel(st) { return st === "away" ? "🟡 자리비움" : st === "offline" ? "⚫ 비활성화" : "🟢 활성화"; }
+    function statusLabel(st) { return st === "away" ? T("🟡 자리비움") : st === "offline" ? T("⚫ 비활성화") : T("🟢 활성화"); }
     function previewStatusDot(st) { document.getElementById("modalStatusDot").className = "status-dot lg " + st; }
 
     async function signInWithGitHub() {
       const { error } = await sb.auth.signInWithOAuth({ provider: "github", options: { redirectTo: window.location.origin + window.location.pathname } });
-      if (error) showToast("로그인 오류: " + error.message);
+      if (error) showToast(T("로그인 오류: {0}", error.message));
     }
     async function signOut() {
       if (currentUser) await sb.from("profiles").update({ status: "offline", updated_at: new Date().toISOString() }).eq("id", currentUser.id);
       await sb.auth.signOut();
       currentUser = null; myFollowingIds = [];
-      closeSettings(); switchTab("papers"); updateAuthUI(); renderGrid(); renderPeople(); showToast("로그아웃되었습니다.");
+      closeSettings(); switchTab("papers"); updateAuthUI(); renderGrid(); renderPeople(); showToast(T("로그아웃되었습니다."));
     }
     function getUserDisplay() {
-      if (!currentUser) return { name: "익명", avatar: "" };
+      if (!currentUser) return { name: T("익명"), avatar: "" };
       const m = currentUser.user_metadata || {};
-      return { name: m.user_name || m.full_name || m.name || currentUser.email || "GitHub 유저", avatar: m.avatar_url || "" };
+      return { name: m.user_name || m.full_name || m.name || currentUser.email || T("GitHub 유저"), avatar: m.avatar_url || "" };
     }
     async function syncMyProfile(statusOverride) {
       if (!currentUser) return;
@@ -830,102 +1184,195 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
         document.getElementById("headerNick").textContent = u.name;
         document.getElementById("headerAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img" alt="avatar" />` : "👤";
         document.getElementById("headerStatusDot").className = "status-dot " + myStatus;
+        const asks = requestsToMe().length, mark = document.getElementById("requestBadge"); mark.textContent = asks; mark.style.display = asks ? "" : "none";
       } else { loginBtn.style.display = "inline-block"; chip.style.display = "none"; }
-      const map = { local: "Local (데모)", gemini: "Google Gemini", openai: "OpenAI GPT", claude: "Anthropic Claude" };
+      const map = { local: T("Local (데모)"), gemini: "Google Gemini", openai: "OpenAI GPT", claude: "Anthropic Claude" };
       document.getElementById("providerLabel").textContent = map[settings.provider] || "Local";
     }
 
     // DB에서 온 주소에 코드가 섞여 있으면 버린다
     function safeUrl(u) { return /^(https:\/\/|data:image\/)[^"'<>\s]*$/i.test(u || "") ? u : ""; }
 
+    let loadNo = 0, shownNo = 0;
     async function fetchAll() {
-      const [pR, cR, uR, fR, rR] = await Promise.all([
+      const no = ++loadNo;
+      const [pR, cR, uR, fR, rR, oR] = await Promise.all([
         sb.from("papers").select("*").order("created_at", { ascending: false }),
         sb.from("comments").select("*").order("created_at", { ascending: true }),
         sb.from("profiles").select("*").order("updated_at", { ascending: false }),
-        sb.from("follows").select("follower_id, following_id"),
-        sb.from("reposts").select("*").order("created_at", { ascending: false })
+        sb.from("follows").select("*"),
+        sb.from("reposts").select("*").order("created_at", { ascending: false }),
+        sb.from("posts").select("*").order("created_at", { ascending: false }).limit(300)
       ]);
-      papers = pR.data || []; profiles = uR.data || []; follows = fR.data || []; reposts = rR.data || [];
+      if (no < shownNo) return;        // 늦게 도착한 옛 응답이 새 내용을 덮지 않게
+      shownNo = no;
+      papers = pR.data || []; profiles = uR.data || []; follows = fR.data || []; reposts = rR.data || []; posts = oR.data || [];
       commentsMap = {}; (cR.data || []).forEach(c => { if (!commentsMap[c.paper_id]) commentsMap[c.paper_id] = []; commentsMap[c.paper_id].push(c); });
       papers.forEach(p => { p.thumb_url = safeUrl(p.thumb_url); p.pdf_url = safeUrl(p.pdf_url); p.author_avatar = safeUrl(p.author_avatar); });
       Object.values(commentsMap).flat().forEach(c => { c.author_avatar = safeUrl(c.author_avatar); });
       profiles.forEach(u => { u.avatar_url = safeUrl(u.avatar_url); if (!["online", "away", "offline"].includes(u.status)) u.status = "online"; });
-      myFollowingIds = currentUser ? follows.filter(f => f.follower_id === currentUser.id).map(f => f.following_id) : [];
+      myFollowingIds = currentUser ? followingOf(currentUser.id) : [];
       const me = currentUser && profiles.find(x => x.id === currentUser.id); if (me) myStatus = me.status;
+      await signPhotos();
       updateAuthUI(); renderGrid(); renderPeople();
       await fetchMessages();
     }
 
     async function toggleFollow(targetId) {
-      if (!currentUser) { showToast("로그인 후 팔로우할 수 있어요!"); return; }
-      if (myFollowingIds.includes(targetId)) {
-        const { error } = await sb.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", targetId);
-        if (!error) { follows = follows.filter(f => !(f.follower_id === currentUser.id && f.following_id === targetId)); myFollowingIds = myFollowingIds.filter(id => id !== targetId); showToast("팔로우를 취소했습니다."); }
+      if (!currentUser) { showToast(T("로그인 후 팔로우할 수 있어요!")); return; }
+      const me = currentUser.id, mine = f => f.follower_id === me && f.following_id === targetId;
+      if (follows.some(mine)) {
+        const { error } = await sb.from("follows").delete().eq("follower_id", me).eq("following_id", targetId);
+        if (error) { showToast(T("오류: {0}", error.message)); return; }
+        showToast(isWaiting(targetId) ? T("팔로우 요청을 취소했어요.") : T("팔로우를 취소했습니다."));
       } else {
-        const { error } = await sb.from("follows").insert({ follower_id: currentUser.id, following_id: targetId });
-        if (!error) { follows.push({ follower_id: currentUser.id, following_id: targetId }); myFollowingIds.push(targetId); showToast("팔로우했습니다!"); }
+        const { data, error } = await sb.from("follows").insert({ follower_id: me, following_id: targetId }).select().single();
+        if (error) { showToast(T("오류: {0}", error.message)); return; }
+        showToast(data.accepted === false ? T("팔로우를 요청했어요. 상대가 승인하면 소식을 볼 수 있어요.") : T("팔로우했습니다!"));
       }
-      renderPeople(); renderGrid(); renderDM();
+      await fetchAll();
+    }
+    // 나에게 온 팔로우 요청을 승인하거나, 거절하거나, 팔로워를 지운다
+    async function answerFollow(id, ok) {
+      const q = ok ? sb.from("follows").update({ accepted: true }) : sb.from("follows").delete();
+      const { error } = await q.eq("follower_id", id).eq("following_id", currentUser.id);
+      if (error) { showToast(T("오류: {0}", error.message)); return; }
+      await fetchAll();
     }
 
     /* ---------- 프로필과 소식 ---------- */
-    let follows = [], reposts = [], profileId = null, profileTab = "papers", newsFrom = "all";
+    let follows = [], reposts = [], posts = [], profileId = null, profileTab = "papers", newsFrom = "all";
     const profileOf = id => profiles.find(u => u.id === id);
-    const nameOf = id => profileOf(id)?.username || "익명";
-    const followersOf = id => follows.filter(f => f.following_id === id).map(f => f.follower_id);
-    const followingOf = id => follows.filter(f => f.follower_id === id).map(f => f.following_id);
+    const nameOf = id => profileOf(id)?.username || T("익명");
+    const followersOf = id => follows.filter(f => f.following_id === id && f.accepted !== false).map(f => f.follower_id);
+    const followingOf = id => follows.filter(f => f.follower_id === id && f.accepted !== false).map(f => f.following_id);
+    const isWaiting = id => follows.some(f => f.follower_id === currentUser?.id && f.following_id === id && f.accepted === false);
+    const requestsToMe = () => currentUser ? follows.filter(f => f.following_id === currentUser.id && f.accepted === false).map(f => f.follower_id) : [];
+    const canSee = id => !profileOf(id)?.is_private || id === currentUser?.id || myFollowingIds.includes(id);
     function avatarHtml(id, px) {
       const u = profileOf(id), dot = Math.max(8, Math.round(px / 4.5));
       return `<span class="avatar-wrap">${u?.avatar_url ? `<img src="${u.avatar_url}" class="avatar-img" style="width:${px}px;height:${px}px;" alt="" />` : `<span class="no-avatar" style="width:${px}px;height:${px}px;">👤</span>`}<span class="status-dot ${u?.status || "offline"}" style="width:${dot}px;height:${dot}px;"></span></span>`;
     }
     function timeAgo(t) {
       const m = Math.floor((Date.now() - new Date(t)) / 60000);
-      return m < 1 ? "방금" : m < 60 ? m + "분 전" : m < 1440 ? Math.floor(m / 60) + "시간 전" : m < 10080 ? Math.floor(m / 1440) + "일 전" : new Date(t).toLocaleDateString("ko-KR");
+      return m < 1 ? T("방금") : m < 60 ? T("{0}분 전", m) : m < 1440 ? T("{0}시간 전", Math.floor(m / 60)) : m < 10080 ? T("{0}일 전", Math.floor(m / 1440)) : new Date(t).toLocaleDateString(locale());
     }
     const emptyBox = (title, hint) => `<div class="empty-state"><div style="font-size:15px; font-weight:700; color:var(--text);">${title}</div><div class="hint">${hint}</div></div>`;
 
     function openProfile(id) {
-      if (!profileOf(id)) { showToast("프로필을 찾을 수 없어요."); return; }
+      if (!profileOf(id)) { showToast(T("프로필을 찾을 수 없어요.")); return; }
       closeComments(); profileId = id; profileTab = "papers"; switchTab("profile"); window.scrollTo(0, 0);
     }
     function setProfileTab(t) { profileTab = t; renderProfile(); }
-    function personCard(u) {
-      return `<div class="person-card link" tabindex="0" onclick="openProfile('${u.id}')" onkeydown="if(event.key==='Enter') openProfile('${u.id}');"><div class="person-left">${avatarHtml(u.id, 44)}<div style="min-width:0;"><div class="person-name">${escapeHtml(u.username || "익명")}</div><div class="person-status">${statusLabel(u.status)}</div></div></div>${currentUser?.id === u.id ? `<span class="hint">나</span>` : ""}</div>`;
+    function personCard(u, extra = "") {
+      return `<div class="person-card link" tabindex="0" onclick="openProfile('${u.id}')" onkeydown="if(event.key==='Enter' && event.target===this) openProfile('${u.id}');"><div class="person-left">${avatarHtml(u.id, 44)}<div style="min-width:0;"><div class="person-name">${u.is_private ? "🔒 " : ""}${escapeHtml(u.username || T("익명"))}</div><div class="person-status">${statusLabel(u.status)}</div></div></div>${extra || (currentUser?.id === u.id ? `<span class="hint">${T("나")}</span>` : "")}</div>`;
     }
     function renderProfile() {
       if (view !== "profile") return;
       const box = document.getElementById("profileView"), u = profileOf(profileId);
       if (!u) { switchTab("papers"); return; }
-      const isMe = currentUser?.id === u.id;
-      if (!isMe && profileTab === "news") profileTab = "papers";
+      const isMe = currentUser?.id === u.id, open = canSee(u.id), typing = document.activeElement === document.getElementById("postText");
+      if (box.contains(composer)) { composer.style.display = "none"; document.body.append(composer); }   // 다시 그려도 쓰던 글이 남게
       const mine = papers.filter(p => p.user_id === u.id);
       const shared = reposts.filter(r => r.user_id === u.id).map(r => papers.find(p => p.id === r.paper_id)).filter(Boolean);
-      const people = { followers: followersOf(u.id), following: followingOf(u.id) };
-      const isFol = myFollowingIds.includes(u.id), tab = (k, label) => `<button class="${profileTab === k ? "active" : ""}" onclick="setProfileTab('${k}')">${label}</button>`;
+      const people = { followers: followersOf(u.id), following: followingOf(u.id) }, waiting = isMe ? requestsToMe().map(profileOf).filter(Boolean) : [];
+      const isFol = myFollowingIds.includes(u.id), asked = isWaiting(u.id), tab = (k, label) => `<button class="${profileTab === k ? "active" : ""}" onclick="setProfileTab('${k}')">${label}</button>`;
+      const removeBtn = p => isMe && profileTab === "followers" ? `<button class="btn-pill" style="padding:5px 10px; font-size:11px;" onclick="event.stopPropagation(); if (confirm(T('이 팔로워를 삭제할까요?'))) answerFollow('${p.id}', false)">${T("삭제")}</button>` : "";
       let body;
-      if (profileTab === "papers") body = `<div class="grid">${mine.map(paperCard).join("") || emptyBox("아직 올린 논문이 없어요", isMe ? "오른쪽 위 <b>PDF 넣기</b>로 첫 논문을 올려보세요!" : "새 논문을 올리면 여기에 보여요.")}</div>`;
-      else if (profileTab === "reposts") body = `<div class="grid">${shared.map(paperCard).join("") || emptyBox("아직 리포스트한 논문이 없어요", "논문 카드의 ↻ 버튼을 누르면 여기에 모여요.")}</div>`;
-      else if (profileTab === "news") body = newsHtml();
-      else body = `<div class="people-grid">${people[profileTab].map(profileOf).filter(Boolean).map(personCard).join("") || emptyBox(profileTab === "followers" ? "아직 팔로워가 없어요" : "아직 팔로우한 사람이 없어요", "<b>사람들</b> 탭에서 친구를 찾아보세요!")}</div>`;
+      if (profileTab === "papers") body = `<div class="grid">${mine.map(paperCard).join("") || emptyBox(T("아직 올린 논문이 없어요"), isMe ? T("<b>PDF 넣기</b>로 첫 논문을 올려보세요!") : T("새 논문을 올리면 여기에 보여요."))}</div>`;
+      else if (!open) body = emptyBox(T("🔒 비공개 계정이에요"), asked ? T("팔로우 요청을 보냈어요. 승인되면 여기서 볼 수 있어요.") : T("팔로우 요청이 승인되면 리포스트, 소식, 팔로우 목록을 볼 수 있어요."));
+      else if (profileTab === "reposts") body = `<div class="grid">${shared.map(paperCard).join("") || emptyBox(T("아직 리포스트한 논문이 없어요"), T("논문 카드의 ↻ 버튼을 누르면 여기에 모여요."))}</div>`;
+      else if (profileTab === "news") body = newsHtml(u.id, isMe);
+      else body = `<div class="people-grid">${people[profileTab].map(profileOf).filter(Boolean).map(p => personCard(p, removeBtn(p))).join("") || emptyBox(profileTab === "followers" ? T("아직 팔로워가 없어요") : T("아직 팔로우한 사람이 없어요"), T("<b>사람들</b> 탭에서 친구를 찾아보세요!"))}</div>`;
       box.innerHTML = `<div class="profile-head">${avatarHtml(u.id, 84)}
-          <div class="profile-info"><h1>${escapeHtml(u.username || "익명")}</h1><div class="person-status">${statusLabel(u.status)}</div>
-            <div class="profile-counts"><button class="name-link" onclick="setProfileTab('following')"><b>${people.following.length}</b> 팔로잉</button><button class="name-link" onclick="setProfileTab('followers')"><b>${people.followers.length}</b> 팔로워</button></div></div>
-          <div class="profile-actions">${isMe ? `<button class="btn-pill" onclick="openSettings()">⚙ 상태 · AI 설정</button>`
-            : `<button class="btn-pill" onclick="openDM('${u.id}')">✉ 메시지</button><button class="btn-pill ${isFol ? "following" : "primary"}" onclick="toggleFollow('${u.id}')">${isFol ? "팔로잉 ✓" : "+ 팔로우"}</button>`}</div></div>
-        <div class="profile-tabs">${tab("papers", `올린 논문 ${mine.length}`)}${tab("reposts", `리포스트 ${shared.length}`)}${isMe ? tab("news", "소식") : ""}${tab("following", "팔로잉")}${tab("followers", "팔로워")}</div>${body}`;
+          <div class="profile-info"><h1>${u.is_private ? "🔒 " : ""}${escapeHtml(u.username || T("익명"))}</h1><div class="person-status">${statusLabel(u.status)}</div>
+            <div class="profile-counts">${open ? `<button class="name-link" onclick="setProfileTab('following')"><b>${people.following.length}</b> ${T("팔로잉")}</button><button class="name-link" onclick="setProfileTab('followers')"><b>${people.followers.length}</b> ${T("팔로워")}</button>` : T("비공개 계정")}</div></div>
+          <div class="profile-actions">${isMe ? `<button class="btn-pill" onclick="openSettings()">⚙ ${T("상태 · AI 설정")}</button>`
+            : `<button class="btn-pill" onclick="openDM('${u.id}')">✉ ${T("메시지")}</button><button class="btn-pill ${isFol || asked ? "following" : "primary"}" onclick="toggleFollow('${u.id}')">${isFol ? T("팔로잉 ✓") : asked ? T("요청함 ✓") : u.is_private ? T("+ 팔로우 요청") : T("+ 팔로우")}</button>`}</div></div>
+        ${waiting.length ? `<div class="request-box"><b>${T("팔로우 요청 {0}", waiting.length)}</b>${waiting.map(p => personCard(p, `<span style="display:flex; gap:6px;" onclick="event.stopPropagation()"><button class="btn-pill primary" onclick="answerFollow('${p.id}', true)">${T("승인")}</button><button class="btn-pill" onclick="answerFollow('${p.id}', false)">${T("거절")}</button></span>`)).join("")}</div>` : ""}
+        <div class="profile-tabs">${tab("papers", T("올린 논문") + " " + mine.length)}${tab("reposts", T("리포스트") + (open ? " " + shared.length : ""))}${tab("news", T("소식"))}${tab("following", T("팔로잉"))}${tab("followers", T("팔로워"))}</div>${body}`;
+      const slot = document.getElementById("composerSlot");
+      if (slot) { slot.replaceWith(composer); composer.style.display = ""; updateComposer(); if (typing) document.getElementById("postText").focus(); }
     }
-    // 내가 팔로우하는 사람과 나를 팔로우하는 사람이 올린 논문, 리포스트, 댓글
-    function newsHtml() {
-      const me = currentUser.id, ids = new Set([...(newsFrom !== "followers" ? followingOf(me) : []), ...(newsFrom !== "following" ? followersOf(me) : [])]);
-      ids.delete(me);
+
+    // 내 프로필: 나와 팔로잉·팔로워의 소식. 다른 사람 프로필: 그 사람의 소식
+    function newsHtml(id, isMe) {
+      const ids = !isMe ? new Set([id]) : newsFrom === "mine" ? new Set([id]) : new Set([...(newsFrom === "all" ? [id] : []), ...(newsFrom !== "followers" ? followingOf(id) : []), ...(newsFrom !== "following" ? followersOf(id) : [])]);
       const items = [
+        ...posts.map(o => ({ at: o.created_at, who: o.user_id, post: o })),
         ...papers.map(p => ({ at: p.created_at, who: p.user_id, p, text: "논문을 올렸어요" })),
         ...reposts.map(r => ({ at: r.created_at, who: r.user_id, p: papers.find(p => p.id === r.paper_id), text: "논문을 리포스트했어요" })),
         ...Object.values(commentsMap).flat().map(c => ({ at: c.created_at, who: c.user_id, p: papers.find(p => p.id === c.paper_id), text: "댓글을 남겼어요", quote: c.content }))
-      ].filter(x => x.p && ids.has(x.who)).sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 100);
+      ].filter(x => (x.p || x.post) && ids.has(x.who) && canSee(x.who)).sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 100);
       const chip = (k, label) => `<button class="chip ${newsFrom === k ? "active" : ""}" onclick="newsFrom='${k}'; renderProfile()">${label}</button>`;
-      return `<div style="display:flex; gap:6px;">${chip("all", "모두")}${chip("following", "팔로잉")}${chip("followers", "팔로워")}</div><div class="news-list">${items.map(x => `<div class="news-item">${avatarHtml(x.who, 38)}<div class="news-main"><button class="name-link" onclick="openProfile('${x.who}')"><b>${escapeHtml(nameOf(x.who))}</b></button>님이 ${x.text} <time>· ${timeAgo(x.at)}</time>${x.quote ? `<div>“${escapeHtml(x.quote)}”</div>` : ""}<button class="news-paper" onclick="openReview('${x.p.id}')">${x.p.thumb_url ? `<img src="${x.p.thumb_url}" alt="" />` : "📄"}<span>${escapeHtml(x.p.title)}</span></button></div></div>`).join("") || emptyBox("아직 새 소식이 없어요", "팔로우한 사람이 논문을 올리거나 리포스트하면 여기에 보여요.")}</div>`;
+      const name = x => `<button class="name-link" onclick="openProfile('${x.who}')"><b>${escapeHtml(nameOf(x.who))}</b></button>`;
+      const row = x => {
+        if (!x.post) return `${T("{0}님이 " + x.text, name(x))} <time>· ${timeAgo(x.at)}</time>${x.quote ? `<div>“${escapeHtml(x.quote)}”</div>` : ""}<button class="news-paper" onclick="openReview('${x.p.id}')">${x.p.thumb_url ? `<img src="${x.p.thumb_url}" alt="" />` : "📄"}<span>${escapeHtml(x.p.title)}</span></button>`;
+        const o = x.post, url = safeUrl(photoUrls[o.image_path]?.url);
+        return `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${name(x)} <time>· ${timeAgo(x.at)}</time></span>${o.user_id === currentUser?.id ? `<button class="name-link hint" onclick="deletePost(${Number(o.id)})">${T("삭제")}</button>` : ""}</div>${o.content ? `<div class="post-text">${escapeHtml(o.content)}</div>` : ""}${o.image_path ? (url ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener"><img class="post-photo" src="${escapeAttr(url)}" alt="${T("소식 사진")}" loading="lazy" /></a>` : `<div class="hint">${T("사진을 불러오지 못했어요.")}</div>`) : ""}`;
+      };
+      return `${isMe ? `<div id="composerSlot"></div><div class="chip-group">${chip("all", T("모두"))}${chip("following", T("팔로잉"))}${chip("followers", T("팔로워"))}${chip("mine", T("내 소식"))}</div>` : ""}<div class="news-list">${items.map(x => `<div class="news-item">${avatarHtml(x.who, 38)}<div class="news-main">${row(x)}</div></div>`).join("") || emptyBox(T("아직 새 소식이 없어요"), isMe ? T("첫 글을 올리거나, 사람들을 팔로우해 보세요.") : T("글이나 논문을 올리면 여기에 보여요."))}</div>`;
+    }
+
+    /* ---------- 소식 글과 사진 ---------- */
+    const composer = document.getElementById("composer"), photoUrls = {};
+    let postPhoto = null, posting = false;
+    async function signPhotos() {        // 사진은 비공개 저장소에 있어서 1시간짜리 임시 주소로 연다
+      const need = [...new Set(posts.map(o => o.image_path).filter(p => p && !(photoUrls[p]?.until > Date.now())))];
+      if (!need.length) return;
+      const { data } = await sb.storage.from("post-images").createSignedUrls(need, 3600);
+      (data || []).forEach(d => { if (d.signedUrl) photoUrls[d.path] = { url: d.signedUrl, until: Date.now() + 50 * 60000 }; });
+    }
+    function updateComposer() {
+      const n = document.getElementById("postText").value.length;
+      document.getElementById("postCount").textContent = `${n} / 1000`;
+      document.getElementById("postBtn").disabled = posting || (!document.getElementById("postText").value.trim() && !postPhoto);
+      document.getElementById("postBtn").textContent = posting ? T("올리는 중...") : T("올리기");
+    }
+    // 긴 쪽 1600px JPEG로 줄인다. 이때 사진에 든 위치 정보도 지워진다
+    async function shrinkPhoto(file) {
+      const url = URL.createObjectURL(file), img = new Image();
+      try {
+        img.src = url; await img.decode();
+        const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        return await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("canvas")), "image/jpeg", 0.85));
+      } finally { URL.revokeObjectURL(url); }
+    }
+    async function pickPhoto(input) {
+      const file = input.files?.[0]; input.value = ""; if (!file) return;
+      try { const blob = await shrinkPhoto(file); clearPhoto(); postPhoto = blob; } catch (e) { showToast(T("이 사진은 열 수 없어요. 다른 사진을 골라주세요.")); return; }
+      const img = document.getElementById("postPreview"); img.src = URL.createObjectURL(postPhoto);
+      document.getElementById("postPreviewBox").style.display = ""; updateComposer();
+    }
+    function clearPhoto() {
+      const img = document.getElementById("postPreview"); if (img.src) URL.revokeObjectURL(img.src);
+      img.removeAttribute("src"); postPhoto = null; document.getElementById("postPreviewBox").style.display = "none"; updateComposer();
+    }
+    async function submitPost() {
+      const box = document.getElementById("postText"), content = box.value.trim(), store = sb.storage.from("post-images");
+      if (!currentUser || posting || (!content && !postPhoto)) return;
+      posting = true; updateComposer();
+      let path = null;
+      try {
+        if (postPhoto) {
+          const to = `${currentUser.id}/${crypto.randomUUID()}.jpg`, { error } = await store.upload(to, postPhoto, { contentType: "image/jpeg" });
+          if (error) throw error;
+          path = to;
+        }
+        const { error } = await sb.from("posts").insert({ content, image_path: path });
+        if (error) { if (path) await store.remove([path]); throw error; }
+        box.value = ""; clearPhoto(); await fetchAll(); showToast(T("소식을 올렸어요!"));
+      } catch (e) { showToast(T("소식을 올리지 못했어요: {0}", e.message)); }
+      finally { posting = false; updateComposer(); }
+    }
+    async function deletePost(id) {
+      if (!confirm(T("이 소식을 삭제할까요?"))) return;
+      const path = posts.find(o => o.id === id)?.image_path, { error } = await sb.from("posts").delete().eq("id", id);
+      if (error) { showToast(T("오류: {0}", error.message)); return; }
+      if (path) await sb.storage.from("post-images").remove([path]);
+      await fetchAll();
     }
 
     /* ---------- 1대1 메시지 ---------- */
@@ -937,7 +1384,7 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
     async function fetchMessages() {
       const uid = currentUser?.id || null;
       if (uid !== dmUser) {             // 로그인한 사람이 바뀌면 이전 대화를 바로 지운다
-        messages = []; dmWith = null; dmUser = uid; document.getElementById("dmInput").value = "";
+        messages = []; dmWith = null; dmUser = uid; document.getElementById("dmInput").value = ""; document.getElementById("postText").value = ""; clearPhoto();
         if (dmChannel) { sb.removeChannel(dmChannel); dmChannel = null; }
       }
       if (uid) {
@@ -955,7 +1402,7 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       if (m.receiver_id !== currentUser?.id || messages.some(x => x.id === m.id)) return;
       messages.push(m);
       if (view === "dm" && dmWith === m.sender_id && !document.hidden) markRead(m.sender_id);
-      else showToast(`✉ ${nameOf(m.sender_id)}님의 새 메시지`);
+      else showToast(T("✉ {0}님의 새 메시지", nameOf(m.sender_id)));
       renderDM();
     }
     async function markRead(id) {
@@ -967,8 +1414,8 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       renderDM();
     }
     function openDM(id) {
-      if (!currentUser) { showToast("로그인 후 메시지를 보낼 수 있어요!"); return; }
-      if (!canDM(id) && !messages.some(m => partnerOf(m) === id)) { showToast("팔로우하면 메시지를 보낼 수 있어요!"); return; }
+      if (!currentUser) { showToast(T("로그인 후 메시지를 보낼 수 있어요!")); return; }
+      if (!canDM(id) && !messages.some(m => partnerOf(m) === id)) { showToast(T("팔로우하면 메시지를 보낼 수 있어요!")); return; }
       if (dmWith !== id) document.getElementById("dmInput").value = "";
       dmWith = id; switchTab("dm"); markRead(id);
       if (window.innerWidth > 720) document.getElementById("dmInput").focus();
@@ -980,7 +1427,7 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       dmSending = true;
       try {
         const { data, error } = await sb.from("messages").insert({ receiver_id: to, content: text }).select().single();
-        if (error) { showToast("메시지를 보내지 못했어요: " + error.message); return; }
+        if (error) { showToast(T("메시지를 보내지 못했어요: {0}", error.message)); return; }
         if (!messages.some(m => m.id === data.id)) messages.push(data);
         if (dmWith === to) input.value = "";
         renderDM();
@@ -992,18 +1439,18 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       if (view !== "dm") return;
       const list = document.getElementById("dmList"), head = document.getElementById("dmHead"), box = document.getElementById("dmMessages"), bar = document.getElementById("dmBar");
       document.getElementById("dmView").classList.toggle("open", Boolean(dmWith));
-      if (!currentUser) { list.innerHTML = `<div class="hint" style="padding:0 16px;">로그인하면 메시지를 볼 수 있어요.</div>`; head.style.display = bar.style.display = "none"; box.innerHTML = ""; return; }
+      if (!currentUser) { list.innerHTML = `<div class="hint" style="padding:0 16px;">${T("로그인하면 메시지를 볼 수 있어요.")}</div>`; head.style.display = bar.style.display = "none"; box.innerHTML = ""; return; }
       const last = {}; messages.forEach(m => { last[partnerOf(m)] = m; });
       const ids = [...new Set([...Object.keys(last), ...followingOf(currentUser.id), ...followersOf(currentUser.id)])].filter(id => id !== currentUser.id && profileOf(id));
       ids.sort((a, b) => (last[b]?.id || 0) - (last[a]?.id || 0));
-      list.innerHTML = ids.map(id => { const n = unreadFrom(id), m = last[id]; return `<button class="dm-row ${id === dmWith ? "on" : ""}" onclick="openDM('${id}')">${avatarHtml(id, 40)}<div><strong>${escapeHtml(nameOf(id))}</strong><small>${m ? (m.sender_id === currentUser.id ? "나: " : "") + escapeHtml(m.content) : "대화를 시작해 보세요"}</small></div>${n ? `<span class="badge">${n}</span>` : ""}</button>`; }).join("") || `<div class="hint" style="padding:0 16px;">팔로우하거나 나를 팔로우한 사람과 대화할 수 있어요. <b>사람들</b> 탭에서 친구를 찾아보세요!</div>`;
+      list.innerHTML = ids.map(id => { const n = unreadFrom(id), m = last[id]; return `<button class="dm-row ${id === dmWith ? "on" : ""}" onclick="openDM('${id}')">${avatarHtml(id, 40)}<div><strong>${escapeHtml(nameOf(id))}</strong><small>${m ? (m.sender_id === currentUser.id ? T("나:") + " " : "") + escapeHtml(m.content) : T("대화를 시작해 보세요")}</small></div>${n ? `<span class="badge">${n}</span>` : ""}</button>`; }).join("") || `<div class="hint" style="padding:0 16px;">${T("팔로우하거나 나를 팔로우한 사람과 대화할 수 있어요. <b>사람들</b> 탭에서 친구를 찾아보세요!")}</div>`;
       head.style.display = dmWith ? "" : "none"; bar.style.display = dmWith && canDM(dmWith) ? "" : "none";
-      if (!dmWith) { box.innerHTML = `<div class="hint" style="margin:auto;">대화할 사람을 골라주세요.</div>`; return; }
-      head.innerHTML = `<button class="btn-icon dm-back" onclick="closeDM()" aria-label="목록으로">‹</button>${avatarHtml(dmWith, 32)}<button class="name-link" onclick="openProfile('${dmWith}')">${escapeHtml(nameOf(dmWith))}</button>`;
+      if (!dmWith) { box.innerHTML = `<div class="hint" style="margin:auto;">${T("대화할 사람을 골라주세요.")}</div>`; return; }
+      head.innerHTML = `<button class="btn-icon dm-back" onclick="closeDM()" aria-label="${T("목록으로")}">‹</button>${avatarHtml(dmWith, 32)}<button class="name-link" onclick="openProfile('${dmWith}')">${escapeHtml(nameOf(dmWith))}</button>`;
       const thread = messages.filter(m => partnerOf(m) === dmWith), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60 || box.dataset.id !== dmWith || thread.at(-1)?.sender_id === currentUser.id;
       box.dataset.id = dmWith;
-      box.innerHTML = (thread.map(m => { const me = m.sender_id === currentUser.id; return `<div class="msg ${me ? "user" : "assistant"}">${escapeHtml(m.content)}</div><div class="dm-time ${me ? "user" : ""}">${new Date(m.created_at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${me && m.read_at ? " · 읽음" : ""}</div>`; }).join("") || `<div class="hint" style="margin:auto;">첫 메시지를 보내보세요. 이 대화는 두 사람에게만 보여요.</div>`)
-        + (canDM(dmWith) ? "" : `<div class="hint" style="text-align:center;">팔로우 관계가 아니라서 새 메시지는 보낼 수 없어요.</div>`);
+      box.innerHTML = (thread.map(m => { const me = m.sender_id === currentUser.id; return `<div class="msg ${me ? "user" : "assistant"}">${escapeHtml(m.content)}</div><div class="dm-time ${me ? "user" : ""}">${new Date(m.created_at).toLocaleString(locale(), { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${me && m.read_at ? " · " + T("읽음") : ""}</div>`; }).join("") || `<div class="hint" style="margin:auto;">${T("첫 메시지를 보내보세요. 이 대화는 두 사람에게만 보여요.")}</div>`)
+        + (canDM(dmWith) ? "" : `<div class="hint" style="text-align:center;">${T("팔로우 관계가 아니라서 새 메시지는 보낼 수 없어요.")}</div>`);
       if (bottom) box.scrollTop = box.scrollHeight;
     }
     document.addEventListener("visibilitychange", () => { if (!document.hidden && currentUser) fetchMessages(); });
@@ -1013,16 +1460,16 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       const q = (document.getElementById("peopleSearch")?.value || "").trim().toLowerCase();
       let list = profiles.filter(u => (u.username || "").toLowerCase().includes(q));
       if (!list.length) {
-        grid.innerHTML = `<div class="empty-state"><div style="font-weight:700; color:var(--text);">아직 표시할 사용자가 없습니다</div><div class="hint">CR4P에 GitHub 로그인한 친구들이 여기에 자동으로 나타납니다.</div></div>`;
+        grid.innerHTML = `<div class="empty-state"><div style="font-weight:700; color:var(--text);">${T("아직 표시할 사용자가 없습니다")}</div><div class="hint">${T("CR4P에 GitHub 로그인한 친구들이 여기에 자동으로 나타납니다.")}</div></div>`;
         return;
       }
-      grid.innerHTML = list.map(personCard).join("");
+      grid.innerHTML = list.map(u => personCard(u)).join("");
     }
 
     function setScope(scope, btn) { scopeFilter = scope; document.querySelectorAll(".chip-group .chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); renderGrid(); }
     function filterByTag(tag) { tagFilter = tag; document.getElementById("activeTagLabel").textContent = "#" + tag; document.getElementById("activeTagBar").classList.add("show"); switchTab("papers"); renderGrid(); }
     function clearTagFilter() { tagFilter = ""; document.getElementById("activeTagBar").classList.remove("show"); renderGrid(); }
-    function triggerAddPaper() { if (!currentUser) { showToast("논문을 올리려면 먼저 GitHub 로그인을 해주세요!"); return; } document.getElementById("pdfInput").click(); }
+    function triggerAddPaper() { if (!currentUser) { showToast(T("논문을 올리려면 먼저 GitHub 로그인을 해주세요!")); return; } document.getElementById("pdfInput").click(); }
 
     async function renderPdfThumbnail(file) {
       if (!window.pdfjsLib) return { thumbUrl: "", numPages: 1 };
@@ -1035,16 +1482,70 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       canvas.width = viewport.width; canvas.height = viewport.height;
       const ctx = canvas.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvasContext: ctx, viewport }).promise;
-      return { thumbUrl: canvas.toDataURL("image/jpeg", 0.8), numPages: pdf.numPages || 1 };
+      return { thumbUrl: canvas.toDataURL("image/jpeg", 0.8), numPages: pdf.numPages || 1, info: await readPaperInfo(pdf, file.name).catch(() => null) };
+    }
+
+    /* ---------- 논문 제목과 저자 찾기 ---------- */
+    const plain = s => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const tidy = s => String(s || "").replace(/<[^>]+>/g, "").replace(/[${}]/g, "").replace(/\s+/g, " ").trim();
+    async function getJson(url) {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+      try { const r = await fetch(url, { signal: stop.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(timer); }
+    }
+    // 1쪽의 arXiv 번호나 DOI로 공식 정보를 찾고, 없으면 PDF 정보와 글자 크기로 짐작한다
+    async function readPaperInfo(doc, fileName = "") {
+      const page = await doc.getPage(1), raw = (await page.getTextContent()).items.map(i => i.str || "").join(" ").replace(/\s+/g, " ");
+      const lines = await pageLines(doc, 1), first = plain(lines.map(l => l.text).join(" ")), onPage = t => plain(t).length > 5 && first.includes(plain(t));
+      const stamp = raw.match(/arXiv:\s*(\d{4}\.\d{4,5})/i)?.[1], named = fileName.match(/^(\d{4}\.\d{4,5})(v\d+)?/)?.[1];
+      for (const id of new Set([stamp, named])) {
+        if (!id) continue;
+        const a = (await getJson("https://api.datacite.org/dois/10.48550/arxiv." + id))?.data?.attributes, title = tidy(a?.titles?.[0]?.title);
+        if (title && (id === stamp || onPage(title))) return { title, authors: (a.creators || []).map(c => tidy(c.givenName && c.familyName ? c.givenName + " " + c.familyName : c.name)).filter(Boolean).join(", "), sure: true };
+      }
+      const doi = raw.match(/10\.\d{4,9}\/[^\s"<>]+/)?.[0].replace(/[.,;)\]]+$/, "");
+      if (doi) {
+        const m = (await getJson("https://api.crossref.org/works/" + encodeURIComponent(doi)))?.message, title = tidy(m?.title?.[0]);
+        if (onPage(title)) return { title, authors: (m.author || []).map(c => tidy(c.name || [c.given, c.family].filter(Boolean).join(" "))).filter(Boolean).join(", "), sure: true };
+      }
+      // 1쪽 위쪽에서 가장 큰 글자가 제목, 바로 아래가 저자
+      const top = lines.filter(l => l.y < 0.55 && l.text.length > 3), big = Math.max(0, ...top.map(l => l.size)), at = top.findIndex(l => l.size >= big * 0.95);
+      let end = at; while (end >= 0 && end + 1 < top.length && top[end + 1].size >= big * 0.9) end++;
+      let title = at < 0 ? "" : tidy(top.slice(at, end + 1).map(l => l.text).join(" ").replace(/- (?=[a-z])/g, ""));
+      const names = [];
+      for (const l of at < 0 ? [] : top.slice(end + 1, end + 6)) {
+        if (/abstract|초록|요약|@|universit|institut|department|laborator|school|대학/i.test(l.text)) break;
+        const found = l.text.replace(/[\d*∗†‡§¶→⋆♠♢♣,;·]+|\band\b/g, "|").split("|").map(tidy).filter(n => /^[\p{Lu}][\p{L}.'’-]*(?: [\p{L}.'’-]+){1,3}$/u.test(n) || /^[가-힣]{2,4}$/.test(n));
+        if (!found.length && names.length) break;
+        names.push(...found);
+      }
+      const meta = (await doc.getMetadata().catch(() => null))?.info || {};
+      if (onPage(meta.Title) && plain(meta.Title).length > 10) title = tidy(meta.Title);
+      const metaNames = tidy(meta.Author).split(/\s*[;,]\s*|\s+and\s+/).filter(Boolean);
+      return { title, authors: (metaNames.length && onPage(metaNames[0]) ? metaNames : names).join(", "), sure: false };
+    }
+    // 이미 올린 논문: 열어 둔 PDF에서 다시 찾아 입력칸을 채운다
+    async function autofillInfo() {
+      if (!pdfDoc) { showToast(T("PDF를 아직 불러오는 중이에요.")); return; }
+      const btn = document.getElementById("autofillBtn"), id = editingId; btn.disabled = true;
+      try {
+        const info = await readPaperInfo(pdfDoc); if (id !== editingId) return;
+        if (info.title) document.getElementById("editTitle").value = info.title;
+        if (info.authors) document.getElementById("editAuthors").value = info.authors;
+        showToast(!info.title ? T("제목을 찾지 못했어요. 직접 입력해 주세요.") : info.sure ? T("공식 정보로 채웠어요. 저장을 눌러주세요.") : T("PDF에서 짐작한 정보예요. 맞는지 확인하고 저장해 주세요."));
+      } catch (e) { showToast(T("오류: {0}", e.message)); } finally { btn.disabled = false; }
+    }
+    function authorLabel(authors) {
+      const list = String(authors || "").split(/\s*,\s*/).filter(Boolean);
+      return !list.length ? T("저자: 미입력") : list.length > 1 ? T("제1저자: {0} 외 {1}명", escapeHtml(list[0]), list.length - 1) : T("저자: {0}", escapeHtml(list[0]));
     }
 
     async function handlePdfPicked(input) {
       const file = input.files?.[0]; if (!file || !currentUser) return;
-      const btn = document.getElementById("addPdfBtn"), old = btn.textContent;
-      btn.textContent = "업로드 중..."; btn.disabled = true;
+      const btn = document.getElementById("addPdfBtn");
+      btn.textContent = T("업로드 중..."); btn.disabled = true;
 
-      let thumbUrl = "", totalPages = 1;
-      try { const res = await renderPdfThumbnail(file); thumbUrl = res.thumbUrl; totalPages = res.numPages; } catch (e) {}
+      let thumbUrl = "", totalPages = 1, info = null;
+      try { const res = await renderPdfThumbnail(file); thumbUrl = res.thumbUrl; totalPages = res.numPages; info = res.info; } catch (e) {}
 
       const id = "p-" + Date.now(); let pdfUrl = "";
       try {
@@ -1056,55 +1557,55 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       const u = getUserDisplay();
       const newPaper = {
         id, user_id: currentUser.id, author_name: u.name, author_avatar: u.avatar,
-        title: file.name.replace(/\.pdf$/i, ""), authors: "",
+        title: info?.title || file.name.replace(/\.pdf$/i, ""), authors: info?.authors || "",
         current_page: 1, total_pages: totalPages, reviewed_pages: 0,
         category: "카테고리 없음", tags: [], core: "", notes: "", is_private: false,
         model_badge: settings.model || settings.provider || "local", thumb_url: thumbUrl, pdf_url: pdfUrl, likes: 0, reposts: 0
       };
       const { error } = await sb.from("papers").insert(newPaper);
-      input.value = ""; btn.textContent = old; btn.disabled = false;
-      if (error) { showToast("저장 오류: " + error.message); return; }
+      input.value = ""; btn.textContent = T("PDF 넣기"); btn.disabled = false;
+      if (error) { showToast(T("저장 오류: {0}", error.message)); return; }
       await fetchAll(); openReview(newPaper.id);
-      showToast("등록되었습니다! 실제 논문 저자를 입력해 주세요.");
+      showToast(info?.sure ? T("등록했어요! 제목과 저자를 공식 정보로 채웠어요.") : T("등록했어요! 제목과 저자가 맞는지 확인해 주세요."));
     }
 
     async function bumpPaper(id, kind, field) {
-      if (!currentUser) { showToast("로그인 후 누를 수 있어요!"); return; }
+      if (!currentUser) { showToast(T("로그인 후 누를 수 있어요!")); return; }
       const p = papers.find(x => x.id === id); if (!p) return;
       const { error } = await sb.rpc("bump_paper", { p_id: id, p_kind: kind });
-      if (error) { showToast("오류: " + error.message); return; }
+      if (error) { showToast(T("오류: {0}", error.message)); return; }
       p[field] = (p[field] || 0) + 1; renderGrid();
     }
     function toggleLike(id) { return bumpPaper(id, "like", "likes"); }
     const repostCount = id => reposts.filter(r => r.paper_id === id).length;
     const repostedByMe = id => Boolean(currentUser) && reposts.some(r => r.paper_id === id && r.user_id === currentUser.id);
     async function toggleRepost(id) {
-      if (!currentUser) { showToast("로그인 후 누를 수 있어요!"); return; }
+      if (!currentUser) { showToast(T("로그인 후 누를 수 있어요!")); return; }
       const me = currentUser.id, undo = repostedByMe(id);
       const { error } = undo ? await sb.from("reposts").delete().eq("user_id", me).eq("paper_id", id) : await sb.from("reposts").insert({ paper_id: id });
-      if (error && error.code !== "23505") { showToast("오류: " + error.message); return; }
+      if (error && error.code !== "23505") { showToast(T("오류: {0}", error.message)); return; }
       reposts = reposts.filter(r => !(r.user_id === me && r.paper_id === id));
       if (!undo) reposts.unshift({ user_id: me, paper_id: id, created_at: new Date().toISOString() });
-      renderGrid(); showToast(undo ? "리포스트를 취소했어요." : "↻ 리포스트했어요! 내 프로필에서 볼 수 있어요.");
+      renderGrid(); showToast(undo ? T("리포스트를 취소했어요.") : T("↻ 리포스트했어요! 내 프로필에서 볼 수 있어요."));
     }
-    function toggleBookmark(id) { if (bookmarkedIds.includes(id)) bookmarkedIds = bookmarkedIds.filter(x => x !== id); else bookmarkedIds.push(id); localStorage.setItem("cr4p_bookmarks", JSON.stringify(bookmarkedIds)); renderGrid(); showToast(bookmarkedIds.includes(id) ? "🔖 북마크 저장" : "북마크 해제"); }
+    function toggleBookmark(id) { if (bookmarkedIds.includes(id)) bookmarkedIds = bookmarkedIds.filter(x => x !== id); else bookmarkedIds.push(id); localStorage.setItem("cr4p_bookmarks", JSON.stringify(bookmarkedIds)); renderGrid(); showToast(bookmarkedIds.includes(id) ? T("🔖 북마크 저장") : T("북마크 해제")); }
 
-    function openComments(id) { const p = papers.find(x => x.id === id); if (!p) return; commentingId = id; document.getElementById("commentModalTitle").textContent = `댓글 · ${p.title}`; renderCommentList(id); document.getElementById("commentModal").classList.add("open"); }
+    function openComments(id) { const p = papers.find(x => x.id === id); if (!p) return; commentingId = id; document.getElementById("commentModalTitle").textContent = T("댓글") + " · " + p.title; renderCommentList(id); document.getElementById("commentModal").classList.add("open"); }
     function closeComments() { document.getElementById("commentModal").classList.remove("open"); commentingId = null; }
     function renderCommentList(paperId) {
       const box = document.getElementById("commentList"), list = commentsMap[paperId] || [];
-      if (!list.length) { box.innerHTML = `<div class="hint" style="text-align:center; padding:24px 0;">아직 댓글이 없습니다.</div>`; return; }
+      if (!list.length) { box.innerHTML = `<div class="hint" style="text-align:center; padding:24px 0;">${T("아직 댓글이 없습니다.")}</div>`; return; }
       box.innerHTML = list.map(c => {
         const isMine = currentUser && c.user_id === currentUser.id;
-        return `<div class="comment-item"><div class="comment-meta"><strong>${c.author_avatar ? `<img src="${c.author_avatar}" class="comment-avatar-img" />` : "👤 "}<button class="name-link" onclick="openProfile('${c.user_id}')">${escapeHtml(c.author_name || "익명")}</button></strong><span>${new Date(c.created_at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${isMine ? ` · <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;" onclick="deleteComment(${c.id}, '${paperId}')">삭제</button>` : ""}</span></div><div class="comment-text">${escapeHtml(c.content)}</div></div>`;
+        return `<div class="comment-item"><div class="comment-meta"><strong>${c.author_avatar ? `<img src="${c.author_avatar}" class="comment-avatar-img" />` : "👤 "}<button class="name-link" onclick="openProfile('${c.user_id}')">${escapeHtml(c.author_name || T("익명"))}</button></strong><span>${new Date(c.created_at).toLocaleString(locale(), { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${isMine ? ` · <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;" onclick="deleteComment(${c.id}, '${paperId}')">${T("삭제")}</button>` : ""}</span></div><div class="comment-text">${escapeHtml(c.content)}</div></div>`;
       }).join("");
     }
     async function submitComment() {
-      if (!currentUser) { showToast("로그인 후 댓글을 작성할 수 있어요!"); return; }
+      if (!currentUser) { showToast(T("로그인 후 댓글을 작성할 수 있어요!")); return; }
       const input = document.getElementById("commentInput"), text = input.value.trim(); if (!text || !commentingId) return;
       const u = getUserDisplay();
       const { error } = await sb.from("comments").insert({ paper_id: commentingId, user_id: currentUser.id, author_name: u.name, author_avatar: u.avatar, content: text });
-      if (error) { showToast("댓글 오류: " + error.message); return; }
+      if (error) { showToast(T("댓글 오류: {0}", error.message)); return; }
       input.value = ""; await fetchAll(); renderCommentList(commentingId);
     }
     async function deleteComment(commentId, paperId) { const { error } = await sb.from("comments").delete().eq("id", commentId); if (!error) { await fetchAll(); renderCommentList(paperId); } }
@@ -1120,7 +1621,7 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
         return (p.title + " " + (p.category || "") + " " + (p.authors || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q);
       });
       if (!list.length) {
-        grid.innerHTML = `<div class="empty-state"><div style="font-size:15px; font-weight:700; color:var(--text);">표시할 논문이 없습니다</div><div class="hint">${scopeFilter === "following" ? "<b>사람들</b> 탭에서 친구를 팔로우해 보세요!" : "오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 논문을 공유해 보세요!"}</div></div>`;
+        grid.innerHTML = `<div class="empty-state"><div style="font-size:15px; font-weight:700; color:var(--text);">${T("표시할 논문이 없습니다")}</div><div class="hint">${scopeFilter === "following" ? T("<b>사람들</b> 탭에서 친구를 팔로우해 보세요!") : T("오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 논문을 공유해 보세요!")}</div></div>`;
         return;
       }
       if (sort === "recent") list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
@@ -1135,21 +1636,21 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
         const isMine = currentUser && p.user_id === currentUser.id, isBm = bookmarkedIds.includes(p.id), cCount = (commentsMap[p.id] || []).length;
         const prof = profiles.find(x => x.id === p.user_id), st = prof?.status || "online";
         const tagsHtml = (p.tags || []).length ? `<div class="tag-row">${p.tags.map(t => `<button class="tag-pill" data-tag="${escapeAttr(t)}" onclick="event.stopPropagation(); filterByTag(this.dataset.tag)">#${escapeHtml(t)}</button>`).join("")}</div>` : "";
-        const thumbContent = p.thumb_url ? `<img class="thumb-img" src="${p.thumb_url}" alt="${escapeAttr(p.title)}" />` : `<div><div class="thumb-paper-title">${escapeHtml(p.title)}</div><div class="thumb-paper-meta">${escapeHtml(p.authors || "저자 미입력")}</div></div>`;
+        const thumbContent = p.thumb_url ? `<img class="thumb-img" src="${p.thumb_url}" alt="${escapeAttr(p.title)}" />` : `<div><div class="thumb-paper-title">${escapeHtml(p.title)}</div><div class="thumb-paper-meta">${escapeHtml(p.authors || T("저자 미입력"))}</div></div>`;
         return `<article class="card">
           <div class="thumb ${p.thumb_url ? "has-img" : ""}" onclick="openReview('${p.id}')"><span class="thumb-model-badge">${escapeHtml(p.model_badge || "CR4P")}</span>${thumbContent}</div>
           <div class="card-title" onclick="openReview('${p.id}')">${p.is_private ? "🔒 " : ""}${escapeHtml(p.title)}</div>
-          <div class="card-authors">저자: ${escapeHtml(p.authors || "미입력 (클릭해서 입력)")}</div>
-          <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : "👤"}<span class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><button class="name-link" onclick="openProfile('${p.user_id}')">올린 사람: ${escapeHtml(p.author_name || "익명")}</button></div>
-          <div class="card-meta">${p.current_page || 0} / ${p.total_pages || 1}쪽 · ${escapeHtml(p.category || "카테고리 없음")}</div>
+          <div class="card-authors" title="${escapeAttr(p.authors)}">${authorLabel(p.authors)}</div>
+          <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : "👤"}<span class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><button class="name-link" onclick="openProfile('${p.user_id}')">${T("올린 사람:")} ${escapeHtml(p.author_name || T("익명"))}</button></div>
+          <div class="card-meta">${T("{0} / {1}쪽", p.current_page || 0, p.total_pages || 1)} · ${escapeHtml(!p.category || p.category === "카테고리 없음" ? T("카테고리 없음") : p.category)}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           ${tagsHtml}
-          <div class="social-bar"><div class="social-left"><button class="social-btn" onclick="toggleLike('${p.id}')">♡ <span>${p.likes || 0}</span></button><button class="social-btn" ${repostedByMe(p.id) ? 'style="color:var(--repost);" aria-pressed="true"' : ""} onclick="toggleRepost('${p.id}')" title="리포스트">↻ <span>${repostCount(p.id)}</span></button><button class="social-btn" onclick="openComments('${p.id}')">💬 <span>${cCount}</span></button>${p.pdf_url ? `<a class="social-btn" href="${escapeAttr(p.pdf_url)}" target="_blank" download title="PDF 다운로드">⬇</a>` : ""}</div><button class="social-btn ${isBm ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')">${isBm ? "🔖" : "📑"}</button></div>
-          ${isMine ? `<div class="card-actions"><span>내 업로드</span><div class="card-links"><button onclick="openReview('${p.id}')">수정</button><button class="del" onclick="deletePaper('${p.id}')">삭제</button></div></div>` : ""}
+          <div class="social-bar"><div class="social-left"><button class="social-btn" onclick="toggleLike('${p.id}')">♡ <span>${p.likes || 0}</span></button><button class="social-btn" ${repostedByMe(p.id) ? 'style="color:var(--repost);" aria-pressed="true"' : ""} onclick="toggleRepost('${p.id}')" title="${T("리포스트")}">↻ <span>${repostCount(p.id)}</span></button><button class="social-btn" onclick="openComments('${p.id}')">💬 <span>${cCount}</span></button>${p.pdf_url ? `<a class="social-btn" href="${escapeAttr(p.pdf_url)}" target="_blank" download title="${T("PDF 다운로드")}">⬇</a>` : ""}</div><button class="social-btn ${isBm ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')">${isBm ? "🔖" : "📑"}</button></div>
+          ${isMine ? `<div class="card-actions"><span>${T("내 업로드")}</span><div class="card-links"><button onclick="openReview('${p.id}')">${T("수정")}</button><button class="del" onclick="deletePaper('${p.id}')">${T("삭제")}</button></div></div>` : ""}
         </article>`;
     }
 
-    async function deletePaper(id) { if (!confirm("이 논문을 삭제할까요?")) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast("삭제 오류: " + error.message); return; } delete transCache[id]; localStorage.removeItem(transKey(id)); await fetchAll(); showToast("삭제되었습니다."); }
+    async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요?"))) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast(T("삭제 오류: {0}", error.message)); return; } for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); } await fetchAll(); showToast(T("삭제되었습니다.")); }
 
     function openReview(id) {
       const p = papers.find(x => x.id === id); if (!p) return;
@@ -1165,7 +1666,7 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       } else {
         dlLink.style.display = "none"; closePdf();
         $id("pdfScroll").style.display = $id("pdfTools").style.display = "none";
-        $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = "저장된 PDF 원본이 없습니다.";
+        $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = T("저장된 PDF 원본이 없습니다.");
         setSplitMode("review");
       }
       goPage(curPage);
@@ -1181,6 +1682,7 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       document.getElementById("editCore").value = p.core || "";
       document.getElementById("editNotes").value = p.notes || "";
       document.getElementById("inlineAiQ").value = ""; document.getElementById("inlineAiAns").textContent = "";
+      document.getElementById("autofillBtn").style.display = p.pdf_url && currentUser && p.user_id === currentUser.id ? "" : "none";
       document.getElementById("saveReviewBtn").style.display = (currentUser && p.user_id === currentUser.id) ? "inline-block" : "none";
     }
     function closeReview() { document.getElementById("reviewModal").classList.remove("open"); closePdf(); editingId = null; }
@@ -1198,13 +1700,13 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
         core: document.getElementById("editCore").value, notes: document.getElementById("editNotes").value
       };
       const { error } = await sb.from("papers").update(updates).eq("id", editingId);
-      if (error) { showToast("저장 오류: " + error.message); return; }
-      await fetchAll(); closeReview(); showToast("DB에 저장되었습니다!");
+      if (error) { showToast(T("저장 오류: {0}", error.message)); return; }
+      await fetchAll(); closeReview(); showToast(T("DB에 저장되었습니다!"));
     }
 
     function copyMarkdown() {
-      const md = `## ${document.getElementById("editTitle").value.trim()}\n- **저자:** ${document.getElementById("editAuthors").value.trim()}\n- **진행:** ${document.getElementById("editCurrent").value} / ${document.getElementById("editTotal").value}쪽\n\n### 핵심 요약\n${document.getElementById("editCore").value}\n\n### 메모\n${document.getElementById("editNotes").value}`;
-      navigator.clipboard.writeText(md).then(() => showToast("📋 복사 완료!"));
+      const md = `## ${document.getElementById("editTitle").value.trim()}\n- **${T("저자")}:** ${document.getElementById("editAuthors").value.trim()}\n- **${T("진행")}:** ${T("{0} / {1}쪽", document.getElementById("editCurrent").value, document.getElementById("editTotal").value)}\n\n### ${T("핵심 요약")}\n${document.getElementById("editCore").value}\n\n### ${T("메모")}\n${document.getElementById("editNotes").value}`;
+      navigator.clipboard.writeText(md).then(() => showToast(T("📋 복사 완료!")));
     }
 
     // 서버 혼잡(5xx)이면 약 1초, 2초, 4초 간격으로 최대 3번 재시도
@@ -1217,16 +1719,25 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
           await new Promise(r => setTimeout(r, 1000 * 2 ** i + Math.random() * 500));
           continue;
         }
-        if (temporary) throw new Error("AI 서버가 혼잡해요. 잠시 후 다시 시도해 주세요.");
-        if (res.status === 429) throw new Error("AI 사용 한도를 넘었어요. 잠시 후 다시 시도해 주세요.");
+        if (temporary) throw new Error(T("AI 서버가 혼잡해요. 잠시 후 다시 시도해 주세요."));
         const data = await res.json().catch(() => null);
-        throw new Error(`AI 요청 실패 (${res.status}) ${data?.error?.message || ""}`.trim());
+        if (res.status === 429) {
+          const info = data?.error?.details || [], wait = parseFloat(info.find(d => d.retryDelay)?.retryDelay);
+          if (/PerDay/.test(JSON.stringify(info))) throw new Error(T("이 모델의 오늘 무료 한도를 다 썼어요. 한도는 한국 시간 오후 4~5시쯤 다시 채워져요. 지금 계속하려면 내 프로필 → 상태 · AI 설정에서 다른 모델을 골라보세요."));
+          if (wait <= 65 && i < retries) {        // 1분당 한도는 기다리면 풀린다
+            showToast(T("1분 한도에 걸려서 {0}초 뒤에 이어서 할게요.", Math.ceil(wait)));
+            await new Promise(r => setTimeout(r, wait * 1000 + 1000));
+            continue;
+          }
+          throw new Error(T("AI 사용 한도를 넘었어요. 1분쯤 뒤에 다시 하거나, 설정에서 다른 모델을 골라보세요."));
+        }
+        throw new Error(T("AI 요청 실패 ({0}) {1}", res.status, data?.error?.message || "").trim());
       }
     }
 
     async function callAI(prompt) {
       const apiKey = getApiKey();
-      if (settings.provider === "local" || !apiKey) return "[Local 데모 모드] 프로필 설정에서 Gemini, OpenAI, 또는 Claude API 키를 입력하면 실제 AI 답변을 받을 수 있어요.";
+      if (settings.provider === "local" || !apiKey) return T("[Local 데모 모드] 프로필 설정에서 Gemini, OpenAI, 또는 Claude API 키를 입력하면 실제 AI 답변을 받을 수 있어요.");
       if (settings.provider === "gemini") {
         const res = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${settings.model || "gemini-3.8-flash"}:generateContent?key=${apiKey}`, {
           method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -1251,34 +1762,47 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
         });
         const data = await res.json(); return data.content?.[0]?.text || JSON.stringify(data);
       }
-      return "지원되지 않는 제공자입니다.";
+      return T("지원되지 않는 제공자입니다.");
     }
     async function askInlineAI() {
       const q = document.getElementById("inlineAiQ").value.trim(); if (!q) return;
-      const ans = document.getElementById("inlineAiAns"); ans.textContent = "생각하는 중...";
-      try { ans.textContent = await callAI(`논문: ${document.getElementById("editTitle").value}\n요약: ${document.getElementById("editCore").value}\n질문: ${q}`); }
-      catch (e) { ans.textContent = "오류: " + e.message; }
+      const ans = document.getElementById("inlineAiAns"); ans.textContent = T("생각하는 중...");
+      try { ans.textContent = await callAI(`${lang === "en" ? "Answer in English." : "한국어로 답해줘."}\n논문: ${document.getElementById("editTitle").value}\n요약: ${document.getElementById("editCore").value}\n질문: ${q}`); }
+      catch (e) { ans.textContent = T("오류: {0}", e.message); }
     }
     function appendChat(role, text) { const box = document.getElementById("chatMessages"), div = document.createElement("div"); div.className = "msg " + role; div.textContent = text; box.appendChild(div); box.scrollTop = box.scrollHeight; return div; }
     async function sendChat() {
       const input = document.getElementById("chatInput"), q = input.value.trim(); if (!q) return;
       input.value = ""; appendChat("user", q);
-      const pending = appendChat("assistant", "생각하는 중...");
-      const summary = papers.map(p => `- ${p.title} (${p.category}): ${p.core || "요약 없음"}`).join("\n");
-      try { pending.textContent = await callAI(`아래 논문 목록을 참고해 간결하고 친절하게 한국어로 답하세요.\n\n${summary}\n\n질문: ${q}`); }
-      catch (e) { pending.textContent = "오류: " + e.message; }
+      const pending = appendChat("assistant", T("생각하는 중..."));
+      const summary = papers.map(p => `- ${p.title} (${p.category}): ${p.core || T("요약 없음")}`).join("\n");
+      try { pending.textContent = await callAI(`${lang === "en" ? "Using the list of papers below, answer briefly and kindly in English." : "아래 논문 목록을 참고해 간결하고 친절하게 한국어로 답하세요."}\n\n${summary}\n\n질문: ${q}`); }
+      catch (e) { pending.textContent = T("오류: {0}", e.message); }
     }
 
     function openSettings() {
       const u = getUserDisplay();
       document.getElementById("modalAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img lg" />` : "👤";
       document.getElementById("modalUserName").textContent = u.name;
-      document.getElementById("modalUserEmail").textContent = currentUser?.email || "GitHub 연동됨";
+      document.getElementById("modalUserEmail").textContent = currentUser?.email || T("GitHub 연동됨");
       document.getElementById("userStatusSelect").value = myStatus; previewStatusDot(myStatus);
+      document.getElementById("accountPrivate").checked = Boolean(profileOf(currentUser?.id)?.is_private);
+      document.getElementById("modelChoices").innerHTML = "";
       document.getElementById("aiProvider").value = settings.provider;
       document.getElementById("aiModel").value = settings.model;
       document.getElementById("aiApiKey").value = getApiKey();
       document.getElementById("settingsModal").classList.add("open");
+    }
+    async function loadModels() {
+      const key = document.getElementById("aiApiKey").value.trim(), box = document.getElementById("modelChoices");
+      if (document.getElementById("aiProvider").value !== "gemini" || !key) { showToast(T("Gemini를 고르고 API 키를 먼저 넣어주세요.")); return; }
+      try {
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
+        const data = await res.json(); if (!res.ok) throw new Error(data.error?.message || res.status);
+        const names = data.models.filter(m => m.supportedGenerationMethods?.includes("generateContent")).map(m => m.name.replace("models/", "")).filter(n => /^gemini/.test(n) && !/image|tts|audio|live|robotics|computer|embedding/.test(n));
+        document.getElementById("modelList").innerHTML = names.map(n => `<option value="${escapeAttr(n)}"></option>`).join("");
+        box.innerHTML = names.map(n => `<button class="chip" data-m="${escapeAttr(n)}" onclick="document.getElementById('aiModel').value = this.dataset.m; document.querySelectorAll('#modelChoices .chip').forEach(c => c.classList.toggle('active', c === this))">${escapeHtml(n)}</button>`).join("");
+      } catch (e) { box.innerHTML = ""; showToast(T("모델 목록을 불러오지 못했어요: {0}", e.message)); }
     }
     function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
     async function saveSettings() {
@@ -1286,7 +1810,12 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       settings = { provider: document.getElementById("aiProvider").value, model: document.getElementById("aiModel").value.trim() };
       localStorage.setItem("cr4p_ai_settings", JSON.stringify(settings));
       await syncMyProfile(document.getElementById("userStatusSelect").value);
-      await fetchAll(); closeSettings(); showToast("상태와 설정이 저장되었습니다!");
+      const priv = document.getElementById("accountPrivate").checked;
+      if (currentUser && priv !== Boolean(profileOf(currentUser.id)?.is_private)) {
+        const { error } = await sb.from("profiles").update({ is_private: priv }).eq("id", currentUser.id);
+        if (error) { showToast(T("계정 공개 설정을 바꾸지 못했어요: {0}", error.message)); return; }
+      }
+      await fetchAll(); closeSettings(); showToast(T("상태와 설정이 저장되었습니다!"));
     }
 
     function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -1307,3 +1836,4 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
   </script>
 </body>
 </html>
+
