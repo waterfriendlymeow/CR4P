@@ -200,6 +200,21 @@
     .active-tag-bar { display: none; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
     .active-tag-bar.show { display: flex; }
 
+    /* 빈 화면 안내 */
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 72px 24px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
     /* 반응형 그리드 */
     .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
     @media (max-width: 1080px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -620,38 +635,17 @@
       });
     }
 
-    const PAPERS_KEY = "cr4p_v5_papers";
-    const OVERRIDES_KEY = "cr4p_v5_local_overrides";
+    const PAPERS_KEY = "cr4p_v6_papers";
+    const OVERRIDES_KEY = "cr4p_v6_local_overrides";
     const CATS_KEY = "cr4p_insta_cats_v1";
-    const SETTINGS_KEY = "cr4p_v5_settings";
+    const SETTINGS_KEY = "cr4p_v6_settings";
     const API_KEY_SESSION = "cr4p_api_key_session";
     const API_KEY_LOCAL = "cr4p_api_key_local";
-    const DM_KEY = "cr4p_dm_threads_v2";
+    const DM_KEY = "cr4p_dm_threads_v3";
 
     let categories = JSON.parse(localStorage.getItem(CATS_KEY) || "null") || ["카테고리 없음", "LLM", "Systems", "Vision", "Survey"];
     let localOverrides = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}");
-    let papers = JSON.parse(localStorage.getItem(PAPERS_KEY) || "null") || [
-      {
-        id: "p1", title: "2 sosp23-vllm", authors: "Kwon et al.", current: 5, total: 16, reviewed: 9,
-        category: "Systems", tags: ["Systems", "LLM", "Serving"], scope: "mine", cover: "cover-blue", thumbUrl: "",
-        modelBadge: "gemini-3.8 번역",
-        core: "PagedAttention으로 KV 캐시 메모리 낭비를 크게 줄여 LLM 서빙 처리량을 높임.",
-        notes: "블록 단위 메모리 관리 방식이 핵심.",
-        likes: 0, liked: false, reposts: 0, reposted: false, bookmarked: false,
-        comments: [],
-        updatedAt: Date.now() - 1000 * 60 * 5
-      },
-      {
-        id: "p2", title: "Orca: A Distributed Serving System for Transformer-Based Generative Models", authors: "Yu et al.",
-        current: 2, total: 19, reviewed: 2, category: "Systems", tags: ["Systems", "Transformer"], scope: "mine",
-        cover: "cover-red", thumbUrl: "", modelBadge: "gpt-4o 번역",
-        core: "Iteration-level scheduling과 selective batching으로 생성형 모델 서빙 효율 극대화.",
-        notes: "스터디 발표 논문.",
-        likes: 0, liked: false, reposts: 0, reposted: false, bookmarked: false,
-        comments: [],
-        updatedAt: Date.now() - 1000 * 60 * 20
-      }
-    ];
+    let papers = JSON.parse(localStorage.getItem(PAPERS_KEY) || "null") || [];
 
     let dmThreads = JSON.parse(localStorage.getItem(DM_KEY) || "null") || [];
     let activeDmId = dmThreads[0]?.id || null;
@@ -861,6 +855,7 @@
     function popularityScore(p) { return (p.likes || 0) + (p.reposts || 0) * 2 + (p.comments?.length || 0); }
 
     function renderGrid() {
+      const grid = document.getElementById("paperGrid");
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const sort = document.getElementById("sortSelect").value;
       let list = papers.filter(p => {
@@ -870,12 +865,20 @@
         if (tagFilter && !(p.tags || []).some(t => t.toLowerCase() === tagFilter.toLowerCase())) return false;
         return (p.title + " " + p.category + " " + p.authors + " " + (p.tags || []).join(" ")).toLowerCase().includes(q);
       });
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state">
+          <div style="font-size:15px; font-weight:700; color:var(--text);">아직 등록된 논문이 없습니다</div>
+          <div class="hint">오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 번째 논문을 추가해 보세요.</div>
+          <button class="btn-pill primary" onclick="triggerAddPaper()">+ PDF 넣기</button>
+        </div>`;
+        return;
+      }
       if (sort === "recent") list.sort((a, b) => b.updatedAt - a.updatedAt);
       if (sort === "popular") list.sort((a, b) => popularityScore(b) - popularityScore(a));
       if (sort === "progress") list.sort((a, b) => (b.current / b.total) - (a.current / a.total));
       if (sort === "title") list.sort((a, b) => a.title.localeCompare(b.title));
 
-      document.getElementById("paperGrid").innerHTML = list.map(p => {
+      grid.innerHTML = list.map(p => {
         const eff = getEffectiveSummary(p);
         const pct = Math.min(100, Math.round((p.current / (p.total || 1)) * 100));
         const catOptions = categories.map(c => `<option value="${escapeAttr(c)}" ${c === p.category ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
@@ -1055,19 +1058,6 @@
       box.appendChild(div); box.scrollTop = box.scrollHeight; return div;
     }
     async function sendChat() {
-      const input = document.getElementById("chatInput"); const q = input.value.trim(); if (!q) return;
-      input.value = ""; appendChat("user", q);
-      const pending = appendChat("assistant", "생각하는 중...");
-      const summary = papers.map(p => `- ${p.title} (${p.category}): ${getEffectiveSummary(p).core || "요약 없음"}`).join("\n");
-      try { pending.textContent = await callAI(`아래 논문 목록을 참고해 간결하고 친절하게 한국어로 답하세요.\n\n${summary}\n\n질문: ${q}`); }
-      catch (e) { pending.textContent = "오류: " + e.message; }
-    }
+      const input = document.getElementById("chatInput"); const
 
-    function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-    function escapeAttr(s) { return escapeHtml(s).replace(/"/g, "&quot;"); }
-
-    updateProfileUI();
-    renderGrid();
-  </script>
-</body>
-</html>
+        
