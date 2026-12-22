@@ -109,6 +109,37 @@
     .person-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .person-status { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
+    .person-card.link { cursor: pointer; } .person-card.link:hover { background: var(--surface-hover); }
+    .name-link { background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer; } .name-link:hover { text-decoration: underline; }
+    .no-avatar { display: grid; place-items: center; border-radius: 50%; background: var(--pill-bg); }
+    .profile-view, .dm-view { display: none; } .profile-view.active { display: block; }
+    .profile-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .profile-info { flex: 1; min-width: 180px; } .profile-info h1 { font-size: 22px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+    .profile-counts { display: flex; gap: 16px; margin-top: 8px; font-size: 13px; color: var(--muted); } .profile-counts b { color: var(--text); }
+    .profile-actions { display: flex; gap: 8px; }
+    .profile-tabs { display: flex; gap: 4px; margin: 16px 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .profile-tabs button { flex-shrink: 0; padding: 11px 14px; border: none; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: 700 14px var(--font); cursor: pointer; }
+    .profile-tabs button.active { color: var(--text); border-bottom-color: var(--text); }
+    .news-list { display: flex; flex-direction: column; gap: 10px; max-width: 720px; margin-top: 12px; }
+    .news-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: 14px; line-height: 1.5; }
+    .news-main { flex: 1; min-width: 0; overflow-wrap: anywhere; } .news-main time { font-size: 12px; color: var(--muted); }
+    .news-paper { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font: 700 13px var(--font); text-align: left; cursor: pointer; }
+    .news-paper img { width: 36px; height: 48px; object-fit: cover; object-position: top; border-radius: 6px; }
+    .dm-view.active { display: grid; grid-template-columns: 290px 1fr; height: calc(100vh - 140px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .dm-list { border-right: 1px solid var(--border); overflow-y: auto; } .dm-list h2 { padding: 16px; font-size: 16px; }
+    .dm-row { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 16px; border: none; background: none; color: var(--text); font-family: var(--font); text-align: left; cursor: pointer; }
+    .dm-row:hover, .dm-row.on { background: var(--surface-hover); }
+    .dm-row > div { flex: 1; min-width: 0; } .dm-row strong, .dm-row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dm-row strong { font-size: 14px; } .dm-row small { font-size: 12px; color: var(--muted); }
+    .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 99px; background: #d3123f; color: #fff; font-size: 11px; font-weight: 800; }
+    .dm-thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .dm-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 700; }
+    .dm-back { display: none; } .dm-time { font-size: 11px; color: var(--muted); margin-top: -6px; } .dm-time.user { align-self: flex-end; }
+    .dm-thread .msg { overflow-wrap: anywhere; }
+    @media (max-width: 720px) {
+      .dm-view.active { grid-template-columns: 1fr; } .dm-view.open .dm-list, .dm-view:not(.open) .dm-thread { display: none; } .dm-list { border-right: none; } .dm-back { display: grid; }
+      .segmented { max-width: 100%; overflow-x: auto; } .segmented button { white-space: nowrap; }
+    }
+
     .chat-view { display: none; max-width: 820px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; height: calc(100vh - 140px); flex-direction: column; }
     .chat-view.active { display: flex; }
     .chat-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; }
@@ -132,6 +163,10 @@
     .split-body.mode-pdf .review-pane { display: none; }
     .split-body.mode-review { grid-template-columns: 1fr; }
     .split-body.mode-review .pdf-pane { display: none; }
+    .split-body.mode-review.has-pdf .review-pane > :not(#transBox) { display: none !important; }
+    .split-body.mode-review.has-pdf #transBox { max-width: 860px; width: 100%; margin: 0 auto; }
+    .trans-page { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 8px; }
+    .trans-page h4 { font-size: 14px; margin-top: 12px; }
     .pdf-pane { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
     .page-bar { display: flex; align-items: center; gap: 8px; }
     .page-strip { display: flex; gap: 6px; overflow-x: auto; min-width: 0; padding: 2px; scrollbar-width: none; }
@@ -195,7 +230,7 @@
 <body>
 
   <header>
-    <div class="brand">
+    <div class="brand" onclick="switchTab('papers')" style="cursor:pointer;" title="처음 화면">
       <span class="brand-badge">CR4P</span>
       <span class="brand-full">Core Review for Papers</span>
     </div>
@@ -203,12 +238,13 @@
       <div class="segmented">
         <button id="tabPapers" class="active" onclick="switchTab('papers')">논문</button>
         <button id="tabPeople" onclick="switchTab('people')">사람들</button>
+        <button id="tabDm" onclick="switchTab('dm')">메시지<span class="badge" id="dmBadge" style="display:none;"></span></button>
         <button id="tabChat" onclick="switchTab('chat')">AI 채팅</button>
       </div>
       <button class="btn-pill primary" id="addPdfBtn" onclick="triggerAddPaper()">PDF 넣기</button>
       <button class="btn-icon" onclick="toggleTheme()" title="다크/라이트 모드">☀</button>
       <button class="btn-pill accent" id="loginBtn" onclick="signInWithGitHub()">GitHub 로그인</button>
-      <button class="profile-chip" id="profileChip" style="display:none;" onclick="openSettings()" title="프로필 상태 및 AI 설정">
+      <button class="profile-chip" id="profileChip" style="display:none;" onclick="openProfile(currentUser?.id)" title="내 프로필">
         <span class="avatar-wrap">
           <span id="headerAvatar">👤</span>
           <span class="status-dot online" id="headerStatusDot"></span>
@@ -249,6 +285,20 @@
         <input type="text" id="peopleSearch" class="search-box" placeholder="닉네임으로 친구 찾기" oninput="renderPeople()" />
       </div>
       <div class="people-grid" id="peopleGrid"></div>
+    </section>
+
+    <section id="profileView" class="profile-view"></section>
+
+    <section id="dmView" class="dm-view">
+      <div class="dm-list"><h2>메시지</h2><div id="dmList"></div></div>
+      <div class="dm-thread">
+        <div class="dm-head" id="dmHead"></div>
+        <div class="chat-messages" id="dmMessages" aria-live="polite"></div>
+        <div class="chat-input-bar" id="dmBar">
+          <input type="text" id="dmInput" maxlength="2000" placeholder="메시지 보내기" onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229) sendDM();" />
+          <button class="btn-pill primary" id="dmSend" onclick="sendDM()">전송</button>
+        </div>
+      </div>
     </section>
 
     <section id="chatView" class="chat-view">
@@ -326,9 +376,9 @@
 
         <div class="review-pane">
           <!-- 번호별 AI 단락 해석 섹션 -->
-          <div class="field" style="background:var(--surface-hover); padding:12px; border-radius:12px; border:1px solid var(--border);">
+          <div class="field" id="transBox" style="background:var(--surface-hover); padding:12px; border-radius:12px; border:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <label style="margin:0; color:var(--text);">단락별 AI 해석 (<span id="transPageLabel">1</span>쪽)</label>
+              <label style="margin:0; color:var(--text);">단락별 AI 해석 (<span id="transPageLabel">1쪽</span>)</label>
               <div style="display:flex; gap:6px; align-items:center;">
                 <button class="btn-pill primary" style="padding:5px 12px; font-size:12px;" id="translatePageBtn" onclick="translateCurrentPage()">이 페이지 해석</button>
                 <button class="btn-pill" style="padding:5px 12px; font-size:12px;" id="translateAllBtn" onclick="translateAll()">끝까지 해석</button>
@@ -463,14 +513,15 @@
     function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2200); }
     function toggleTheme() { const h = document.documentElement; h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
 
+    let view = "papers";
     function switchTab(tab) {
-      document.getElementById("tabPapers").classList.toggle("active", tab === "papers");
-      document.getElementById("tabPeople").classList.toggle("active", tab === "people");
-      document.getElementById("tabChat").classList.toggle("active", tab === "chat");
+      view = tab;
+      for (const [btn, name] of [["tabPapers", "papers"], ["tabPeople", "people"], ["tabDm", "dm"], ["tabChat", "chat"]]) document.getElementById(btn).classList.toggle("active", tab === name);
       document.getElementById("papersView").style.display = tab === "papers" ? "block" : "none";
-      document.getElementById("peopleView").classList.toggle("active", tab === "people");
-      document.getElementById("chatView").classList.toggle("active", tab === "chat");
+      for (const name of ["people", "profile", "dm", "chat"]) document.getElementById(name + "View").classList.toggle("active", tab === name);
       if (tab === "people") renderPeople();
+      if (tab === "profile") renderProfile();
+      if (tab === "dm") { fetchMessages(); renderDM(); }
     }
 
     function setSplitMode(mode) {
@@ -481,7 +532,8 @@
       document.getElementById("modePdf").classList.toggle("active", mode === "pdf");
       document.getElementById("modeSplit").classList.toggle("active", mode === "split");
       document.getElementById("modeReview").classList.toggle("active", mode === "review");
-      drawPdfPage();
+      viewMode = mode;
+      drawPdfPage(); renderParagraphs();
     }
 
     /* ---------- PDF 원문 보기 ---------- */
@@ -489,6 +541,7 @@
     const KINDS = ["배경", "문제", "방법", "결과", "결론", "그림", "참고"];
     const PARA_HINT = `<div class="hint"><b>이 페이지 해석</b>을 누르면 원문 단락에 번호가 붙고, 같은 번호의 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다. 원문 단락과 해석은 서로 눌러서 오갈 수 있어요.<div class="kind-legend">${KINDS.map(k => `<span class="para-kind k-${k}">${k}</span>`).join("")}</div></div>`;
     let pdfDoc = null, pdfTask = null, curPage = 1, pdfZoom = 100, drawNo = 0, drawTask = null;
+    let viewMode = "split";
     let transBusy = null;                 // 해석 중인 { id, page }
     const transCache = {};                // transCache[논문 id][쪽] = { cards } | { raw } | { error }
     const transKey = id => "cr4p_trans_" + id;
@@ -525,9 +578,9 @@
 
     function goPage(n) {
       curPage = Math.min(pageTotal(), Math.max(1, Math.round(Number(n)) || 1));
-      $id("transPageLabel").textContent = curPage;
       clearSheet(); $id("pdfScroll").scrollTop = 0; $id("paraResultList").scrollTop = 0;
       drawPageBar(true); drawPdfPage(); renderParagraphs();
+      if (viewMode === "review") $id("trans-p" + curPage)?.scrollIntoView({ block: "start" });
     }
     function drawPageBar(scroll) {
       const total = pageTotal(), done = pageCache(editingId), strip = $id("pageStrip");
@@ -660,6 +713,21 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       });
     }
 
+    function paraCard(c, i, act) {
+      return `<div class="para-card k-${kindOf(c)}" data-i="${i}" tabindex="0" onclick="${act}" onkeydown="if(event.key==='Enter') ${act};">
+          <div class="para-head"><span class="para-num">${i + 1}</span><span class="para-kind">${kindOf(c)}</span><span>${escapeHtml(c.title)}</span></div>
+          <div class="para-body">${escapeHtml(c.body)}</div>
+          ${c.easy ? `<div class="para-easy"><b>쉽게:</b> ${escapeHtml(c.easy)}</div>` : ""}
+        </div>`;
+    }
+    // "해석만"에서 해석을 누르면 나란히 보기로 바꾸고 원문의 그 단락으로 간다
+    async function showInPaper(n, i) {
+      if (!getSelection().isCollapsed) return;
+      setSplitMode("split"); goPage(n); await drawPdfPage();
+      if (curPage !== n) return;
+      pickParagraph(i, "pdf"); pickParagraph(i, "card");
+    }
+
     function renderParagraphs() {
       const box = $id("paraResultList"), btn = $id("translatePageBtn"), nums = $id("pdfNums");
       const r = pageCache(editingId)[curPage], here = transBusy && transBusy.id === editingId && transBusy.page === curPage;
@@ -670,16 +738,26 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       all.textContent = transAll ? (transAll.stop ? "이 쪽까지만 하고 멈춰요" : `멈추기 (${left}쪽 남음)`) : "끝까지 해석";
       btn.textContent = here ? "해석 중..." : transBusy ? `${transBusy.page}쪽 해석 중...` : r?.cards ? "다시 해석" : "이 페이지 해석";
       nums.innerHTML = $id("pdfHl").innerHTML = "";
+      const only = viewMode === "review" && Boolean(papers.find(x => x.id === editingId)?.pdf_url);
+      $id("transPageLabel").textContent = only ? "전체" : curPage + "쪽";
+      if (only) {
+        btn.textContent = transBusy ? `${transBusy.page}쪽 해석 중...` : r?.cards ? `${curPage}쪽 다시 해석` : `${curPage}쪽 해석`;
+        box.innerHTML = Array.from({ length: pageTotal() }, (_, i) => i + 1).map(n => {
+          const d = pageCache(editingId)[n], busy = transBusy?.id === editingId && transBusy.page === n;
+          const inner = busy ? `<div class="hint">해석하는 중...</div>`
+            : d?.cards ? d.cards.map((c, i) => paraCard(c, i, `showInPaper(${n}, ${i})`)).join("")
+            : d?.raw ? `<div class="para-card"><div class="para-body">${escapeHtml(d.raw)}</div></div>`
+            : `<div class="hint"${d?.error ? ' style="color:var(--danger);"' : ""}>${d?.error ? "오류: " + escapeHtml(d.error) : "아직 해석하지 않은 쪽이에요."} <button class="btn-pill" style="padding:4px 10px; font-size:11px;" onclick="goPage(${n}); translateCurrentPage()">${n}쪽 해석</button></div>`;
+          return `<section class="trans-page" id="trans-p${n}"><h4>${n}쪽</h4>${inner}</section>`;
+        }).join("");
+        return;
+      }
       if (here) { box.innerHTML = `<div class="hint">${curPage}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.</div>`; return; }
       if (!r) { box.innerHTML = PARA_HINT; return; }
       if (r.error) { box.innerHTML = `<div class="hint" style="color:var(--danger);">오류: ${escapeHtml(r.error)}</div>`; return; }
       if (r.raw) { box.innerHTML = `<div class="para-card"><div class="para-body">${escapeHtml(r.raw)}</div></div>`; return; }
       // 원문 번호와 해석 번호는 같은 목록에서 나오므로 항상 짝이 맞는다
-      box.innerHTML = r.cards.map((c, i) => `<div class="para-card k-${kindOf(c)}" data-i="${i}" tabindex="0" onclick="pickParagraph(${i}, 'card')" onkeydown="if(event.key==='Enter') pickParagraph(${i}, 'card');">
-          <div class="para-head"><span class="para-num">${i + 1}</span><span class="para-kind">${kindOf(c)}</span><span>${escapeHtml(c.title)}</span></div>
-          <div class="para-body">${escapeHtml(c.body)}</div>
-          ${c.easy ? `<div class="para-easy"><b>쉽게:</b> ${escapeHtml(c.easy)}</div>` : ""}
-        </div>`).join("");
+      box.innerHTML = r.cards.map((c, i) => paraCard(c, i, `pickParagraph(${i}, 'card')`)).join("");
       nums.innerHTML = r.cards.map((c, i) => {
         const a = c.boxes[0]; if (!a) return "";
         return `<button class="pdf-num k-${kindOf(c)}" data-i="${i}" style="left:${Math.max(4, a.x * 100)}%; top:${a.y * 100}%;" onclick="pickParagraph(${i}, 'pdf')" title="${escapeAttr(c.title)}" aria-label="${i + 1}번 해석 보기">${i + 1}</button>`;
@@ -731,7 +809,7 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       if (currentUser) await sb.from("profiles").update({ status: "offline", updated_at: new Date().toISOString() }).eq("id", currentUser.id);
       await sb.auth.signOut();
       currentUser = null; myFollowingIds = [];
-      closeSettings(); updateAuthUI(); renderGrid(); renderPeople(); showToast("로그아웃되었습니다.");
+      closeSettings(); switchTab("papers"); updateAuthUI(); renderGrid(); renderPeople(); showToast("로그아웃되었습니다.");
     }
     function getUserDisplay() {
       if (!currentUser) return { name: "익명", avatar: "" };
@@ -761,34 +839,174 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
     function safeUrl(u) { return /^(https:\/\/|data:image\/)[^"'<>\s]*$/i.test(u || "") ? u : ""; }
 
     async function fetchAll() {
-      const { data: pData } = await sb.from("papers").select("*").order("created_at", { ascending: false });
-      papers = pData || [];
-      const { data: cData } = await sb.from("comments").select("*").order("created_at", { ascending: true });
-      commentsMap = {}; (cData || []).forEach(c => { if (!commentsMap[c.paper_id]) commentsMap[c.paper_id] = []; commentsMap[c.paper_id].push(c); });
-      const { data: profData } = await sb.from("profiles").select("*").order("updated_at", { ascending: false });
-      profiles = profData || [];
+      const [pR, cR, uR, fR, rR] = await Promise.all([
+        sb.from("papers").select("*").order("created_at", { ascending: false }),
+        sb.from("comments").select("*").order("created_at", { ascending: true }),
+        sb.from("profiles").select("*").order("updated_at", { ascending: false }),
+        sb.from("follows").select("follower_id, following_id"),
+        sb.from("reposts").select("*").order("created_at", { ascending: false })
+      ]);
+      papers = pR.data || []; profiles = uR.data || []; follows = fR.data || []; reposts = rR.data || [];
+      commentsMap = {}; (cR.data || []).forEach(c => { if (!commentsMap[c.paper_id]) commentsMap[c.paper_id] = []; commentsMap[c.paper_id].push(c); });
       papers.forEach(p => { p.thumb_url = safeUrl(p.thumb_url); p.pdf_url = safeUrl(p.pdf_url); p.author_avatar = safeUrl(p.author_avatar); });
       Object.values(commentsMap).flat().forEach(c => { c.author_avatar = safeUrl(c.author_avatar); });
       profiles.forEach(u => { u.avatar_url = safeUrl(u.avatar_url); if (!["online", "away", "offline"].includes(u.status)) u.status = "online"; });
-      if (currentUser) {
-        const me = profiles.find(x => x.id === currentUser.id); if (me && me.status) myStatus = me.status;
-        const { data: fData } = await sb.from("follows").select("following_id").eq("follower_id", currentUser.id);
-        myFollowingIds = (fData || []).map(x => x.following_id);
-      }
+      myFollowingIds = currentUser ? follows.filter(f => f.follower_id === currentUser.id).map(f => f.following_id) : [];
+      const me = currentUser && profiles.find(x => x.id === currentUser.id); if (me) myStatus = me.status;
       updateAuthUI(); renderGrid(); renderPeople();
+      await fetchMessages();
     }
 
     async function toggleFollow(targetId) {
       if (!currentUser) { showToast("로그인 후 팔로우할 수 있어요!"); return; }
       if (myFollowingIds.includes(targetId)) {
         const { error } = await sb.from("follows").delete().eq("follower_id", currentUser.id).eq("following_id", targetId);
-        if (!error) { myFollowingIds = myFollowingIds.filter(id => id !== targetId); showToast("팔로우를 취소했습니다."); }
+        if (!error) { follows = follows.filter(f => !(f.follower_id === currentUser.id && f.following_id === targetId)); myFollowingIds = myFollowingIds.filter(id => id !== targetId); showToast("팔로우를 취소했습니다."); }
       } else {
         const { error } = await sb.from("follows").insert({ follower_id: currentUser.id, following_id: targetId });
-        if (!error) { myFollowingIds.push(targetId); showToast("팔로우했습니다!"); }
+        if (!error) { follows.push({ follower_id: currentUser.id, following_id: targetId }); myFollowingIds.push(targetId); showToast("팔로우했습니다!"); }
       }
-      renderPeople(); renderGrid();
+      renderPeople(); renderGrid(); renderDM();
     }
+
+    /* ---------- 프로필과 소식 ---------- */
+    let follows = [], reposts = [], profileId = null, profileTab = "papers", newsFrom = "all";
+    const profileOf = id => profiles.find(u => u.id === id);
+    const nameOf = id => profileOf(id)?.username || "익명";
+    const followersOf = id => follows.filter(f => f.following_id === id).map(f => f.follower_id);
+    const followingOf = id => follows.filter(f => f.follower_id === id).map(f => f.following_id);
+    function avatarHtml(id, px) {
+      const u = profileOf(id), dot = Math.max(8, Math.round(px / 4.5));
+      return `<span class="avatar-wrap">${u?.avatar_url ? `<img src="${u.avatar_url}" class="avatar-img" style="width:${px}px;height:${px}px;" alt="" />` : `<span class="no-avatar" style="width:${px}px;height:${px}px;">👤</span>`}<span class="status-dot ${u?.status || "offline"}" style="width:${dot}px;height:${dot}px;"></span></span>`;
+    }
+    function timeAgo(t) {
+      const m = Math.floor((Date.now() - new Date(t)) / 60000);
+      return m < 1 ? "방금" : m < 60 ? m + "분 전" : m < 1440 ? Math.floor(m / 60) + "시간 전" : m < 10080 ? Math.floor(m / 1440) + "일 전" : new Date(t).toLocaleDateString("ko-KR");
+    }
+    const emptyBox = (title, hint) => `<div class="empty-state"><div style="font-size:15px; font-weight:700; color:var(--text);">${title}</div><div class="hint">${hint}</div></div>`;
+
+    function openProfile(id) {
+      if (!profileOf(id)) { showToast("프로필을 찾을 수 없어요."); return; }
+      closeComments(); profileId = id; profileTab = "papers"; switchTab("profile"); window.scrollTo(0, 0);
+    }
+    function setProfileTab(t) { profileTab = t; renderProfile(); }
+    function personCard(u) {
+      return `<div class="person-card link" tabindex="0" onclick="openProfile('${u.id}')" onkeydown="if(event.key==='Enter') openProfile('${u.id}');"><div class="person-left">${avatarHtml(u.id, 44)}<div style="min-width:0;"><div class="person-name">${escapeHtml(u.username || "익명")}</div><div class="person-status">${statusLabel(u.status)}</div></div></div>${currentUser?.id === u.id ? `<span class="hint">나</span>` : ""}</div>`;
+    }
+    function renderProfile() {
+      if (view !== "profile") return;
+      const box = document.getElementById("profileView"), u = profileOf(profileId);
+      if (!u) { switchTab("papers"); return; }
+      const isMe = currentUser?.id === u.id;
+      if (!isMe && profileTab === "news") profileTab = "papers";
+      const mine = papers.filter(p => p.user_id === u.id);
+      const shared = reposts.filter(r => r.user_id === u.id).map(r => papers.find(p => p.id === r.paper_id)).filter(Boolean);
+      const people = { followers: followersOf(u.id), following: followingOf(u.id) };
+      const isFol = myFollowingIds.includes(u.id), tab = (k, label) => `<button class="${profileTab === k ? "active" : ""}" onclick="setProfileTab('${k}')">${label}</button>`;
+      let body;
+      if (profileTab === "papers") body = `<div class="grid">${mine.map(paperCard).join("") || emptyBox("아직 올린 논문이 없어요", isMe ? "오른쪽 위 <b>PDF 넣기</b>로 첫 논문을 올려보세요!" : "새 논문을 올리면 여기에 보여요.")}</div>`;
+      else if (profileTab === "reposts") body = `<div class="grid">${shared.map(paperCard).join("") || emptyBox("아직 리포스트한 논문이 없어요", "논문 카드의 ↻ 버튼을 누르면 여기에 모여요.")}</div>`;
+      else if (profileTab === "news") body = newsHtml();
+      else body = `<div class="people-grid">${people[profileTab].map(profileOf).filter(Boolean).map(personCard).join("") || emptyBox(profileTab === "followers" ? "아직 팔로워가 없어요" : "아직 팔로우한 사람이 없어요", "<b>사람들</b> 탭에서 친구를 찾아보세요!")}</div>`;
+      box.innerHTML = `<div class="profile-head">${avatarHtml(u.id, 84)}
+          <div class="profile-info"><h1>${escapeHtml(u.username || "익명")}</h1><div class="person-status">${statusLabel(u.status)}</div>
+            <div class="profile-counts"><button class="name-link" onclick="setProfileTab('following')"><b>${people.following.length}</b> 팔로잉</button><button class="name-link" onclick="setProfileTab('followers')"><b>${people.followers.length}</b> 팔로워</button></div></div>
+          <div class="profile-actions">${isMe ? `<button class="btn-pill" onclick="openSettings()">⚙ 상태 · AI 설정</button>`
+            : `<button class="btn-pill" onclick="openDM('${u.id}')">✉ 메시지</button><button class="btn-pill ${isFol ? "following" : "primary"}" onclick="toggleFollow('${u.id}')">${isFol ? "팔로잉 ✓" : "+ 팔로우"}</button>`}</div></div>
+        <div class="profile-tabs">${tab("papers", `올린 논문 ${mine.length}`)}${tab("reposts", `리포스트 ${shared.length}`)}${isMe ? tab("news", "소식") : ""}${tab("following", "팔로잉")}${tab("followers", "팔로워")}</div>${body}`;
+    }
+    // 내가 팔로우하는 사람과 나를 팔로우하는 사람이 올린 논문, 리포스트, 댓글
+    function newsHtml() {
+      const me = currentUser.id, ids = new Set([...(newsFrom !== "followers" ? followingOf(me) : []), ...(newsFrom !== "following" ? followersOf(me) : [])]);
+      ids.delete(me);
+      const items = [
+        ...papers.map(p => ({ at: p.created_at, who: p.user_id, p, text: "논문을 올렸어요" })),
+        ...reposts.map(r => ({ at: r.created_at, who: r.user_id, p: papers.find(p => p.id === r.paper_id), text: "논문을 리포스트했어요" })),
+        ...Object.values(commentsMap).flat().map(c => ({ at: c.created_at, who: c.user_id, p: papers.find(p => p.id === c.paper_id), text: "댓글을 남겼어요", quote: c.content }))
+      ].filter(x => x.p && ids.has(x.who)).sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 100);
+      const chip = (k, label) => `<button class="chip ${newsFrom === k ? "active" : ""}" onclick="newsFrom='${k}'; renderProfile()">${label}</button>`;
+      return `<div style="display:flex; gap:6px;">${chip("all", "모두")}${chip("following", "팔로잉")}${chip("followers", "팔로워")}</div><div class="news-list">${items.map(x => `<div class="news-item">${avatarHtml(x.who, 38)}<div class="news-main"><button class="name-link" onclick="openProfile('${x.who}')"><b>${escapeHtml(nameOf(x.who))}</b></button>님이 ${x.text} <time>· ${timeAgo(x.at)}</time>${x.quote ? `<div>“${escapeHtml(x.quote)}”</div>` : ""}<button class="news-paper" onclick="openReview('${x.p.id}')">${x.p.thumb_url ? `<img src="${x.p.thumb_url}" alt="" />` : "📄"}<span>${escapeHtml(x.p.title)}</span></button></div></div>`).join("") || emptyBox("아직 새 소식이 없어요", "팔로우한 사람이 논문을 올리거나 리포스트하면 여기에 보여요.")}</div>`;
+    }
+
+    /* ---------- 1대1 메시지 ---------- */
+    let messages = [], dmWith = null, dmChannel = null, dmUser = null, dmSending = false;
+    const canDM = id => Boolean(currentUser) && id !== currentUser.id && (myFollowingIds.includes(id) || followersOf(currentUser.id).includes(id));
+    const partnerOf = m => m.sender_id === currentUser?.id ? m.receiver_id : m.sender_id;
+    const unreadFrom = id => messages.filter(m => m.sender_id === id && m.receiver_id === currentUser?.id && !m.read_at).length;
+
+    async function fetchMessages() {
+      const uid = currentUser?.id || null;
+      if (uid !== dmUser) {             // 로그인한 사람이 바뀌면 이전 대화를 바로 지운다
+        messages = []; dmWith = null; dmUser = uid; document.getElementById("dmInput").value = "";
+        if (dmChannel) { sb.removeChannel(dmChannel); dmChannel = null; }
+      }
+      if (uid) {
+        const { data, error } = await sb.from("messages").select("*").order("id", { ascending: false }).limit(1000);
+        if (uid !== currentUser?.id) return;
+        if (!error) {
+          messages = data.reverse();
+          dmChannel ??= sb.channel("dm-" + uid).on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "receiver_id=eq." + uid }, e => receiveDM(e.new)).subscribe();
+          if (view === "dm" && dmWith) markRead(dmWith);
+        }
+      }
+      renderDM();
+    }
+    function receiveDM(m) {
+      if (m.receiver_id !== currentUser?.id || messages.some(x => x.id === m.id)) return;
+      messages.push(m);
+      if (view === "dm" && dmWith === m.sender_id && !document.hidden) markRead(m.sender_id);
+      else showToast(`✉ ${nameOf(m.sender_id)}님의 새 메시지`);
+      renderDM();
+    }
+    async function markRead(id) {
+      if (!unreadFrom(id)) return;
+      const at = new Date().toISOString(), me = currentUser.id;
+      const { error } = await sb.from("messages").update({ read_at: at }).eq("sender_id", id).eq("receiver_id", me).is("read_at", null);
+      if (error) return;
+      messages.forEach(m => { if (m.sender_id === id && m.receiver_id === me && !m.read_at) m.read_at = at; });
+      renderDM();
+    }
+    function openDM(id) {
+      if (!currentUser) { showToast("로그인 후 메시지를 보낼 수 있어요!"); return; }
+      if (!canDM(id) && !messages.some(m => partnerOf(m) === id)) { showToast("팔로우하면 메시지를 보낼 수 있어요!"); return; }
+      if (dmWith !== id) document.getElementById("dmInput").value = "";
+      dmWith = id; switchTab("dm"); markRead(id);
+      if (window.innerWidth > 720) document.getElementById("dmInput").focus();
+    }
+    function closeDM() { dmWith = null; renderDM(); }
+    async function sendDM() {
+      const input = document.getElementById("dmInput"), text = input.value.trim(), to = dmWith;
+      if (!text || !to || !currentUser || dmSending) return;
+      dmSending = true;
+      try {
+        const { data, error } = await sb.from("messages").insert({ receiver_id: to, content: text }).select().single();
+        if (error) { showToast("메시지를 보내지 못했어요: " + error.message); return; }
+        if (!messages.some(m => m.id === data.id)) messages.push(data);
+        if (dmWith === to) input.value = "";
+        renderDM();
+      } finally { dmSending = false; }
+    }
+    function renderDM() {
+      const badge = document.getElementById("dmBadge"), total = messages.filter(m => m.receiver_id === currentUser?.id && !m.read_at).length;
+      badge.style.display = total ? "" : "none"; badge.textContent = total > 99 ? "99+" : total;
+      if (view !== "dm") return;
+      const list = document.getElementById("dmList"), head = document.getElementById("dmHead"), box = document.getElementById("dmMessages"), bar = document.getElementById("dmBar");
+      document.getElementById("dmView").classList.toggle("open", Boolean(dmWith));
+      if (!currentUser) { list.innerHTML = `<div class="hint" style="padding:0 16px;">로그인하면 메시지를 볼 수 있어요.</div>`; head.style.display = bar.style.display = "none"; box.innerHTML = ""; return; }
+      const last = {}; messages.forEach(m => { last[partnerOf(m)] = m; });
+      const ids = [...new Set([...Object.keys(last), ...followingOf(currentUser.id), ...followersOf(currentUser.id)])].filter(id => id !== currentUser.id && profileOf(id));
+      ids.sort((a, b) => (last[b]?.id || 0) - (last[a]?.id || 0));
+      list.innerHTML = ids.map(id => { const n = unreadFrom(id), m = last[id]; return `<button class="dm-row ${id === dmWith ? "on" : ""}" onclick="openDM('${id}')">${avatarHtml(id, 40)}<div><strong>${escapeHtml(nameOf(id))}</strong><small>${m ? (m.sender_id === currentUser.id ? "나: " : "") + escapeHtml(m.content) : "대화를 시작해 보세요"}</small></div>${n ? `<span class="badge">${n}</span>` : ""}</button>`; }).join("") || `<div class="hint" style="padding:0 16px;">팔로우하거나 나를 팔로우한 사람과 대화할 수 있어요. <b>사람들</b> 탭에서 친구를 찾아보세요!</div>`;
+      head.style.display = dmWith ? "" : "none"; bar.style.display = dmWith && canDM(dmWith) ? "" : "none";
+      if (!dmWith) { box.innerHTML = `<div class="hint" style="margin:auto;">대화할 사람을 골라주세요.</div>`; return; }
+      head.innerHTML = `<button class="btn-icon dm-back" onclick="closeDM()" aria-label="목록으로">‹</button>${avatarHtml(dmWith, 32)}<button class="name-link" onclick="openProfile('${dmWith}')">${escapeHtml(nameOf(dmWith))}</button>`;
+      const thread = messages.filter(m => partnerOf(m) === dmWith), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60 || box.dataset.id !== dmWith || thread.at(-1)?.sender_id === currentUser.id;
+      box.dataset.id = dmWith;
+      box.innerHTML = (thread.map(m => { const me = m.sender_id === currentUser.id; return `<div class="msg ${me ? "user" : "assistant"}">${escapeHtml(m.content)}</div><div class="dm-time ${me ? "user" : ""}">${new Date(m.created_at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${me && m.read_at ? " · 읽음" : ""}</div>`; }).join("") || `<div class="hint" style="margin:auto;">첫 메시지를 보내보세요. 이 대화는 두 사람에게만 보여요.</div>`)
+        + (canDM(dmWith) ? "" : `<div class="hint" style="text-align:center;">팔로우 관계가 아니라서 새 메시지는 보낼 수 없어요.</div>`);
+      if (bottom) box.scrollTop = box.scrollHeight;
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && currentUser) fetchMessages(); });
 
     function renderPeople() {
       const grid = document.getElementById("peopleGrid");
@@ -798,16 +1016,11 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
         grid.innerHTML = `<div class="empty-state"><div style="font-weight:700; color:var(--text);">아직 표시할 사용자가 없습니다</div><div class="hint">CR4P에 GitHub 로그인한 친구들이 여기에 자동으로 나타납니다.</div></div>`;
         return;
       }
-      grid.innerHTML = list.map(u => {
-        const isMe = currentUser && u.id === currentUser.id, isFol = myFollowingIds.includes(u.id), st = u.status || "online";
-        const btnHtml = isMe ? `<span class="btn-pill" style="font-size:11px; opacity:0.65;">나</span>`
-          : `<button class="btn-pill ${isFol ? "following" : "primary"}" style="padding:6px 12px; font-size:12px;" onclick="toggleFollow('${u.id}')">${isFol ? "팔로잉 ✓" : "+ 팔로우"}</button>`;
-        return `<div class="person-card"><div class="person-left"><span class="avatar-wrap">${u.avatar_url ? `<img src="${u.avatar_url}" class="avatar-img lg" />` : `<div style="width:44px;height:44px;border-radius:50%;background:var(--pill-bg);display:grid;place-items:center;">👤</div>`}<span class="status-dot lg ${st}"></span></span><div style="min-width:0;"><div class="person-name">${escapeHtml(u.username || "익명")}</div><div class="person-status">${statusLabel(st)}</div></div></div>${btnHtml}</div>`;
-      }).join("");
+      grid.innerHTML = list.map(personCard).join("");
     }
 
     function setScope(scope, btn) { scopeFilter = scope; document.querySelectorAll(".chip-group .chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); renderGrid(); }
-    function filterByTag(tag) { tagFilter = tag; document.getElementById("activeTagLabel").textContent = "#" + tag; document.getElementById("activeTagBar").classList.add("show"); renderGrid(); }
+    function filterByTag(tag) { tagFilter = tag; document.getElementById("activeTagLabel").textContent = "#" + tag; document.getElementById("activeTagBar").classList.add("show"); switchTab("papers"); renderGrid(); }
     function clearTagFilter() { tagFilter = ""; document.getElementById("activeTagBar").classList.remove("show"); renderGrid(); }
     function triggerAddPaper() { if (!currentUser) { showToast("논문을 올리려면 먼저 GitHub 로그인을 해주세요!"); return; } document.getElementById("pdfInput").click(); }
 
@@ -863,7 +1076,17 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       p[field] = (p[field] || 0) + 1; renderGrid();
     }
     function toggleLike(id) { return bumpPaper(id, "like", "likes"); }
-    function toggleRepost(id) { return bumpPaper(id, "repost", "reposts"); }
+    const repostCount = id => reposts.filter(r => r.paper_id === id).length;
+    const repostedByMe = id => Boolean(currentUser) && reposts.some(r => r.paper_id === id && r.user_id === currentUser.id);
+    async function toggleRepost(id) {
+      if (!currentUser) { showToast("로그인 후 누를 수 있어요!"); return; }
+      const me = currentUser.id, undo = repostedByMe(id);
+      const { error } = undo ? await sb.from("reposts").delete().eq("user_id", me).eq("paper_id", id) : await sb.from("reposts").insert({ paper_id: id });
+      if (error && error.code !== "23505") { showToast("오류: " + error.message); return; }
+      reposts = reposts.filter(r => !(r.user_id === me && r.paper_id === id));
+      if (!undo) reposts.unshift({ user_id: me, paper_id: id, created_at: new Date().toISOString() });
+      renderGrid(); showToast(undo ? "리포스트를 취소했어요." : "↻ 리포스트했어요! 내 프로필에서 볼 수 있어요.");
+    }
     function toggleBookmark(id) { if (bookmarkedIds.includes(id)) bookmarkedIds = bookmarkedIds.filter(x => x !== id); else bookmarkedIds.push(id); localStorage.setItem("cr4p_bookmarks", JSON.stringify(bookmarkedIds)); renderGrid(); showToast(bookmarkedIds.includes(id) ? "🔖 북마크 저장" : "북마크 해제"); }
 
     function openComments(id) { const p = papers.find(x => x.id === id); if (!p) return; commentingId = id; document.getElementById("commentModalTitle").textContent = `댓글 · ${p.title}`; renderCommentList(id); document.getElementById("commentModal").classList.add("open"); }
@@ -873,7 +1096,7 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       if (!list.length) { box.innerHTML = `<div class="hint" style="text-align:center; padding:24px 0;">아직 댓글이 없습니다.</div>`; return; }
       box.innerHTML = list.map(c => {
         const isMine = currentUser && c.user_id === currentUser.id;
-        return `<div class="comment-item"><div class="comment-meta"><strong>${c.author_avatar ? `<img src="${c.author_avatar}" class="comment-avatar-img" />` : "👤 "}${escapeHtml(c.author_name || "익명")}</strong><span>${new Date(c.created_at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${isMine ? ` · <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;" onclick="deleteComment(${c.id}, '${paperId}')">삭제</button>` : ""}</span></div><div class="comment-text">${escapeHtml(c.content)}</div></div>`;
+        return `<div class="comment-item"><div class="comment-meta"><strong>${c.author_avatar ? `<img src="${c.author_avatar}" class="comment-avatar-img" />` : "👤 "}<button class="name-link" onclick="openProfile('${c.user_id}')">${escapeHtml(c.author_name || "익명")}</button></strong><span>${new Date(c.created_at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${isMine ? ` · <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;" onclick="deleteComment(${c.id}, '${paperId}')">삭제</button>` : ""}</span></div><div class="comment-text">${escapeHtml(c.content)}</div></div>`;
       }).join("");
     }
     async function submitComment() {
@@ -886,7 +1109,8 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
     }
     async function deleteComment(commentId, paperId) { const { error } = await sb.from("comments").delete().eq("id", commentId); if (!error) { await fetchAll(); renderCommentList(paperId); } }
 
-    function renderGrid() {
+    function renderGrid() { renderHome(); renderProfile(); }
+    function renderHome() {
       const grid = document.getElementById("paperGrid"), q = document.getElementById("searchInput").value.trim().toLowerCase(), sort = document.getElementById("sortSelect").value;
       let list = papers.filter(p => {
         if (scopeFilter === "mine" && (!currentUser || p.user_id !== currentUser.id)) return false;
@@ -900,11 +1124,13 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
         return;
       }
       if (sort === "recent") list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-      if (sort === "popular") list.sort((a, b) => ((b.likes || 0) + (b.reposts || 0) * 2) - ((a.likes || 0) + (a.reposts || 0) * 2));
+      if (sort === "popular") list.sort((a, b) => ((b.likes || 0) + repostCount(b.id) * 2) - ((a.likes || 0) + repostCount(a.id) * 2));
       if (sort === "progress") list.sort((a, b) => (b.current_page / (b.total_pages || 1)) - (a.current_page / (a.total_pages || 1)));
       if (sort === "title") list.sort((a, b) => a.title.localeCompare(b.title));
 
-      grid.innerHTML = list.map(p => {
+      grid.innerHTML = list.map(paperCard).join("");
+    }
+    function paperCard(p) {
         const pct = Math.min(100, Math.round(((p.current_page || 0) / (p.total_pages || 1)) * 100));
         const isMine = currentUser && p.user_id === currentUser.id, isBm = bookmarkedIds.includes(p.id), cCount = (commentsMap[p.id] || []).length;
         const prof = profiles.find(x => x.id === p.user_id), st = prof?.status || "online";
@@ -914,14 +1140,13 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
           <div class="thumb ${p.thumb_url ? "has-img" : ""}" onclick="openReview('${p.id}')"><span class="thumb-model-badge">${escapeHtml(p.model_badge || "CR4P")}</span>${thumbContent}</div>
           <div class="card-title" onclick="openReview('${p.id}')">${p.is_private ? "🔒 " : ""}${escapeHtml(p.title)}</div>
           <div class="card-authors">저자: ${escapeHtml(p.authors || "미입력 (클릭해서 입력)")}</div>
-          <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : "👤"}<span class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><span>올린 사람: ${escapeHtml(p.author_name || "익명")}</span></div>
+          <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : "👤"}<span class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><button class="name-link" onclick="openProfile('${p.user_id}')">올린 사람: ${escapeHtml(p.author_name || "익명")}</button></div>
           <div class="card-meta">${p.current_page || 0} / ${p.total_pages || 1}쪽 · ${escapeHtml(p.category || "카테고리 없음")}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           ${tagsHtml}
-          <div class="social-bar"><div class="social-left"><button class="social-btn" onclick="toggleLike('${p.id}')">♡ <span>${p.likes || 0}</span></button><button class="social-btn" onclick="toggleRepost('${p.id}')">↻ <span>${p.reposts || 0}</span></button><button class="social-btn" onclick="openComments('${p.id}')">💬 <span>${cCount}</span></button>${p.pdf_url ? `<a class="social-btn" href="${escapeAttr(p.pdf_url)}" target="_blank" download title="PDF 다운로드">⬇</a>` : ""}</div><button class="social-btn ${isBm ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')">${isBm ? "🔖" : "📑"}</button></div>
+          <div class="social-bar"><div class="social-left"><button class="social-btn" onclick="toggleLike('${p.id}')">♡ <span>${p.likes || 0}</span></button><button class="social-btn" ${repostedByMe(p.id) ? 'style="color:var(--repost);" aria-pressed="true"' : ""} onclick="toggleRepost('${p.id}')" title="리포스트">↻ <span>${repostCount(p.id)}</span></button><button class="social-btn" onclick="openComments('${p.id}')">💬 <span>${cCount}</span></button>${p.pdf_url ? `<a class="social-btn" href="${escapeAttr(p.pdf_url)}" target="_blank" download title="PDF 다운로드">⬇</a>` : ""}</div><button class="social-btn ${isBm ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')">${isBm ? "🔖" : "📑"}</button></div>
           ${isMine ? `<div class="card-actions"><span>내 업로드</span><div class="card-links"><button onclick="openReview('${p.id}')">수정</button><button class="del" onclick="deletePaper('${p.id}')">삭제</button></div></div>` : ""}
         </article>`;
-      }).join("");
     }
 
     async function deletePaper(id) { if (!confirm("이 논문을 삭제할까요?")) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast("삭제 오류: " + error.message); return; } delete transCache[id]; localStorage.removeItem(transKey(id)); await fetchAll(); showToast("삭제되었습니다."); }
@@ -932,6 +1157,7 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
       const dlLink = document.getElementById("pdfDownloadLink");
       document.getElementById("reviewModal").classList.add("open");
       document.getElementById("pageBar").style.display = p.pdf_url ? "" : "none";
+      $id("splitBody").classList.toggle("has-pdf", Boolean(p.pdf_url));
       curPage = Math.max(1, p.current_page || 1); setZoom(100);
       if (p.pdf_url) {
         dlLink.style.display = "inline-flex"; dlLink.href = p.pdf_url;
@@ -1081,3 +1307,45 @@ ${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
   </script>
 </body>
 </html>
+
+# CR4P: Core Review for Papers
+
+**Less abstract. More core.**
+
+Read papers paragraph by paragraph with AI, and share what you learn with other researchers.
+
+**[Open CR4P →](https://waterfriendlymeow.github.io/CR4P/)**
+
+## Read
+
+- **Paper and explanation, side by side.** Each paragraph gets a number, and its Korean explanation carries the same number. Click either one to jump to the other.
+- **See the structure at a glance.** Paragraphs are color-coded as background, problem, method, result, conclusion, figure, or note.
+- **Plain-language summaries.** Every explanation ends with a short, beginner-friendly version. Technical terms stay in English.
+- **One page or the whole paper.** Explain the current page, or let CR4P work through the rest.
+
+## Share
+
+- **Discover** papers other people have uploaded, right on the home page.
+- **Follow** researchers, and see their uploads, reposts, and comments in your news feed.
+- **Repost, comment, and tag** the papers worth talking about.
+- **Message** people you follow, or who follow you, one to one.
+
+## Get started
+
+1. Open [CR4P](https://waterfriendlymeow.github.io/CR4P/) and sign in with GitHub.
+2. Open your profile and add an API key for Gemini, OpenAI, or Claude in the settings.
+3. Upload a PDF and choose **이 페이지 해석** (explain this page).
+
+The interface and explanations are currently in Korean.
+
+## Good to know
+
+- Your API key stays in your browser tab and is sent only to the AI provider you choose. The text of the pages you explain is sent there too.
+- Papers are public unless you mark them private. A private paper is hidden from other users, but its PDF file can still be opened by anyone who has the direct link.
+- Only upload papers you have the right to share.
+
+## Built with
+
+Plain HTML, CSS, and JavaScript, with [PDF.js](https://mozilla.github.io/pdf.js/) and [Supabase](https://supabase.com/). Hosted on GitHub Pages.
+
+Questions or ideas? [Open an issue](https://github.com/waterfriendlymeow/CR4P/issues).
