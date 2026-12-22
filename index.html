@@ -133,7 +133,34 @@
     .split-body.mode-review { grid-template-columns: 1fr; }
     .split-body.mode-review .pdf-pane { display: none; }
     .pdf-pane { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
-    .pdf-pane iframe { width: 100%; height: 100%; border: none; flex: 1; background: #1e1e20; }
+    .page-bar { display: flex; align-items: center; gap: 8px; }
+    .page-strip { display: flex; gap: 6px; overflow-x: auto; min-width: 0; padding: 2px; scrollbar-width: none; }
+    .page-strip::-webkit-scrollbar { display: none; }
+    .page-strip button, .page-arrow { flex-shrink: 0; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 99px; border: 1px solid transparent; background: var(--pill-bg); color: var(--text); font: 700 13px var(--font); cursor: pointer; }
+    .page-strip button.done { border-color: var(--online); }
+    .page-strip button.on { background: var(--pill-active-bg); color: var(--pill-active-text); }
+    .page-strip button.busy { border-color: var(--bookmark); border-style: dashed; }
+    .page-arrow { background: none; font-size: 20px; } .page-arrow:disabled { opacity: 0.3; cursor: default; }
+    .page-count { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .page-strip button:focus-visible, .page-arrow:focus-visible, .pdf-num:focus-visible, .para-card:focus-visible { outline: 2px solid var(--comment); outline-offset: 1px; }
+    .pdf-tools { display: flex; justify-content: flex-end; align-items: center; gap: 4px; padding: 5px 8px; border-bottom: 1px solid var(--border); }
+    .pdf-tools button { min-width: 30px; height: 28px; border: none; border-radius: 8px; background: none; color: var(--text); font: 600 12px var(--font); cursor: pointer; }
+    .pdf-tools button:hover { background: var(--surface-hover); }
+    .pdf-scroll { flex: 1; min-height: 0; overflow: auto; background: #fff; }
+    .pdf-sheet { position: relative; width: 100%; background: #fff; }
+    .pdf-sheet canvas { display: block; width: 100%; }
+    .pdf-text, .pdf-hl, .pdf-nums { position: absolute; inset: 0; }
+    .pdf-hl, .pdf-nums { pointer-events: none; }
+    .pdf-text { overflow: hidden; line-height: 1; text-align: initial; }
+    .pdf-text span, .pdf-text br { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0; }
+    .pdf-text.hit, .pdf-text.hit span { cursor: pointer; }
+    .pdf-text ::selection { background: rgba(56, 132, 255, 0.3); }
+    .pdf-hl i { position: absolute; background: var(--k, #3884ff); opacity: 0.24; mix-blend-mode: multiply; }
+    .pdf-num { position: absolute; transform: translate(-100%, -20%); pointer-events: auto; min-width: 20px; height: 20px; padding: 0 5px; border: none; border-radius: 6px; background: var(--k, #5f6368); color: #fff; font: 800 11px var(--font); cursor: pointer; }
+    .pdf-num.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--k, #5f6368); }
+    .k-배경 { --k: #5f6368; } .k-문제 { --k: #d3123f; } .k-방법 { --k: #1568d3; } .k-결과 { --k: #a35200; } .k-결론 { --k: #15803d; } .k-그림 { --k: #7c3aed; } .k-참고 { --k: #757575; }
+    .para-kind { flex-shrink: 0; padding: 2px 8px; border-radius: 99px; background: var(--k, #5f6368); color: #fff; font-size: 11px; font-weight: 700; }
+    .kind-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .pdf-empty { flex: 1; display: grid; place-items: center; color: var(--muted); font-size: 13px; padding: 24px; text-align: center; }
     .review-pane { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; min-height: 0; }
     @media (max-width: 900px) { .split-body { grid-template-columns: 1fr; overflow-y: auto; } .pdf-pane { min-height: 380px; } }
@@ -141,8 +168,9 @@
     /* 단락별 번호 해석 카드 */
     .para-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
     .para-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
+    .para-card[data-i] { cursor: pointer; } .para-card[data-i] { border-left: 4px solid var(--k, #5f6368); } .para-card.on { border-color: var(--k, #5f6368); box-shadow: 0 0 0 1px var(--k, #5f6368); }
     .para-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text); }
-    .para-num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; }
+    .para-num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--k, #5f6368); color: #fff; font-size: 11px; font-weight: 800; }
     .para-body { font-size: 13px; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
     .para-easy { font-size: 12px; line-height: 1.5; color: #fde68a; background: rgba(245, 158, 11, 0.12); border-left: 3px solid var(--bookmark); padding: 7px 10px; border-radius: 6px; }
     [data-theme="light"] .para-easy { color: #92400e; background: rgba(245, 158, 11, 0.14); }
@@ -271,9 +299,28 @@
         <button class="btn-icon" onclick="closeReview()">✕</button>
       </div>
 
+      <nav class="page-bar" id="pageBar" aria-label="페이지 바로가기">
+        <button class="page-arrow" id="pagePrev" onclick="goPage(curPage - 1)" aria-label="이전 쪽">‹</button>
+        <div class="page-strip" id="pageStrip"></div>
+        <button class="page-arrow" id="pageNext" onclick="goPage(curPage + 1)" aria-label="다음 쪽">›</button>
+        <span class="page-count" id="pageCount"></span>
+      </nav>
+
       <div class="split-body" id="splitBody">
         <div class="pdf-pane" id="pdfPane">
-          <iframe id="pdfFrame" src="about:blank" title="PDF 원문 뷰어"></iframe>
+          <div class="pdf-tools" id="pdfTools">
+            <button onclick="setZoom(pdfZoom - 25)" aria-label="축소">−</button>
+            <button id="zoomLabel" onclick="setZoom(100)" title="원래 크기로">100%</button>
+            <button onclick="setZoom(pdfZoom + 25)" aria-label="확대">+</button>
+          </div>
+          <div class="pdf-scroll" id="pdfScroll">
+            <div class="pdf-sheet" id="pdfSheet">
+              <canvas id="pdfCanvas" role="img"></canvas>
+              <div class="pdf-hl" id="pdfHl"></div>
+              <div class="pdf-text" id="pdfText"></div>
+              <div class="pdf-nums" id="pdfNums"></div>
+            </div>
+          </div>
           <div class="pdf-empty" id="pdfEmpty" style="display:none;">저장된 PDF 원본이 없습니다.</div>
         </div>
 
@@ -283,12 +330,11 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <label style="margin:0; color:var(--text);">단락별 AI 해석 (<span id="transPageLabel">1</span>쪽)</label>
               <div style="display:flex; gap:6px; align-items:center;">
-                <input type="number" id="transPageInput" min="1" value="1" style="width:62px; padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;" onchange="jumpPdfPage(this.value)" />
-                <button class="btn-pill primary" style="padding:5px 12px; font-size:12px;" id="translatePageBtn" onclick="translateCurrentPage()">이 페이지 단락별 해석</button>
+                <button class="btn-pill primary" style="padding:5px 12px; font-size:12px;" id="translatePageBtn" onclick="translateCurrentPage()">이 페이지 해석</button>
+                <button class="btn-pill" style="padding:5px 12px; font-size:12px;" id="translateAllBtn" onclick="translateAll()">끝까지 해석</button>
               </div>
             </div>
             <div id="paraResultList" class="para-list">
-              <div class="hint">페이지 번호를 고르고 <b>이 페이지 단락별 해석</b>을 누르면, 번호(1, 2, 3...)가 붙은 단락별 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다. (기술 용어는 영어 원문 유지)</div>
             </div>
           </div>
 
@@ -435,86 +481,244 @@
       document.getElementById("modePdf").classList.toggle("active", mode === "pdf");
       document.getElementById("modeSplit").classList.toggle("active", mode === "split");
       document.getElementById("modeReview").classList.toggle("active", mode === "review");
+      drawPdfPage();
     }
 
-    function jumpPdfPage(pageNum) {
-      const n = Math.max(1, Number(pageNum) || 1);
-      document.getElementById("transPageLabel").textContent = n;
-      const p = papers.find(x => x.id === editingId);
-      if (p && p.pdf_url) {
-        document.getElementById("pdfFrame").src = p.pdf_url.split("#")[0] + "#page=" + n;
+    /* ---------- PDF 원문 보기 ---------- */
+    const $id = id => document.getElementById(id);
+    const KINDS = ["배경", "문제", "방법", "결과", "결론", "그림", "참고"];
+    const PARA_HINT = `<div class="hint"><b>이 페이지 해석</b>을 누르면 원문 단락에 번호가 붙고, 같은 번호의 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다. 원문 단락과 해석은 서로 눌러서 오갈 수 있어요.<div class="kind-legend">${KINDS.map(k => `<span class="para-kind k-${k}">${k}</span>`).join("")}</div></div>`;
+    let pdfDoc = null, pdfTask = null, curPage = 1, pdfZoom = 100, drawNo = 0, drawTask = null;
+    let transBusy = null;                 // 해석 중인 { id, page }
+    const transCache = {};                // transCache[논문 id][쪽] = { cards } | { raw } | { error }
+    const transKey = id => "cr4p_trans_" + id;
+    // 해석은 이 브라우저에 저장해 새로고침해도 남긴다
+    const pageCache = id => transCache[id] ??= (() => { try { return JSON.parse(localStorage.getItem(transKey(id))) || {}; } catch (e) { return {}; } })();
+    function saveTrans(id) {
+      const done = Object.fromEntries(Object.entries(pageCache(id)).filter(([, v]) => v.cards));
+      try { localStorage.setItem(transKey(id), JSON.stringify(done)); } catch (e) {}
+    }
+    const kindOf = c => KINDS.includes(c.kind) ? c.kind : "배경";
+    let transAll = null;                  // "끝까지 해석" 진행 중이면 { stop }
+    const pageTotal = () => pdfDoc?.numPages || Math.max(1, Number(papers.find(x => x.id === editingId)?.total_pages) || 1);
+
+    async function loadPdf(p) {
+      closePdf();
+      $id("pdfEmpty").style.display = "none"; $id("pdfScroll").style.display = $id("pdfTools").style.display = "";
+      const task = pdfTask = pdfjsLib.getDocument(p.pdf_url);
+      try {
+        const doc = await task.promise;
+        if (task !== pdfTask) return;
+        pdfDoc = doc; goPage(curPage);
+      } catch (e) {
+        if (task !== pdfTask) return;
+        $id("pdfScroll").style.display = $id("pdfTools").style.display = "none";
+        $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = "PDF를 불러오지 못했습니다: " + e.message;
       }
     }
+    function closePdf() {
+      drawNo++; drawTask?.cancel(); drawTask = null;
+      pdfTask?.destroy(); pdfTask = pdfDoc = null; clearSheet();
+      const cv = $id("pdfCanvas"); cv.width = cv.height = 0;
+    }
+    function clearSheet() { for (const id of ["pdfText", "pdfHl", "pdfNums"]) $id(id).innerHTML = ""; }
 
-    async function extractPageText(pdfUrl, pageNum) {
-      const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
-      const safePage = Math.min(Math.max(1, pageNum), pdf.numPages);
-      const page = await pdf.getPage(safePage);
-      const content = await page.getTextContent();
-      return content.items.map(item => item.str + (item.hasEOL ? "\n" : " ")).join("").trim();
+    function goPage(n) {
+      curPage = Math.min(pageTotal(), Math.max(1, Math.round(Number(n)) || 1));
+      $id("transPageLabel").textContent = curPage;
+      clearSheet(); $id("pdfScroll").scrollTop = 0; $id("paraResultList").scrollTop = 0;
+      drawPageBar(true); drawPdfPage(); renderParagraphs();
+    }
+    function drawPageBar(scroll) {
+      const total = pageTotal(), done = pageCache(editingId), strip = $id("pageStrip");
+      strip.innerHTML = Array.from({ length: total }, (_, i) => i + 1).map(n =>
+        `<button class="${n === curPage ? "on" : ""} ${transBusy?.id === editingId && transBusy.page === n ? "busy" : ""} ${done[n]?.cards ? "done" : ""}" onclick="goPage(${n})" aria-label="${n}쪽${done[n]?.cards ? ", 해석 있음" : ""}"${n === curPage ? ' aria-current="page"' : ""}>${n}</button>`).join("");
+      $id("pageCount").textContent = `${curPage} / ${total}`;
+      $id("pagePrev").disabled = curPage <= 1; $id("pageNext").disabled = curPage >= total;
+      const on = strip.querySelector(".on");
+      if (scroll && on) strip.scrollLeft = on.offsetLeft - strip.offsetLeft - strip.clientWidth / 2;
+    }
+    function setZoom(z) {
+      pdfZoom = Math.min(300, Math.max(50, z));
+      $id("zoomLabel").textContent = pdfZoom + "%"; $id("pdfSheet").style.width = pdfZoom + "%";
+      drawPdfPage();
     }
 
-    async function translateCurrentPage() {
-      const p = papers.find(x => x.id === editingId);
-      if (!p || !p.pdf_url) { showToast("PDF 원본 파일이 있는 논문만 해석할 수 있어요."); return; }
-      const pageNum = Math.max(1, Number(document.getElementById("transPageInput").value) || 1);
-      const btn = document.getElementById("translatePageBtn");
-      const box = document.getElementById("paraResultList");
+    async function drawPdfPage() {
+      if (!pdfDoc) return;
+      const no = ++drawNo, n = curPage; drawTask?.cancel();
+      const page = await pdfDoc.getPage(n);
+      const width = $id("pdfSheet").clientWidth;
+      if (no !== drawNo || !width) return;
+      const scale = width / page.getViewport({ scale: 1 }).width;
+      const vp = page.getViewport({ scale: scale * Math.min(window.devicePixelRatio || 1, 2, 4096 / width) });
+      const off = document.createElement("canvas"); off.width = vp.width; off.height = vp.height;
+      drawTask = page.render({ canvasContext: off.getContext("2d"), viewport: vp });
+      try { await drawTask.promise; } catch (e) { return; }
+      const words = await page.getTextContent();
+      if (no !== drawNo) return;
+      const cv = $id("pdfCanvas"); cv.width = off.width; cv.height = off.height;
+      cv.getContext("2d").drawImage(off, 0, 0); cv.setAttribute("aria-label", `논문 원문 ${n}쪽`);
+      const layer = $id("pdfText"); layer.innerHTML = ""; layer.style.setProperty("--scale-factor", scale);
+      pdfjsLib.renderTextLayer({ textContentSource: words, container: layer, viewport: page.getViewport({ scale }) });
+    }
 
-      btn.disabled = true; btn.textContent = "해석 중...";
-      box.innerHTML = `<div class="hint">PDF ${pageNum}쪽 텍스트를 읽고 AI로 단락별 해석하는 중...</div>`;
+    // 한 쪽의 글자를 줄 단위로 묶고, 줄마다 위치(쪽 크기에 대한 비율)를 붙인다
+    async function pageLines(doc, n) {
+      const page = await doc.getPage(n), view = page.getViewport({ scale: 1 });
+      const lines = []; let line = null;
+      for (const it of (await page.getTextContent()).items) {
+        if (it.str == null) continue;
+        const t = pdfjsLib.Util.transform(view.transform, it.transform), h = Math.hypot(t[2], t[3]);
+        if (it.str.trim() && Math.abs(t[1]) <= 0.1) {      // 세로로 누운 글자(arXiv 표시 등)는 뺀다
+          const box = { x: t[4], y: t[5] - h * 0.85, r: t[4] + it.width, b: t[5] + h * 0.3 };
+          if (line && (Math.abs(t[5] - line.base) > Math.max(h, line.h) * 1.2 || box.x < line.x - 2)) line = null;
+          if (!line) lines.push(line = { text: "", base: t[5], h, ...box });
+          line.x = Math.min(line.x, box.x); line.y = Math.min(line.y, box.y); line.r = Math.max(line.r, box.r); line.b = Math.max(line.b, box.b);
+        }
+        if (line) line.text += it.str;
+        if (it.hasEOL) line = null;
+      }
+      return lines.map(l => ({ text: l.text.trim(), x: l.x / view.width, y: l.y / view.height, w: (l.r - l.x) / view.width, h: (l.b - l.y) / view.height }));
+    }
 
+    async function translatePage(p, doc, page) {
+      const cache = pageCache(p.id);
+      transBusy = { id: p.id, page }; drawPageBar(); renderParagraphs();
       try {
-        const rawText = await extractPageText(p.pdf_url, pageNum);
-        if (!rawText) throw new Error("이 페이지에서 추출할 텍스트가 없습니다.");
-
+        const lines = await pageLines(doc, page);
+        if (!lines.length) throw new Error("이 페이지에서 추출할 텍스트가 없습니다.");
         const prompt = `너는 AI/CS 논문을 쉽고 정확하게 풀어주는 연구 조교야.
-아래는 논문 "${p.title}"의 ${pageNum}쪽 원문이야.
+아래는 논문 "${p.title}"의 ${page}쪽 원문이야. 줄마다 앞에 줄 번호(L1, L2...)가 붙어 있어.
 
 규칙:
-1. 원문을 의미 단위(단락·그림 설명)로 나누고, 각 항목을 반드시 아래 형식으로만 출력해.
+1. 원문을 의미 단위(단락·그림 설명)로 나누고, 원문 순서대로 각 항목을 반드시 아래 형식으로만 출력해.
 [1] 한줄 제목
+줄: L시작-L끝 (이 항목이 해석한 원문의 줄 범위. 항목끼리 겹치지 않게)
+종류: (${KINDS.join(", ")} 중 하나만)
 해석: (자연스러운 한국어로 맥락과 뉘앙스를 살려 설명. 직역 금지)
 쉽게: (초보자도 한눈에 이해되도록 비유나 핵심 요약 1~2문장)
 
-2. KV cache, PagedAttention, vLLM, throughput, batch size, latency, attention, token, tensor, GPU memory, fragmentation, scheduling 같은 자주 쓰이는 기술 용어·모델명·수식·약어는 절대 번역하지 말고 영어 원문 그대로 유지해.
-3. 군더더기 인사말 없이 바로 [1]부터 시작해.
+2. 본문 단락은 원문의 단락 하나를 항목 하나로 하고, 빠뜨리지 마. 그림 안의 흩어진 글자는 항목 하나로 묶어.
+3. KV cache, PagedAttention, vLLM, throughput, batch size, latency, attention, token, tensor, GPU memory, fragmentation, scheduling 같은 자주 쓰이는 기술 용어·모델명·수식·약어는 절대 번역하지 말고 영어 원문 그대로 유지해.
+4. 종류는 이렇게 골라. 문제: 기존 방식의 한계나 풀려는 질문. 방법: 제안하는 해결 방법·구조·실험 설정. 결과: 실험 수치와 비교. 결론: 의미 정리·한계·앞으로 할 일. 그림: 그림·표와 그 설명. 배경: 기존 지식과 관련 연구. 참고: 저자·각주·참고문헌.
+5. 해석에는 줄 번호를 쓰지 말고, 군더더기 인사말 없이 바로 [1]부터 시작해.
 
 원문:
-${rawText}`;
-
-        const aiText = await callAI(prompt);
-        renderParagraphCards(aiText);
+${lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n")}`;
+        const text = await callAI(prompt), cards = parseParagraphs(text, lines);
+        cache[page] = cards.length ? { cards } : { raw: text };
+        saveTrans(p.id);
       } catch (e) {
-        box.innerHTML = `<div class="hint" style="color:var(--danger);">오류: ${escapeHtml(e.message)}</div>`;
+        if (doc === pdfDoc && !cache[page]?.cards) cache[page] = { error: e.message };
+        else if (doc === pdfDoc) showToast("오류: " + e.message);
+        return false;
       } finally {
-        btn.disabled = false; btn.textContent = "이 페이지 단락별 해석";
+        transBusy = null;
+        if (editingId) { drawPageBar(); renderParagraphs(); }
       }
+      return Boolean(cache[page].cards);
     }
 
-    function renderParagraphCards(aiText) {
-      const box = document.getElementById("paraResultList");
-      const blocks = aiText.split(/\n(?=\[\d+\])/).map(s => s.trim()).filter(Boolean);
-      if (!blocks.length) {
-        box.innerHTML = `<div class="para-card"><div class="para-body">${escapeHtml(aiText)}</div></div>`;
-        return;
+    function readyPaper() {
+      const p = papers.find(x => x.id === editingId);
+      if (!p || !p.pdf_url) { showToast("PDF 원본 파일이 있는 논문만 해석할 수 있어요."); return null; }
+      if (!pdfDoc) { showToast("PDF를 아직 불러오는 중이에요."); return null; }
+      return p;
+    }
+    async function translateCurrentPage() {
+      const p = readyPaper(); if (!p || transBusy || transAll) return;
+      await translatePage(p, pdfDoc, curPage);
+    }
+    // 아직 해석하지 않은 쪽을 앞에서부터 차례로 해석한다. 오류가 나면 멈추고, 다시 누르면 이어서 한다
+    async function translateAll() {
+      if (transAll) { transAll.stop = true; renderParagraphs(); return; }
+      const p = readyPaper(); if (!p || transBusy) return;
+      const doc = pdfDoc, job = transAll = { stop: false };
+      let failed = 0;
+      for (let n = 1; n <= doc.numPages && !job.stop && doc === pdfDoc; n++) {
+        if (pageCache(p.id)[n]?.cards) continue;
+        if (!await translatePage(p, doc, n)) { failed = n; break; }
       }
-      box.innerHTML = blocks.map((blk, i) => {
-        const m = blk.match(/^\[(\d+)\]\s*(.*)/);
-        const num = m ? m[1] : String(i + 1);
-        const title = m ? m[2] : "";
-        const rest = m ? blk.slice(m[0].length).trim() : blk;
-        const easyMatch = rest.match(/쉽게:\s*([\s\S]*)$/);
-        const mainBody = easyMatch ? rest.slice(0, easyMatch.index).replace(/^해석:\s*/, "").trim() : rest.replace(/^해석:\s*/, "").trim();
-        const easyBody = easyMatch ? easyMatch[1].trim() : "";
+      transAll = null;
+      if (!editingId) return;
+      drawPageBar(); renderParagraphs();
+      if (doc !== pdfDoc) return;
+      showToast(failed ? `${failed}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.` : job.stop ? "해석을 멈췄어요." : "끝까지 해석했어요!");
+    }
 
-        return `<div class="para-card">
-          <div class="para-head"><span class="para-num">${num}</span><span>${escapeHtml(title)}</span></div>
-          <div class="para-body">${escapeHtml(mainBody)}</div>
-          ${easyBody ? `<div class="para-easy"><b>쉽게:</b> ${escapeHtml(easyBody)}</div>` : ""}
-        </div>`;
+    function parseParagraphs(text, lines) {
+      const src = "\n" + text.replace(/\r/g, "").replace(/\*\*/g, "");
+      return src.split(/\n(?=[ \t]*\[\d+\][^\n]*\n\s*(?:줄|종류|해석)\s*:)/).slice(1).map(blk => {
+        const [, title, rest] = blk.match(/^\s*\[\d+\]\s*([^\n]*)\n([\s\S]*)$/);
+        const range = rest.match(/^\s*줄\s*:\s*L?(\d+)(?:\s*[-~–]\s*L?(\d+))?/);
+        const easy = rest.match(/\n\s*쉽게\s*:\s*([\s\S]*)$/);
+        const kind = KINDS.find(k => (rest.match(/^\s*종류\s*:\s*([^\n]*)/m)?.[1] || "").includes(k)) || "배경";
+        const body = (easy ? rest.slice(0, easy.index) : rest).replace(/^(?:\s*(?:줄|종류)\s*:[^\n]*\n?)+/, "").replace(/^\s*해석\s*:\s*/, "").trim();
+        const from = range ? Number(range[1]) : 0, to = range ? Number(range[2] || range[1]) : -1;
+        return { title: title.trim(), kind, body, easy: easy ? easy[1].trim() : "", boxes: from >= 1 && to >= from ? lines.slice(from - 1, to) : [] };
+      });
+    }
+
+    function renderParagraphs() {
+      const box = $id("paraResultList"), btn = $id("translatePageBtn"), nums = $id("pdfNums");
+      const r = pageCache(editingId)[curPage], here = transBusy && transBusy.id === editingId && transBusy.page === curPage;
+      const all = $id("translateAllBtn"), left = Array.from({ length: pageTotal() }, (_, i) => i + 1).filter(n => !pageCache(editingId)[n]?.cards).length;
+      btn.disabled = Boolean(transBusy || transAll);
+      all.style.display = transAll || left ? "" : "none";
+      all.disabled = Boolean(transAll ? transAll.stop : transBusy);
+      all.textContent = transAll ? (transAll.stop ? "이 쪽까지만 하고 멈춰요" : `멈추기 (${left}쪽 남음)`) : "끝까지 해석";
+      btn.textContent = here ? "해석 중..." : transBusy ? `${transBusy.page}쪽 해석 중...` : r?.cards ? "다시 해석" : "이 페이지 해석";
+      nums.innerHTML = $id("pdfHl").innerHTML = "";
+      if (here) { box.innerHTML = `<div class="hint">${curPage}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.</div>`; return; }
+      if (!r) { box.innerHTML = PARA_HINT; return; }
+      if (r.error) { box.innerHTML = `<div class="hint" style="color:var(--danger);">오류: ${escapeHtml(r.error)}</div>`; return; }
+      if (r.raw) { box.innerHTML = `<div class="para-card"><div class="para-body">${escapeHtml(r.raw)}</div></div>`; return; }
+      // 원문 번호와 해석 번호는 같은 목록에서 나오므로 항상 짝이 맞는다
+      box.innerHTML = r.cards.map((c, i) => `<div class="para-card k-${kindOf(c)}" data-i="${i}" tabindex="0" onclick="pickParagraph(${i}, 'card')" onkeydown="if(event.key==='Enter') pickParagraph(${i}, 'card');">
+          <div class="para-head"><span class="para-num">${i + 1}</span><span class="para-kind">${kindOf(c)}</span><span>${escapeHtml(c.title)}</span></div>
+          <div class="para-body">${escapeHtml(c.body)}</div>
+          ${c.easy ? `<div class="para-easy"><b>쉽게:</b> ${escapeHtml(c.easy)}</div>` : ""}
+        </div>`).join("");
+      nums.innerHTML = r.cards.map((c, i) => {
+        const a = c.boxes[0]; if (!a) return "";
+        return `<button class="pdf-num k-${kindOf(c)}" data-i="${i}" style="left:${Math.max(4, a.x * 100)}%; top:${a.y * 100}%;" onclick="pickParagraph(${i}, 'pdf')" title="${escapeAttr(c.title)}" aria-label="${i + 1}번 해석 보기">${i + 1}</button>`;
       }).join("");
     }
+
+    // 번호나 해석을 누르면 양쪽에서 같은 단락을 강조한다
+    function pickParagraph(i, from) {
+      if (from === "card" && !getSelection().isCollapsed) return;   // 해석 글자를 끌어서 복사하는 중
+      const c = pageCache(editingId)[curPage]?.cards?.[i]; if (!c) return;
+      document.querySelectorAll("#paraResultList .para-card, #pdfNums .pdf-num").forEach(el => el.classList.toggle("on", Number(el.dataset.i) === i));
+      $id("pdfHl").className = "pdf-hl k-" + kindOf(c);
+      $id("pdfHl").innerHTML = c.boxes.map(b => `<i style="left:${b.x * 100}%; top:${b.y * 100}%; width:${b.w * 100}%; height:${b.h * 100}%;"></i>`).join("");
+      const target = from === "pdf" ? document.querySelector(`#paraResultList [data-i="${i}"]`) : document.querySelector(`#pdfNums [data-i="${i}"]`);
+      target?.scrollIntoView({ behavior: "smooth", block: from === "pdf" ? "start" : "center" });
+    }
+
+    // 원문에서 누른 자리가 어느 단락인지 찾는다
+    function paragraphAt(e) {
+      const cards = pageCache(editingId)[curPage]?.cards; if (!cards) return -1;
+      const s = $id("pdfSheet").getBoundingClientRect(), x = (e.clientX - s.left) / s.width, y = (e.clientY - s.top) / s.height;
+      return cards.findIndex(c => c.boxes.some(b => x >= b.x - 0.01 && x <= b.x + b.w + 0.01 && y >= b.y - 0.003 && y <= b.y + b.h + 0.003));
+    }
+    $id("pdfSheet").addEventListener("click", e => {
+      if (e.target.closest(".pdf-num") || !getSelection().isCollapsed) return;   // 글자를 끌어서 선택하는 중
+      const i = paragraphAt(e); if (i >= 0) pickParagraph(i, "pdf");
+    });
+    $id("pdfSheet").addEventListener("mousemove", e => { $id("pdfText").classList.toggle("hit", paragraphAt(e) >= 0); });
+
+    document.addEventListener("keydown", e => {
+      if (!pdfDoc || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === "ArrowLeft") goPage(curPage - 1);
+      if (e.key === "ArrowRight") goPage(curPage + 1);
+    });
+    let paneWidth = 0, paneTimer;
+    new ResizeObserver(() => {
+      const w = $id("pdfScroll").clientWidth; if (Math.abs(w - paneWidth) < 4) return;
+      paneWidth = w; clearTimeout(paneTimer); paneTimer = setTimeout(drawPdfPage, 150);
+    }).observe($id("pdfScroll"));
 
     function statusLabel(st) { return st === "away" ? "🟡 자리비움" : st === "offline" ? "⚫ 비활성화" : "🟢 활성화"; }
     function previewStatusDot(st) { document.getElementById("modalStatusDot").className = "status-dot lg " + st; }
@@ -720,24 +924,25 @@ ${rawText}`;
       }).join("");
     }
 
-    async function deletePaper(id) { if (!confirm("이 논문을 삭제할까요?")) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast("삭제 오류: " + error.message); return; } await fetchAll(); showToast("삭제되었습니다."); }
+    async function deletePaper(id) { if (!confirm("이 논문을 삭제할까요?")) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast("삭제 오류: " + error.message); return; } delete transCache[id]; localStorage.removeItem(transKey(id)); await fetchAll(); showToast("삭제되었습니다."); }
 
     function openReview(id) {
       const p = papers.find(x => x.id === id); if (!p) return;
       editingId = id;
-      const dlLink = document.getElementById("pdfDownloadLink"), frame = document.getElementById("pdfFrame"), empty = document.getElementById("pdfEmpty");
+      const dlLink = document.getElementById("pdfDownloadLink");
+      document.getElementById("reviewModal").classList.add("open");
+      document.getElementById("pageBar").style.display = p.pdf_url ? "" : "none";
+      curPage = Math.max(1, p.current_page || 1); setZoom(100);
       if (p.pdf_url) {
         dlLink.style.display = "inline-flex"; dlLink.href = p.pdf_url;
-        frame.style.display = "block"; empty.style.display = "none"; frame.src = p.pdf_url + "#page=" + (p.current_page || 1);
-        setSplitMode("split");
+        setSplitMode("split"); loadPdf(p);
       } else {
-        dlLink.style.display = "none";
-        frame.style.display = "none"; empty.style.display = "grid"; frame.src = "about:blank";
+        dlLink.style.display = "none"; closePdf();
+        $id("pdfScroll").style.display = $id("pdfTools").style.display = "none";
+        $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = "저장된 PDF 원본이 없습니다.";
         setSplitMode("review");
       }
-      document.getElementById("transPageInput").value = p.current_page || 1;
-      document.getElementById("transPageLabel").textContent = p.current_page || 1;
-      document.getElementById("paraResultList").innerHTML = `<div class="hint">페이지 번호를 고르고 <b>이 페이지 단락별 해석</b>을 누르면, 번호(1, 2, 3...)가 붙은 단락별 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다.</div>`;
+      goPage(curPage);
 
       document.getElementById("editTitle").value = p.title;
       document.getElementById("editAuthors").value = p.authors || "";
@@ -751,9 +956,8 @@ ${rawText}`;
       document.getElementById("editNotes").value = p.notes || "";
       document.getElementById("inlineAiQ").value = ""; document.getElementById("inlineAiAns").textContent = "";
       document.getElementById("saveReviewBtn").style.display = (currentUser && p.user_id === currentUser.id) ? "inline-block" : "none";
-      document.getElementById("reviewModal").classList.add("open");
     }
-    function closeReview() { document.getElementById("reviewModal").classList.remove("open"); document.getElementById("pdfFrame").src = "about:blank"; editingId = null; }
+    function closeReview() { document.getElementById("reviewModal").classList.remove("open"); closePdf(); editingId = null; }
     async function saveReview() {
       const p = papers.find(x => x.id === editingId); if (!p) return;
       const updates = {
@@ -817,7 +1021,7 @@ ${rawText}`;
             "Content-Type": "application/json", "x-api-key": apiKey,
             "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"
           },
-          body: JSON.stringify({ model: settings.model || "claude-3-5-sonnet-latest", max_tokens: 2048, messages: [{ role: "user", content: prompt }] })
+          body: JSON.stringify({ model: settings.model || "claude-3-5-sonnet-latest", max_tokens: 8192, messages: [{ role: "user", content: prompt }] })
         });
         const data = await res.json(); return data.content?.[0]?.text || JSON.stringify(data);
       }
