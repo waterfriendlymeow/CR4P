@@ -52,7 +52,8 @@
     .status-dot.lg { width: 12px; height: 12px; bottom: 0; right: 0; }
     .status-dot.online { background: var(--online); } .status-dot.away { background: var(--away); } .status-dot.dnd { background: var(--dnd); } .status-dot.offline { background: var(--offline); }
     .st-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--offline); } .st-dot.online { background: var(--online); } .st-dot.away { background: var(--away); } .st-dot.dnd { background: var(--dnd); }
-    #statusPick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #statusPick button { min-height: 40px; text-align: left; }
+    #statusPick { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    #statusPick button { display: flex; align-items: center; width: 100%; min-height: 42px; padding: 0 12px; border: none; border-top: 1px solid var(--border); background: none; color: var(--text); font: 14px var(--font); text-align: left; cursor: pointer; } #statusPick button:first-child { border-top: none; } #statusPick button.on, #statusPick button:hover { background: var(--surface-hover); } #statusPick .ic { margin: 0 0 0 auto; }
     .edit-avatar { display: flex; align-items: center; gap: 12px; } .edit-avatar .avatar-img, .edit-avatar .no-avatar { width: 64px; height: 64px; font-size: 26px; }
     .comment-avatar-img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 4px; }
 
@@ -139,6 +140,12 @@
     .composer-bar { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .composer-bar .hint { margin-left: auto; } .btn-pill:disabled { opacity: 0.45; cursor: default; }
     .post-preview { position: relative; display: inline-block; } .post-preview img { display: block; max-width: 100%; max-height: 220px; border-radius: 12px; } .post-preview button { position: absolute; top: 6px; right: 6px; }
     .post-text { white-space: pre-wrap; margin-top: 2px; } .post-photo { display: block; max-width: 100%; max-height: 460px; margin-top: 8px; border-radius: 12px; }
+    .ic { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .btn-icon .ic, .page-arrow .ic { width: 18px; height: 18px; margin: 0; } .social-btn .ic { width: 17px; height: 17px; margin: 0 1px 0 0; } .social-btn.bookmarked .ic { fill: currentColor; } .no-avatar .ic { width: 55%; height: 55%; margin: 0; } #headerAvatar .ic, #modalAvatar .ic { width: 18px; height: 18px; margin: 0; vertical-align: middle; }
+    .src-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .field .src-line select { width: auto; max-width: 100%; padding: 4px 8px; font-size: 12px; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); } .src-line b { color: var(--text); font-weight: 600; }
+    .share-line { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); } .field .share-line input { width: auto; margin: 0; } .field .share-line { display: flex; margin-bottom: 0; cursor: pointer; }
+    .fig-box { display: flex; flex-direction: column; gap: 8px; } .fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .fig-row .chip { padding: 5px 11px; font-size: 12px; } .fig-row .chip.done { border-color: var(--online); }
+    .fig-card dl { display: flex; flex-direction: column; gap: 9px; margin: 0; } .fig-card dt { font-size: 12px; font-weight: 700; color: var(--muted); } .fig-card dd { margin: 2px 0 0; font-size: 13px; line-height: 1.6; white-space: pre-wrap; } .page-ref { padding: 0; border: none; background: none; color: var(--comment); font: inherit; cursor: pointer; }
     .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 99px; background: #d3123f; color: #fff; font-size: 11px; font-weight: 800; }
     .dm-thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .dm-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 700; }
@@ -245,7 +252,7 @@
       .split-body, .split-body.mode-pdf, .split-body.mode-review { grid-template-columns: minmax(0, 1fr); overflow: hidden; }
       .split-body { grid-template-rows: minmax(0, 46fr) minmax(0, 54fr); gap: 8px; }
       .split-body.mode-pdf, .split-body.mode-review { grid-template-rows: minmax(0, 1fr); }
-      #pdfDownloadLink { font-size: 0 !important; } #pdfDownloadLink::before { content: "⬇"; font-size: 14px; } .split-modal .segmented button { padding: 7px 9px; font-size: 12px; white-space: nowrap; }
+      #pdfDownloadLink span { display: none; } #pdfDownloadLink .ic { margin: 0; } .split-modal .segmented button { padding: 7px 9px; font-size: 12px; white-space: nowrap; }
       .pdf-pane { min-height: 0; } .pdf-tools { padding: 2px 6px; }
     }
     @media (max-width: 720px) {
@@ -260,7 +267,7 @@
       input:not([type="checkbox"]), select, textarea, .field input:not([type="checkbox"]), .field select, .field textarea, .composer textarea { font-size: 16px; }
       .chat-view, .dm-view.active { height: calc(100vh - 170px); height: calc(100dvh - 170px - env(safe-area-inset-bottom)); }
       .field-row { grid-template-columns: 1fr 1fr; } .field-row .field:first-child { grid-column: 1 / -1; }
-      .social-bar { flex-wrap: wrap; } .social-left { gap: 2px; flex-wrap: wrap; } .social-btn { min-height: 36px; padding: 4px 6px; }
+      .social-bar { flex-wrap: wrap; } .social-left { gap: 0; flex-wrap: wrap; } .social-btn { min-height: 36px; padding: 4px 3px; } .social-btn .ic { width: 16px; height: 16px; }
       .card-links { gap: 14px; } .card-links button { min-height: 32px; font-size: 12px; }
       .page-strip button, .page-arrow { min-width: 40px; height: 40px; } .pdf-num { min-width: 24px; height: 24px; }
       .profile-head { padding: 16px; gap: 14px; } .profile-actions { width: 100%; } .profile-actions .btn-pill { flex: 1; justify-content: center; min-height: 40px; }
@@ -286,11 +293,11 @@
       </div>
       <button class="btn-pill primary" id="addPdfBtn" onclick="triggerAddPaper()">PDF 넣기</button>
       <button class="btn-pill" id="langBtn" onclick="toggleLang()">EN</button>
-      <button class="btn-icon" onclick="toggleTheme()" title="다크/라이트 모드">☀</button>
+      <button class="btn-icon" onclick="toggleTheme()" title="다크/라이트 모드" aria-label="다크/라이트 모드" id="themeBtn"></button>
       <button class="btn-pill accent" id="loginBtn" onclick="signInWithGitHub()">GitHub 로그인</button>
       <button class="profile-chip" id="profileChip" style="display:none;" onclick="openProfile(currentUser?.id)" title="내 프로필">
         <span class="avatar-wrap">
-          <span id="headerAvatar">👤</span>
+          <span id="headerAvatar"></span>
           <span class="status-dot online" id="headerStatusDot"></span>
         </span>
         <span id="headerNick">익명</span><span class="badge" id="requestBadge" style="display:none;"></span>
@@ -302,23 +309,25 @@
     <section id="papersView">
       <h1 class="hero-title">Less abstract. More core.</h1>
       <div class="toolbar">
-        <input type="text" id="searchInput" class="search-box" placeholder="논문 제목, 저자, 카테고리, #태그 찾기" oninput="renderGrid()" />
+        <input type="text" id="searchInput" class="search-box" placeholder="논문 제목, 저자, 분야, #태그 찾기" oninput="renderGrid()" />
         <div class="chip-group">
           <button class="chip active" data-scope="all" onclick="setScope('all', this)">전체</button>
           <button class="chip" data-scope="following" onclick="setScope('following', this)">팔로잉</button>
           <button class="chip" data-scope="mine" onclick="setScope('mine', this)">내가 올린</button>
-          <button class="chip" data-scope="bookmarked" onclick="setScope('bookmarked', this)">🔖 북마크</button>
+          <button class="chip" data-scope="bookmarked" onclick="setScope('bookmarked', this)"><i data-ic="bookmark"></i>북마크</button>
         </div>
+        <select id="fieldFilter" class="sort-select" onchange="renderGrid()" aria-label="분야"></select>
+        <select id="typeFilter" class="sort-select" onchange="renderGrid()" aria-label="논문 종류"></select>
         <select id="sortSelect" class="sort-select" onchange="renderGrid()">
           <option value="recent">최신 순</option>
-          <option value="popular">🔥 인기 순</option>
+          <option value="popular">인기 순</option>
           <option value="progress">진행률 높은 순</option>
           <option value="title">제목 순</option>
         </select>
       </div>
       <div class="active-tag-bar" id="activeTagBar">
         <span>선택된 해시태그: <strong id="activeTagLabel" style="color:var(--comment);"></strong></span>
-        <button class="btn-pill" style="padding:3px 10px; font-size:11px;" onclick="clearTagFilter()">필터 해제 ✕</button>
+        <button class="btn-pill" style="padding:3px 10px; font-size:11px;" onclick="clearTagFilter()">필터 해제</button>
       </div>
       <div class="grid" id="paperGrid"></div>
     </section>
@@ -335,8 +344,8 @@
 
     <div id="composer" class="composer" style="display:none;">
       <textarea id="postText" rows="3" maxlength="1000" placeholder="무슨 논문을 읽고 있나요? 짧은 글이나 사진을 올려보세요." oninput="updateComposer()"></textarea>
-      <div id="postPreviewBox" class="post-preview" style="display:none;"><img id="postPreview" alt="올릴 사진" /><button class="btn-icon" onclick="clearPhoto()" aria-label="사진 빼기">✕</button></div>
-      <div class="composer-bar"><button class="btn-pill" onclick="document.getElementById('photoInput').click()">📷 사진</button><span class="hint" id="postCount">0 / 1000</span><button class="btn-pill primary" id="postBtn" onclick="submitPost()" disabled>올리기</button></div>
+      <div id="postPreviewBox" class="post-preview" style="display:none;"><img id="postPreview" alt="올릴 사진" /><button class="btn-icon" onclick="clearPhoto()" aria-label="사진 빼기"><i data-ic="x"></i></button></div>
+      <div class="composer-bar"><button class="btn-pill" onclick="document.getElementById('photoInput').click()"><i data-ic="image"></i>사진</button><span class="hint" id="postCount">0 / 1000</span><button class="btn-pill primary" id="postBtn" onclick="submitPost()" disabled>올리기</button></div>
       <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="pickPhoto(this)" />
     </div>
 
@@ -374,7 +383,7 @@
     <div class="modal small">
       <div class="modal-head">
         <h3 id="commentModalTitle">댓글</h3>
-        <button class="btn-icon" onclick="closeComments()">✕</button>
+        <button class="btn-icon" onclick="closeComments()" aria-label="닫기"><i data-ic="x"></i></button>
       </div>
       <div class="comment-list" id="commentList"></div>
       <div class="comment-form">
@@ -395,15 +404,15 @@
             <button id="modeSplit" class="active" onclick="setSplitMode('split')">나란히</button>
             <button id="modeReview" onclick="setSplitMode('review')">해석만</button>
           </div>
-          <a id="pdfDownloadLink" href="#" target="_blank" download class="btn-pill" style="padding:5px 10px; font-size:11px; display:none;">⬇ 새 창 / 다운로드</a>
+          <a id="pdfDownloadLink" href="#" target="_blank" download class="btn-pill" style="padding:5px 10px; font-size:11px; display:none;"><i data-ic="download"></i><span>새 창 / 다운로드</span></a>
         </div>
-        <button class="btn-icon" onclick="closeReview()">✕</button>
+        <button class="btn-icon" onclick="closeReview()" aria-label="닫기"><i data-ic="x"></i></button>
       </div>
 
       <nav class="page-bar" id="pageBar" aria-label="페이지 바로가기">
-        <button class="page-arrow" id="pagePrev" onclick="goPage(curPage - 1)" aria-label="이전 쪽">‹</button>
+        <button class="page-arrow" id="pagePrev" onclick="goPage(curPage - 1)" aria-label="이전 쪽"><i data-ic="left"></i></button>
         <div class="page-strip" id="pageStrip"></div>
-        <button class="page-arrow" id="pageNext" onclick="goPage(curPage + 1)" aria-label="다음 쪽">›</button>
+        <button class="page-arrow" id="pageNext" onclick="goPage(curPage + 1)" aria-label="다음 쪽"><i data-ic="right"></i></button>
         <span class="page-count" id="pageCount"></span>
       </nav>
 
@@ -435,33 +444,28 @@
                 <button class="btn-pill" style="padding:5px 12px; font-size:12px;" id="translateAllBtn" onclick="translateAll()">끝까지 해석</button>
               </div>
             </div>
+            <label class="share-line" id="shareLine"><input type="checkbox" id="shareBox" onchange="setSharing(this.checked)" /><span>내 해석을 다른 사람도 읽을 수 있게 공유</span></label>
             <div id="paraResultList" class="para-list">
             </div>
           </div>
 
-          <div class="field"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;"><label style="margin:0;">논문 제목</label><button class="btn-pill" id="autofillBtn" style="padding:4px 10px; font-size:11px;" onclick="autofillInfo()">제목·저자 자동으로 채우기</button></div><input type="text" id="editTitle" /></div>
+          <div class="field"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;"><label style="margin:0;">논문 제목</label><button class="btn-pill" id="autofillBtn" style="padding:4px 10px; font-size:11px;" onclick="autofillInfo()">논문 정보 자동으로 채우기</button></div><input type="text" id="editTitle" /></div>
           <div class="field-row">
             <div class="field"><label>논문 저자 (실제 저자)</label><input type="text" id="editAuthors" placeholder="예: Vaswani et al." /></div>
             <div class="field"><label>읽은 쪽</label><input type="number" id="editCurrent" min="0" /></div>
             <div class="field"><label>전체 쪽</label><input type="number" id="editTotal" min="1" /></div>
           </div>
           <div class="field-row-2">
-            <div class="field">
-              <label>카테고리</label>
-              <select id="editCategory">
-                <option value="카테고리 없음">카테고리 없음</option>
-                <option value="LLM">LLM</option>
-                <option value="Systems">Systems</option>
-                <option value="Vision">Vision</option>
-                <option value="Survey">Survey</option>
-              </select>
-            </div>
+            <div class="field"><label>분야</label><select id="editCategory"></select></div>
+            <div class="field"><label>논문 종류</label><select id="editType"></select></div>
+          </div>
+          <div class="field-row-2">
             <div class="field"><label>해석한 쪽</label><input type="number" id="editReviewed" min="0" /></div>
           </div>
           <div class="field"><label>해시태그 (쉼표로 구분)</label><input type="text" id="editTags" placeholder="LLM, Systems" /></div>
           <div class="field" style="display:flex; align-items:center; gap:8px; margin-top:2px;">
             <input type="checkbox" id="editPrivate" style="width:auto;" />
-            <label for="editPrivate" style="margin:0; cursor:pointer; color:var(--text);">🔒 나만 보기 (비공개)</label>
+            <label for="editPrivate" style="margin:0; cursor:pointer; color:var(--text);"><i data-ic="lock"></i>나만 보기 (비공개)</label>
           </div>
           <div class="field"><label>핵심 요약 (Core)</label><textarea rows="3" id="editCore"></textarea></div>
           <div class="field"><label>자유 메모 / 질문</label><textarea rows="3" id="editNotes"></textarea></div>
@@ -474,7 +478,7 @@
             <div id="inlineAiAns" class="hint" style="margin-top:6px; white-space:pre-wrap; color:var(--text);"></div>
           </div>
           <div class="modal-actions">
-            <button class="btn-pill" onclick="copyMarkdown()">📋 요약 복사</button>
+            <button class="btn-pill" onclick="copyMarkdown()"><i data-ic="copy"></i>요약 복사</button>
             <div style="display:flex; gap:8px;">
               <button class="btn-pill" onclick="closeReview()">닫기</button>
               <button class="btn-pill primary" id="saveReviewBtn" onclick="saveReview()">DB에 저장</button>
@@ -490,12 +494,12 @@
     <div class="modal small">
       <div class="modal-head">
         <h3>프로필 · 설정</h3>
-        <button class="btn-icon" onclick="closeSettings()">✕</button>
+        <button class="btn-icon" onclick="closeSettings()" aria-label="닫기"><i data-ic="x"></i></button>
       </div>
       <div class="security-box" style="flex-direction:row; align-items:center; justify-content:space-between;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="avatar-wrap">
-            <span id="modalAvatar">👤</span>
+            <span id="modalAvatar"></span>
             <span class="status-dot lg online" id="modalStatusDot"></span>
           </span>
           <div>
@@ -521,7 +525,7 @@
       </div>
 
       <div class="field">
-        <div style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="accountPrivate" style="width:auto;" /><label for="accountPrivate" style="margin:0; cursor:pointer; color:var(--text);">🔒 비공개 계정</label></div>
+        <div style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="accountPrivate" style="width:auto;" /><label for="accountPrivate" style="margin:0; cursor:pointer; color:var(--text);"><i data-ic="lock"></i>비공개 계정</label></div>
         <div class="hint" style="margin-top:4px;">켜면 내가 승인한 팔로워만 내 리포스트, 소식, 팔로잉·팔로워 목록을 볼 수 있어요. 올린 논문과 댓글은 그대로 공개되고, 논문은 하나씩 비공개로 바꿀 수 있어요.</div>
       </div>
 
@@ -565,6 +569,34 @@
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    /* ---------- 선 아이콘 ---------- */
+    const ICONS = {
+      lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>',
+      moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+      heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.500 15.400 12 20 12 20z"/>',
+      repeat: '<path d="M17 3l3 3-3 3M4 12V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 12v3a3 3 0 0 1-3 3H4"/>',
+      comment: '<path d="M20 11.500a7.500 7.500 0 0 1-11 6.600L4 19.500l1.400-4.500A7.500 7.500 0 1 1 20 11.500z"/>',
+      download: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>',
+      bookmark: '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',
+      user: '<circle cx="12" cy="8.500" r="3.500"/><path d="M5 20c.6-3.600 3.500-5.500 7-5.500s6.400 1.900 7 5.500"/>',
+      x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', left: '<path d="M14.500 6l-6 6 6 6"/>', right: '<path d="M9.500 6l6 6-6 6"/>',
+      image: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="M5 18l5-5 3 3 2.500-2.500L20 17"/>',
+      copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.500 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v.5"/>',
+      mail: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4.500 7.500L12 13l7.500-5.500"/>',
+      gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+      file: '<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4"/>'
+    };
+    const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+    document.querySelectorAll("[data-ic]").forEach(el => { el.outerHTML = ic(el.dataset.ic); });
+    $theme();
+    function $theme(next) {        // 고른 테마를 기억하고, 누르면 바뀔 테마의 아이콘을 보여준다
+      const h = document.documentElement;
+      if (next) localStorage.setItem("cr4p_theme", next);
+      h.setAttribute("data-theme", localStorage.getItem("cr4p_theme") || h.getAttribute("data-theme") || "dark");
+      document.getElementById("themeBtn").innerHTML = ic(h.getAttribute("data-theme") === "dark" ? "sun" : "moon");
     }
 
     /* ---------- 한국어 / English ---------- */
@@ -630,9 +662,9 @@
       "{0}쪽 해석 중...": "Explaining page {0}...",
       "{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.": "Stopped at page {0}. Press again to continue.",
       "{0}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.": "Explaining page {0} paragraph by paragraph... Feel free to look at other pages.",
-      "↻ 리포스트했어요! 내 프로필에서 볼 수 있어요.": "↻ Reposted! You can find it on your profile.",
-      "✉ {0}님의 새 메시지": "✉ New message from {0}",
-      "⬇ 새 창 / 다운로드": "⬇ Open / download",
+      "리포스트했어요! 내 프로필에서 볼 수 있어요.": "Reposted! You can find it on your profile.",
+      "{0}님의 새 메시지": "New message from {0}",
+      "새 창 / 다운로드": "Open / download",
       "거절": "Decline",
       "결과": "Result",
       "결론": "Conclusion",
@@ -654,8 +686,6 @@
       "논문 원문 · 해석": "Paper · Explanation",
       "논문 저자 (실제 저자)": "Paper authors",
       "논문 제목": "Paper title",
-      "논문 제목, 저자, 카테고리, #태그 찾기": "Search title, author, category or #tag",
-      "논문 카드의 ↻ 버튼을 누르면 여기에 모여요.": "Papers you repost with ↻ are collected here.",
       "논문을 올리려면 먼저 GitHub 로그인을 해주세요!": "Sign in with GitHub to upload a paper!",
       "닉네임으로 친구 찾기": "Find friends by nickname",
       "다시 해석": "Redo",
@@ -734,7 +764,7 @@
       "올린 논문": "Papers",
       "올린 사람:": "Uploaded by",
       "요약 없음": "No summary",
-      "요청함 ✓": "Requested ✓",
+      "요청함": "Requested",
       "원래 크기로": "Reset zoom",
       "원문만": "Paper",
       "이 논문으로 AI에게 바로 질문하기 (나만 보임)": "Ask AI about this paper (only you can see this)",
@@ -764,7 +794,6 @@
       "전체 쪽": "Total pages",
       "제1저자: {0} 외 {1}명": "First author: {0} + {1} more",
       "제목 순": "By title",
-      "제목·저자 자동으로 채우기": "Autofill title & authors",
       "제목을 찾지 못했어요. 직접 입력해 주세요.": "Couldn't find the title. Please type it in.",
       "지원되지 않는 제공자입니다.": "Unsupported provider.",
       "진행": "Progress",
@@ -778,8 +807,6 @@
       "최신 순": "Newest",
       "축소": "Zoom out",
       "취소": "Cancel",
-      "카테고리": "Category",
-      "카테고리 없음": "No category",
       "켜면 내가 승인한 팔로워만 내 리포스트, 소식, 팔로잉·팔로워 목록을 볼 수 있어요. 올린 논문과 댓글은 그대로 공개되고, 논문은 하나씩 비공개로 바꿀 수 있어요.": "When on, only followers you accept can see your reposts, posts, and following/follower lists. Papers you upload and comments stay public. You can make each paper private separately.",
       "키 삭제": "Delete key",
       "팔로우 관계가 아니라서 새 메시지는 보낼 수 없어요.": "You can't send new messages because neither of you follows the other.",
@@ -794,11 +821,10 @@
       "팔로우했습니다!": "Followed!",
       "팔로워": "Followers",
       "팔로잉": "Following",
-      "팔로잉 ✓": "Following ✓",
       "페이지 바로가기": "Page shortcuts",
       "표시할 논문이 없습니다": "No papers to show",
       "프로필을 찾을 수 없어요.": "Profile not found.",
-      "필터 해제 ✕": "Clear filter ✕",
+      "필터 해제": "Clear filter",
       "한줄평이나 질문을 남겨보세요...": "Leave a short review or a question...",
       "해석 있음": "explained",
       "해석 중...": "Explaining...",
@@ -811,15 +837,65 @@
       "핵심 요약 (Core)": "Key summary (Core)",
       "확대": "Zoom in",
       "활동 상태 (다른 친구들에게 표시됩니다)": "Status (visible to others)",
-      "📋 복사 완료!": "📋 Copied!",
-      "📋 요약 복사": "📋 Copy summary",
-      "📷 사진": "📷 Photo",
-      "🔒 나만 보기 (비공개)": "🔒 Only me (private)",
-      "🔒 비공개 계정": "🔒 Private account",
-      "🔒 비공개 계정이에요": "🔒 This account is private",
-      "🔖 북마크": "🔖 Bookmarks",
-      "🔖 북마크 저장": "🔖 Bookmarked",
-      "🔥 인기 순": "🔥 Popular"
+      "복사 완료!": "Copied!",
+      "요약 복사": "Copy summary",
+      "사진": "Photo",
+      "나만 보기 (비공개)": "Only me (private)",
+      "비공개 계정이에요": "This account is private",
+      "북마크": "Bookmark",
+      "북마크 저장": "Bookmarked",
+      "인기 순": "Popular",
+      "논문 카드의 리포스트 버튼을 누르면 여기에 모여요.": "Papers you repost are collected here.",
+      "논문 정보 자동으로 채우기": "Autofill paper details",
+      "분야 없음": "No field",
+      "논문 제목, 저자, 분야, #태그 찾기": "Search title, author, field or #tag",
+      "분야": "Field",
+      "논문 종류": "Paper type",
+      "모든 분야": "All fields",
+      "모든 종류": "All types",
+      "종류 없음": "No type",
+      "좋아요": "Like",
+      "LLM · 언어": "LLM & language",
+      "비전": "Vision",
+      "멀티모달": "Multimodal",
+      "로보틱스": "Robotics",
+      "음성 · 오디오": "Speech & audio",
+      "강화학습": "Reinforcement learning",
+      "머신러닝 일반": "General ML",
+      "시스템": "Systems",
+      "데이터 · 검색": "Data & search",
+      "사람과 컴퓨터 (HCI)": "HCI",
+      "보안": "Security",
+      "과학 · 의료": "Science & medicine",
+      "수학 · 이론": "Math & theory",
+      "기타": "Other",
+      "새 방법": "New method",
+      "서베이": "Survey",
+      "벤치마크 · 데이터셋": "Benchmark & dataset",
+      "실험 · 분석": "Analysis",
+      "시스템 · 도구": "System & tool",
+      "이론": "Theory",
+      "의견 · 제언": "Position",
+      "내 해석을 다른 사람도 읽을 수 있게 공유": "Share my explanations so others can read them",
+      "이 논문의 내 해석을 공유해요.": "Your explanations of this paper are now shared.",
+      "이 논문의 내 해석은 이제 나만 볼 수 있어요.": "Only you can see your explanations of this paper now.",
+      "내 해석": "Mine",
+      "해석 고르기": "Choose an explanation",
+      "내 AI({0})가 더 상위 버전이에요. 다시 해석할 수 있어요.": "Your AI ({0}) is a higher version. You can redo this.",
+      "내 AI로 다시 해석": "Redo with my AI",
+      "프로필 · 설정에서 AI를 고르고 API 키를 넣으면 해석할 수 있어요.": "Choose an AI and add your API key in Profile & settings to get explanations.",
+      "AI 답변을 읽지 못했어요. 다시 눌러주세요.": "Couldn't read the AI's answer. Please try again.",
+      "그림·표 설명": "Explain figures & tables",
+      "그림 {0}": "Figure {0}",
+      "표 {0}": "Table {0}",
+      "설명하는 중...": "Explaining...",
+      "다시 설명": "Redo",
+      "설명하기": "Explain",
+      "그림과 논문 속 관련 문장을 함께 읽고 있어요...": "Reading the figure along with the parts of the paper that mention it...",
+      "무엇을 보여주나요": "What it shows",
+      "보는 방법": "How to read it",
+      "논문에서는": "What the paper says",
+      "핵심": "Key point"
     };
     const T = (ko, ...a) => (lang === "en" ? EN[ko] ?? ko : ko).replace(/\{(\d)\}/g, (_, i) => a[i]);
     const locale = () => lang === "en" ? "en-US" : "ko-KR";
@@ -840,9 +916,9 @@
     }
     function toggleLang() {
       lang = lang === "en" ? "ko" : "en"; localStorage.setItem("cr4p_lang", lang);
-      applyLang(); updateAuthUI(); renderGrid(); renderPeople(); renderDM(); updateComposer();
+      applyLang(); fillPickers(); updateAuthUI(); renderGrid(); renderPeople(); renderDM(); updateComposer();
       if (commentingId) openComments(commentingId);
-      if (editingId) { drawPageBar(); renderParagraphs(); drawPdfPage(); }
+      if (editingId) { drawPageBar(); renderParagraphs(); drawPdfPage(); loadShared(editingId); }
     }
     applyLang();
 
@@ -855,7 +931,7 @@
     function saveApiKey(k) { if (k) sessionStorage.setItem("cr4p_api_key_session", k); else sessionStorage.removeItem("cr4p_api_key_session"); }
     function deleteApiKeyNow() { sessionStorage.removeItem("cr4p_api_key_session"); document.getElementById("aiApiKey").value = ""; showToast(T("API 키가 삭제되었습니다.")); }
     function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2200); }
-    function toggleTheme() { const h = document.documentElement; h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
+    function toggleTheme() { $theme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
 
     let view = "papers";
     function switchTab(tab) {
@@ -896,6 +972,77 @@
       const done = Object.fromEntries(Object.entries(pageCache(id, l)).filter(([, v]) => v.cards));
       try { localStorage.setItem(transKey(id, l), JSON.stringify(done)); } catch (e) {}
     }
+
+    /* ---------- 해석 공유: 남이 해 둔 해석은 AI를 쓰지 않고 바로 읽는다 ---------- */
+    const DEFAULT_MODEL = { gemini: "gemini-3.8-flash", openai: "gpt-4o-mini", claude: "claude-sonnet-5-6" };
+    const aiReady = () => settings.provider !== "local" && Boolean(getApiKey()), myModel = () => settings.model || DEFAULT_MODEL[settings.provider] || "";
+    const sharedRows = {}, sharedLoad = {}, sharing = {}, pickedBy = {};        // transKey별 남의 해석, 불러오는 중, 논문별 공유 여부, 고른 사람
+    const figKey = f => "f:" + f;
+    // 같은 회사 모델끼리만 비교한다. 버전과 등급이 모두 같거나 높고 하나라도 더 높아야 "상위"다
+    function modelParts(m) {
+      m = String(m || "").toLowerCase();
+      const fam = m.match(/gemini|gpt|claude/)?.[0], v = m.match(/(\d+)(?:[.-](\d{1,2})(?!\d))?/); if (!fam || !v) return null;
+      const tiers = { gemini: [/lite/, /flash/, /pro/], gpt: [/nano/, /mini/, /pro/], claude: [/haiku/, /sonnet/, /opus/] }[fam], t = tiers.findIndex(r => r.test(m));
+      return { fam, v: Number(v[1]) + Number(v[2] || 0) / 100, t: fam === "gpt" ? (t === 2 ? 3 : t < 0 ? 2 : t) : t };
+    }
+    function isBetter(a, b) { const x = modelParts(a), y = modelParts(b); return Boolean(x && y && x.fam === y.fam && x.v >= y.v && x.t >= y.t && (x.v > y.v || x.t > y.t)); }
+    // 남이 저장한 내용은 모양을 확인하고 쓴다
+    function cleanCards(cards, fig) {
+      const str = x => typeof x === "string" ? x.slice(0, 8000) : "", num = x => Math.min(1, Math.max(0, Number(x) || 0));
+      if (!Array.isArray(cards)) return [];
+      if (fig) return cards.slice(0, 1).map(c => ({ what: str(c?.what), read: str(c?.read), paper: str(c?.paper), core: str(c?.core) }));
+      return cards.slice(0, 120).map(c => ({ title: str(c?.title), kind: str(c?.kind), body: str(c?.body), easy: str(c?.easy), boxes: (Array.isArray(c?.boxes) ? c.boxes : []).slice(0, 400).map(b => ({ x: num(b?.x), y: num(b?.y), w: num(b?.w), h: num(b?.h) })) }));
+    }
+    function loadShared(id, l = lang) {
+      const key = transKey(id, l), uid = currentUser?.id;
+      return sharedLoad[key] ??= (async () => {
+        const { data, error } = await sb.from("explanations").select("user_id, page, figure, model, cards, shared, updated_at").eq("paper_id", id).eq("lang", l).order("updated_at", { ascending: false }).limit(1000);
+        if (error || !data) { delete sharedLoad[key]; return; }
+        const rows = data.map(r => ({ by: r.user_id, key: r.figure ? figKey(r.figure) : String(r.page), page: r.page, model: String(r.model || ""), at: r.updated_at, shared: r.shared, cards: cleanCards(r.cards, r.figure) })).filter(r => r.cards.length);
+        sharedRows[key] = rows.filter(r => r.by !== uid);
+        const mine = rows.filter(r => r.by === uid), own = pageCache(id, l);
+        if (mine.length) sharing[id] = mine.some(r => r.shared);
+        for (const r of mine) if (!own[r.key]?.cards || !own[r.key].at || r.at > own[r.key].at) own[r.key] = { cards: r.cards, model: r.model, at: r.at, by: uid, page: r.page };
+        saveTrans(id, l);
+        // 공유 기능이 생기기 전에 해 둔 내 해석은 공유하지 않은 채로 올려서 다른 기기에서도 보이게 한다
+        const old = uid ? Object.keys(own).filter(k => own[k].cards && (!own[k].by || own[k].by === uid) && !mine.some(r => r.key === k)) : [];
+        if (old.length && !mine.length) sharing[id] = false;
+        for (const k of old) await saveShared(id, l, k);
+        if (editingId === id && lang === l) { drawPageBar(); renderParagraphs(); }
+      })();
+    }
+    async function saveShared(id, l, key) {
+      const e = pageCache(id, l)[key]; if (!currentUser || !e?.cards) return;
+      e.by = currentUser.id;
+      const { error } = await sb.from("explanations").upsert({ paper_id: id, lang: l, page: e.page || Number(key), figure: key.startsWith("f:") ? key.slice(2) : "", model: e.model || "", cards: e.cards, shared: sharing[id] !== false }, { onConflict: "paper_id,user_id,lang,page,figure" });
+      if (error) console.warn("explanations", error.message);
+      saveTrans(id, l);
+    }
+    async function setSharing(on) {
+      const id = editingId; if (!currentUser || !id) return;
+      const { error } = await sb.from("explanations").update({ shared: on }).eq("paper_id", id).eq("user_id", currentUser.id);
+      if (error) { document.getElementById("shareBox").checked = !on; showToast(T("오류: {0}", error.message)); return; }
+      sharing[id] = on; renderParagraphs(); showToast(on ? T("이 논문의 내 해석을 공유해요.") : T("이 논문의 내 해석은 이제 나만 볼 수 있어요."));
+    }
+    // 읽을 수 있는 해석을 모두 모은다. 내 것이 맨 앞
+    function versions(id, key, l = lang) {
+      const own = pageCache(id, l)[key];
+      return [...(own?.cards ? [{ ...own, by: "me" }] : []), ...(sharedRows[transKey(id, l)] || []).filter(r => r.key === String(key))];
+    }
+    // 보여줄 해석: 고른 사람 것 → 내 것 → 상위 모델 → 올린 사람 것 → 최근 것
+    function seen(id, key, l = lang) {
+      const all = versions(id, key, l); if (!all.length) return pageCache(id, l)[key];
+      const pick = all.find(v => v.by === pickedBy[id]); if (pick) return pick;
+      if (all[0].by === "me") return all[0];
+      const owner = papers.find(p => p.id === id)?.user_id;
+      return all.reduce((a, b) => isBetter(b.model, a.model) ? b : isBetter(a.model, b.model) ? a : b.by === owner ? b : a);
+    }
+    function sourceLine(id, key) {
+      const v = seen(id, key); if (!v?.cards) return "";
+      const all = versions(id, key), label = x => `${x.by === "me" ? T("내 해석") : escapeHtml(nameOf(x.by))}${x.model ? " · " + escapeHtml(x.model) : ""}`;
+      const who = all.length > 1 ? `<select aria-label="${T("해석 고르기")}" onclick="event.stopPropagation()" onchange="pickedBy[editingId] = this.value; drawPageBar(); renderParagraphs()">${all.map(x => `<option value="${x.by}" ${x === v || x.by === v.by ? "selected" : ""}>${label(x)}</option>`).join("")}</select>` : `<b>${label(v)}</b>`;
+      return `<div class="src-line">${who}${v.by !== "me" && aiReady() && isBetter(myModel(), v.model) ? `<span>${T("내 AI({0})가 더 상위 버전이에요. 다시 해석할 수 있어요.", escapeHtml(myModel()))}</span>` : ""}</div>`;
+    }
     const kindOf = c => KINDS.includes(c.kind) ? c.kind : "배경";
     let transAll = null;                  // T("끝까지 해석") 진행 중이면 { stop }
     const pageTotal = () => pdfDoc?.numPages || Math.max(1, Number(papers.find(x => x.id === editingId)?.total_pages) || 1);
@@ -907,7 +1054,7 @@
       try {
         const doc = await task.promise;
         if (task !== pdfTask) return;
-        pdfDoc = doc; goPage(curPage);
+        pdfDoc = doc; goPage(curPage); findFigures(doc).catch(() => {});
       } catch (e) {
         if (task !== pdfTask) return;
         $id("pdfScroll").style.display = $id("pdfTools").style.display = "none";
@@ -916,7 +1063,7 @@
     }
     function closePdf() {
       drawNo++; drawTask?.cancel(); drawTask = null;
-      pdfTask?.destroy(); pdfTask = pdfDoc = null; clearSheet();
+      pdfTask?.destroy(); pdfTask = pdfDoc = null; figures = []; figOpen = {}; clearSheet();
       const cv = $id("pdfCanvas"); cv.width = cv.height = 0;
     }
     function clearSheet() { for (const id of ["pdfText", "pdfHl", "pdfNums"]) $id(id).innerHTML = ""; }
@@ -928,9 +1075,9 @@
       if (viewMode === "review") $id("trans-p" + curPage)?.scrollIntoView({ block: "start" });
     }
     function drawPageBar(scroll) {
-      const total = pageTotal(), done = pageCache(editingId), strip = $id("pageStrip");
+      const total = pageTotal(), done = n => seen(editingId, n)?.cards, strip = $id("pageStrip");
       strip.innerHTML = Array.from({ length: total }, (_, i) => i + 1).map(n =>
-        `<button class="${n === curPage ? "on" : ""} ${transBusy?.id === editingId && transBusy.page === n ? "busy" : ""} ${done[n]?.cards ? "done" : ""}" onclick="goPage(${n})" aria-label="${T("{0}쪽", n)}${done[n]?.cards ? ", " + T("해석 있음") : ""}"${n === curPage ? ' aria-current="page"' : ""}>${n}</button>`).join("");
+        `<button class="${n === curPage ? "on" : ""} ${transBusy?.id === editingId && transBusy.page === n ? "busy" : ""} ${done(n) ? "done" : ""}" onclick="goPage(${n})" aria-label="${T("{0}쪽", n)}${done(n) ? ", " + T("해석 있음") : ""}"${n === curPage ? ' aria-current="page"' : ""}>${n}</button>`).join("");
       $id("pageCount").textContent = `${curPage} / ${total}`;
       $id("pagePrev").disabled = curPage <= 1; $id("pageNext").disabled = curPage >= total;
       const on = strip.querySelector(".on");
@@ -985,7 +1132,8 @@
       const l = lang, cache = pageCache(p.id, l);
       transBusy = { id: p.id, page }; drawPageBar(); renderParagraphs();
       try {
-        const lines = await pageLines(doc, page);
+        if (!aiReady()) throw new Error(T("프로필 · 설정에서 AI를 고르고 API 키를 넣으면 해석할 수 있어요."));
+        const model = myModel(), lines = await pageLines(doc, page);
         if (!lines.length) throw new Error(T("이 페이지에서 추출할 텍스트가 없습니다."));
         const source = lines.map((l, i) => `L${i + 1}: ${l.text}`).join("\n");
         const prompt = l === "en" ? `You are a research assistant who explains AI/CS papers clearly and accurately.
@@ -1024,10 +1172,12 @@ ${source}` : `너는 AI/CS 논문을 쉽고 정확하게 풀어주는 연구 조
 원문:
 ${source}`;
         const text = await callAI(prompt), cards = parseParagraphs(text, lines);
-        cache[page] = cards.length ? { cards } : { raw: text };
+        if (!cards.length && seen(p.id, page, l)?.cards) throw new Error(T("AI 답변을 읽지 못했어요. 다시 눌러주세요."));
+        cache[page] = cards.length ? { cards, model, at: new Date().toISOString(), by: currentUser?.id } : { raw: text };
         saveTrans(p.id, l);
+        if (cards.length) { if (pickedBy[p.id] !== "me") delete pickedBy[p.id]; await saveShared(p.id, l, String(page)); }
       } catch (e) {
-        if (doc === pdfDoc && !cache[page]?.cards) cache[page] = { error: e.message };
+        if (doc === pdfDoc && !seen(p.id, page, l)?.cards) cache[page] = { error: e.message };
         else if (doc === pdfDoc) showToast(T("오류: {0}", e.message));
         return false;
       } finally {
@@ -1052,9 +1202,10 @@ ${source}`;
       if (transAll) { transAll.stop = true; renderParagraphs(); return; }
       const p = readyPaper(); if (!p || transBusy) return;
       const doc = pdfDoc, job = transAll = { stop: false };
+      await loadShared(p.id);
       let failed = 0;
       for (let n = 1; n <= doc.numPages && !job.stop && doc === pdfDoc; n++) {
-        if (pageCache(p.id)[n]?.cards) continue;
+        if (seen(p.id, n)?.cards) continue;        // 남이 공유한 쪽도 건너뛰어 AI 사용량을 아낀다
         if (!await translatePage(p, doc, n)) { failed = n; break; }
       }
       transAll = null;
@@ -1062,6 +1213,105 @@ ${source}`;
       drawPageBar(); renderParagraphs();
       if (doc !== pdfDoc) return;
       showToast(failed ? T("{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.", failed) : job.stop ? T("해석을 멈췄어요.") : T("끝까지 해석했어요!"));
+    }
+
+    /* ---------- 그림·표 설명: 캡션과, 논문 곳곳에서 그 그림을 말하는 문장을 모아 그림과 함께 AI에게 보낸다 ---------- */
+    let figures = [], figBusy = "", figOpen = {};        // figures: [{ name: "Fig 1", page, caption, boxes }]
+    const figErr = {}, ROMAN = "(?:\\d+|[IVXL]+|[A-Z]\\.?\\d+)";
+    const figName = f => T(f.startsWith("Table") ? "표 {0}" : "그림 {0}", f.split(" ")[1]);
+    async function findFigures(doc) {
+      const pages = [], found = {};
+      for (let n = 1; n <= doc.numPages; n++) {
+        if (doc !== pdfDoc) return;
+        const lines = await pageLines(doc, n); pages.push(lines);
+        lines.forEach((l, i) => {
+          const m = l.text.match(new RegExp(`^(fig(?:ure|\\.)?|table|tab\\.|그림|표)\\s*(${ROMAN})\\s*(?:[.:|]\\s*(.*)|)$`, "i")); if (!m || m[3] === undefined && !/^(table|표)/i.test(m[1])) return;
+          const name = (/^(t|표)/i.test(m[1]) ? "Table " : "Fig ") + m[2].toUpperCase(), cap = [l];
+          for (let k = i + 1; k < lines.length && cap.length < 12; k++) {
+            const a = cap.at(-1), b = lines[k];
+            if (b.y - a.y > Math.max(a.h, b.h) * 2 || b.y < a.y || Math.abs(b.size - l.size) > l.size * 0.12 && cap.length > 1 || b.x > l.x + l.w && l.w > 0.2) break;
+            cap.push(b);
+          }
+          const size = l.size, old = found[name];
+          if (!old || size < old.size * 0.97) found[name] = { name, page: n, size, caption: cap.map(c => c.text).join(" ").slice(0, 1500), boxes: cap.map(({ x, y, w, h }) => ({ x, y, w, h })) };
+        });
+      }
+      if (doc !== pdfDoc) return;
+      figures = Object.values(found).sort((a, b) => a.page - b.page || a.boxes[0].y - b.boxes[0].y); figures.pages = pages;
+      renderParagraphs();
+    }
+    // 논문 전체에서 이 그림을 말하는 문장과 앞뒤 문장을 쪽 번호와 함께 모은다
+    function figureMentions(f) {
+      const [kind, no] = f.name.split(" "), word = kind === "Table" ? "(?:tables?|tab\\.|표)" : "(?:fig(?:ure)?s?\\.?|그림)", num = no.replace(/\./g, "\\.");
+      const re = new RegExp(`${word}\\s*(?:${ROMAN}\\s*(?:,|and|&|-|–)\\s*)*${num}(?![\\d])`, "i"), out = [];
+      let left = 7000;
+      figures.pages.forEach((lines, i) => {
+        const text = lines.map(l => l.text).join("\n").replace(/-\n(?=[a-z])/g, "").replace(/\s+/g, " ");
+        const parts = text.replace(/\b(Figs?|Tab|Eq|Sec|al|vs|cf|e\.g|i\.e)\. /g, "$1.\u0001").split(/(?<=[.?!])\s+(?=[A-Z가-힣(])/).map(x => x.replace(/\u0001/g, " ")), keep = new Set();
+        parts.forEach((x, k) => { if (re.test(x) && !(i + 1 === f.page && plain(f.caption).startsWith(plain(x).slice(0, 40)))) [k - 1, k, k + 1].forEach(y => parts[y] && keep.add(y)); });
+        const block = [...keep].sort((a, b) => a - b).map(k => parts[k]).join(" ").slice(0, left);
+        if (block) { out.push(`[p.${i + 1}] ${block}`); left -= block.length; }
+      });
+      return out.join("\n\n");
+    }
+    async function pageImage(doc, n) {
+      const page = await doc.getPage(n), vp = page.getViewport({ scale: 1500 / page.getViewport({ scale: 1 }).width }), cv = document.createElement("canvas");
+      cv.width = vp.width; cv.height = vp.height;
+      await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      return cv.toDataURL("image/jpeg", 0.85).split(",")[1];
+    }
+    function parseFigure(text) {
+      const t = "\n" + text.replace(/\r/g, "").replace(/\*\*/g, ""), get = k => t.match(new RegExp(`\\n\\s*${k}\\s*:\\s*([\\s\\S]*?)(?=\\n\\s*(?:WHAT|READ|PAPER|CORE)\\s*:|$)`))?.[1].trim() || "";
+      const c = { what: get("WHAT"), read: get("READ"), paper: get("PAPER"), core: get("CORE") };
+      return c.what || c.paper ? c : null;
+    }
+    async function explainFigure(name) {
+      const p = readyPaper(), f = figures.find(x => x.name === name), l = lang; if (!p || !f || figBusy) return;
+      const doc = pdfDoc, key = figKey(name), label = figName(name);
+      figBusy = p.id + key; figOpen[p.id + key] = true; delete figErr[p.id + key]; renderParagraphs();
+      try {
+        if (!aiReady()) throw new Error(T("프로필 · 설정에서 AI를 고르고 API 키를 넣으면 해석할 수 있어요."));
+        const model = myModel(), said = figureMentions(f), image = await pageImage(doc, f.page);
+        const text = await callAI(`You explain figures and tables in research papers to a beginner.
+Paper: "${p.title}". The attached image is page ${f.page}. Explain only ${name.replace("Fig", "Figure")} on that page.
+
+Caption:
+${f.caption}
+
+What the paper says about it (page numbers in brackets):
+${said || "(The text never refers to it directly.)"}
+
+Answer in ${l === "en" ? "clear, natural English" : "natural, friendly Korean (해요체). Keep technical terms, model names and formulas in English"}, using exactly these four labels in English, each at the start of a line:
+WHAT: what the figure or table shows, in 1-3 sentences
+READ: how to read it. Name the axes, units, colors, arrows, rows and columns that matter
+PAPER: what the authors use it to argue, based only on the caption and the quoted text. Add the page like (p.3) after each point. If the text never refers to it, say so
+CORE: the one thing to remember, in one sentence
+
+Do not guess numbers you cannot read clearly in the image or text. No greeting, no Markdown.`, image), card = parseFigure(text);
+        if (!card) throw new Error(T("AI 답변을 읽지 못했어요. 다시 눌러주세요."));
+        pageCache(p.id, l)[key] = { cards: [card], model, at: new Date().toISOString(), by: currentUser?.id, page: f.page };
+        if (pickedBy[p.id] !== "me") delete pickedBy[p.id];
+        saveTrans(p.id, l); await saveShared(p.id, l, key);
+      } catch (e) { figErr[p.id + key] = e.message; }
+      finally { figBusy = ""; if (editingId) renderParagraphs(); }
+    }
+    function openFigure(name) {
+      const k = editingId + figKey(name), f = figures.find(x => x.name === name);
+      if (figOpen[k]) { figOpen[k] = false; renderParagraphs(); return; }
+      if (seen(editingId, figKey(name))?.cards || figBusy) { figOpen[k] = true; renderParagraphs(); } else explainFigure(name);
+      if (viewMode !== "review" && f?.page === curPage) {        // 원문에서 그림 설명 자리를 표시한다
+        $id("pdfHl").className = "pdf-hl k-그림";
+        $id("pdfHl").innerHTML = f.boxes.map(b => `<i style="left:${b.x * 100}%; top:${b.y * 100}%; width:${b.w * 100}%; height:${b.h * 100}%;"></i>`).join("");
+      }
+    }
+    function figHtml(n) {
+      const here = figures.filter(f => f.page === n); if (!here.length) return "";
+      const link = t => escapeHtml(t).replace(/p\.\s?(\d+)/g, (m, d) => d >= 1 && d <= pageTotal() ? `<button class="page-ref" onclick="goPage(${d})">${m}</button>` : m);
+      return `<div class="fig-box"><div class="fig-row"><span>${T("그림·표 설명")}</span>${here.map(f => `<button class="chip ${figOpen[editingId + figKey(f.name)] ? "active" : seen(editingId, figKey(f.name))?.cards ? "done" : ""}" aria-expanded="${Boolean(figOpen[editingId + figKey(f.name)])}" onclick="openFigure('${f.name}')">${figName(f.name)}</button>`).join("")}</div>${here.map(f => {
+        const k = editingId + figKey(f.name); if (!figOpen[k]) return "";
+        const c = seen(editingId, figKey(f.name))?.cards?.[0], busy = figBusy === k, part = (h, t) => t ? `<div><dt>${h}</dt><dd>${link(t)}</dd></div>` : "";
+        return `<div class="para-card fig-card"><div class="para-head"><span class="para-kind k-그림">${figName(f.name)}</span><button class="btn-pill" style="margin-left:auto; padding:4px 10px; font-size:11px;" ${figBusy ? "disabled" : ""} onclick="explainFigure('${f.name}')">${busy ? T("설명하는 중...") : c ? T("다시 설명") : T("설명하기")}</button></div>${busy ? `<div class="hint">${T("그림과 논문 속 관련 문장을 함께 읽고 있어요...")}</div>` : ""}${figErr[k] ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(figErr[k]))}</div>` : ""}${c ? `${sourceLine(editingId, figKey(f.name))}<dl>${part(T("무엇을 보여주나요"), c.what)}${part(T("보는 방법"), c.read)}${part(T("논문에서는"), c.paper)}${part(T("핵심"), c.core)}</dl>` : ""}</div>`;
+      }).join("")}</div>`;
     }
 
     const KIND_EN = { background: "배경", problem: "문제", method: "방법", result: "결과", conclusion: "결론", figure: "그림", note: "참고" };
@@ -1096,34 +1346,35 @@ ${source}`;
 
     function renderParagraphs() {
       const box = $id("paraResultList"), btn = $id("translatePageBtn"), nums = $id("pdfNums");
-      const r = pageCache(editingId)[curPage], here = transBusy && transBusy.id === editingId && transBusy.page === curPage;
-      const all = $id("translateAllBtn"), left = Array.from({ length: pageTotal() }, (_, i) => i + 1).filter(n => !pageCache(editingId)[n]?.cards).length;
+      const r = seen(editingId, curPage), here = transBusy && transBusy.id === editingId && transBusy.page === curPage;
+      const all = $id("translateAllBtn"), left = Array.from({ length: pageTotal() }, (_, i) => i + 1).filter(n => !seen(editingId, n)?.cards).length;
       btn.disabled = Boolean(transBusy || transAll);
       all.style.display = transAll || left ? "" : "none";
       all.disabled = Boolean(transAll ? transAll.stop : transBusy);
       all.textContent = transAll ? (transAll.stop ? T("이 쪽까지만 하고 멈춰요") : T("멈추기 ({0}쪽 남음)", left)) : T("끝까지 해석");
-      btn.textContent = here ? T("해석 중...") : transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? T("다시 해석") : T("이 페이지 해석");
+      btn.textContent = here ? T("해석 중...") : transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? (r.by === "me" ? T("다시 해석") : T("내 AI로 다시 해석")) : T("이 페이지 해석");
       nums.innerHTML = $id("pdfHl").innerHTML = "";
+      $id("shareLine").style.display = currentUser ? "" : "none"; $id("shareBox").checked = sharing[editingId] !== false;
       const only = viewMode === "review" && Boolean(papers.find(x => x.id === editingId)?.pdf_url);
       $id("transPageLabel").textContent = only ? T("전체") : T("{0}쪽", curPage);
       if (only) {
         btn.textContent = transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? T("{0}쪽 다시 해석", curPage) : T("{0}쪽 해석", curPage);
         box.innerHTML = Array.from({ length: pageTotal() }, (_, i) => i + 1).map(n => {
-          const d = pageCache(editingId)[n], busy = transBusy?.id === editingId && transBusy.page === n;
+          const d = seen(editingId, n), busy = transBusy?.id === editingId && transBusy.page === n;
           const inner = busy ? `<div class="hint">${T("해석하는 중...")}</div>`
             : d?.cards ? d.cards.map((c, i) => paraCard(c, i, `showInPaper(${n}, ${i})`)).join("")
             : d?.raw ? `<div class="para-card"><div class="para-body">${escapeHtml(d.raw)}</div></div>`
             : `<div class="hint"${d?.error ? ' style="color:var(--danger);"' : ""}>${d?.error ? T("오류: {0}", escapeHtml(d.error)) : T("아직 해석하지 않은 쪽이에요.")} <button class="btn-pill" style="padding:4px 10px; font-size:11px;" onclick="goPage(${n}); translateCurrentPage()">${T("{0}쪽 해석", n)}</button></div>`;
-          return `<section class="trans-page" id="trans-p${n}"><h4>${T("{0}쪽", n)}</h4>${inner}</section>`;
+          return `<section class="trans-page" id="trans-p${n}"><h4>${T("{0}쪽", n)}</h4>${figHtml(n)}${busy ? "" : sourceLine(editingId, n)}${inner}</section>`;
         }).join("");
         return;
       }
-      if (here) { box.innerHTML = `<div class="hint">${T("{0}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.", curPage)}</div>`; return; }
-      if (!r) { box.innerHTML = paraHint(); return; }
-      if (r.error) { box.innerHTML = `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(r.error))}</div>`; return; }
-      if (r.raw) { box.innerHTML = `<div class="para-card"><div class="para-body">${escapeHtml(r.raw)}</div></div>`; return; }
+      if (here) { box.innerHTML = figHtml(curPage) + `<div class="hint">${T("{0}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.", curPage)}</div>`; return; }
+      if (!r) { box.innerHTML = figHtml(curPage) + paraHint(); return; }
+      if (r.error) { box.innerHTML = figHtml(curPage) + `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(r.error))}</div>`; return; }
+      if (r.raw) { box.innerHTML = figHtml(curPage) + `<div class="para-card"><div class="para-body">${escapeHtml(r.raw)}</div></div>`; return; }
       // 원문 번호와 해석 번호는 같은 목록에서 나오므로 항상 짝이 맞는다
-      box.innerHTML = r.cards.map((c, i) => paraCard(c, i, `pickParagraph(${i}, 'card')`)).join("");
+      box.innerHTML = figHtml(curPage) + sourceLine(editingId, curPage) + r.cards.map((c, i) => paraCard(c, i, `pickParagraph(${i}, 'card')`)).join("");
       nums.innerHTML = r.cards.map((c, i) => {
         const a = c.boxes[0]; if (!a) return "";
         return `<button class="pdf-num k-${kindOf(c)}" data-i="${i}" style="left:${Math.max(4, a.x * 100)}%; top:${a.y * 100}%;" onclick="pickParagraph(${i}, 'pdf')" title="${escapeAttr(c.title)}" aria-label="${T("{0}번 해석 보기", i + 1)}">${i + 1}</button>`;
@@ -1133,7 +1384,7 @@ ${source}`;
     // 번호나 해석을 누르면 양쪽에서 같은 단락을 강조한다
     function pickParagraph(i, from) {
       if (from === "card" && !getSelection().isCollapsed) return;   // 해석 글자를 끌어서 복사하는 중
-      const c = pageCache(editingId)[curPage]?.cards?.[i]; if (!c) return;
+      const c = seen(editingId, curPage)?.cards?.[i]; if (!c) return;
       document.querySelectorAll("#paraResultList .para-card, #pdfNums .pdf-num").forEach(el => el.classList.toggle("on", Number(el.dataset.i) === i));
       $id("pdfHl").className = "pdf-hl k-" + kindOf(c);
       $id("pdfHl").innerHTML = c.boxes.map(b => `<i style="left:${b.x * 100}%; top:${b.y * 100}%; width:${b.w * 100}%; height:${b.h * 100}%;"></i>`).join("");
@@ -1143,7 +1394,7 @@ ${source}`;
 
     // 원문에서 누른 자리가 어느 단락인지 찾는다
     function paragraphAt(e) {
-      const cards = pageCache(editingId)[curPage]?.cards; if (!cards) return -1;
+      const cards = seen(editingId, curPage)?.cards; if (!cards) return -1;
       const s = $id("pdfSheet").getBoundingClientRect(), x = (e.clientX - s.left) / s.width, y = (e.clientY - s.top) / s.height;
       return cards.findIndex(c => c.boxes.some(b => x >= b.x - 0.01 && x <= b.x + b.w + 0.01 && y >= b.y - 0.003 && y <= b.y + b.h + 0.003));
     }
@@ -1169,10 +1420,10 @@ ${source}`;
     let pickedStatus = "online", newAvatar = null;        // newAvatar: null 그대로, "github" 또는 새 사진 파일
     function pickStatus(st) {
       pickedStatus = st; document.getElementById("modalStatusDot").className = "status-dot lg " + st;
-      document.getElementById("statusPick").innerHTML = Object.keys(STATUS).map(k => `<button class="chip ${k === st ? "active" : ""}" aria-pressed="${k === st}" onclick="pickStatus('${k}')">${statusLabel(k)}</button>`).join("");
+      document.getElementById("statusPick").innerHTML = Object.keys(STATUS).map(k => `<button class="${k === st ? "on" : ""}" aria-pressed="${k === st}" onclick="pickStatus('${k}')">${statusLabel(k)}${k === st ? ic("check") : ""}</button>`).join("");
       document.getElementById("statusHint").textContent = st === "dnd" ? T("활동은 그대로 하면서 새 메시지 알림만 안 떠요. 온 메시지 숫자는 메시지 탭에서 볼 수 있어요.") : "";
     }
-    function showEditAvatar(url) { document.getElementById("editAvatar").innerHTML = url ? `<img src="${url}" class="avatar-img" alt="" />` : `<span class="no-avatar">👤</span>`; }
+    function showEditAvatar(url) { document.getElementById("editAvatar").innerHTML = url ? `<img src="${url}" class="avatar-img" alt="" />` : `<span class="no-avatar">${ic("user")}</span>`; }
     async function pickAvatar(input) {
       const file = input.files?.[0]; input.value = ""; if (!file) return;
       try { newAvatar = await shrinkPhoto(file, 400); } catch (e) { showToast(T("이 사진은 열 수 없어요. 다른 사진을 골라주세요.")); return; }
@@ -1213,7 +1464,7 @@ ${source}`;
       if (currentUser) {
         const u = getUserDisplay(); loginBtn.style.display = "none"; chip.style.display = "inline-flex";
         document.getElementById("headerNick").textContent = u.name;
-        document.getElementById("headerAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img" alt="avatar" />` : "👤";
+        document.getElementById("headerAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img" alt="avatar" />` : ic("user");
         document.getElementById("headerStatusDot").className = "status-dot " + myStatus;
         const asks = requestsToMe().length, mark = document.getElementById("requestBadge"); mark.textContent = asks; mark.style.display = asks ? "" : "none";
       } else { loginBtn.style.display = "inline-block"; chip.style.display = "none"; }
@@ -1284,7 +1535,7 @@ ${source}`;
     const canSee = id => !profileOf(id)?.is_private || id === currentUser?.id || myFollowingIds.includes(id);
     function avatarHtml(id, px) {
       const u = profileOf(id), dot = Math.max(8, Math.round(px / 4.5));
-      return `<span class="avatar-wrap">${u?.avatar_url ? `<img src="${u.avatar_url}" class="avatar-img" style="width:${px}px;height:${px}px;" alt="" />` : `<span class="no-avatar" style="width:${px}px;height:${px}px;">👤</span>`}<span class="status-dot ${u?.status || "offline"}" style="width:${dot}px;height:${dot}px;"></span></span>`;
+      return `<span class="avatar-wrap">${u?.avatar_url ? `<img src="${u.avatar_url}" class="avatar-img" style="width:${px}px;height:${px}px;" alt="" />` : `<span class="no-avatar" style="width:${px}px;height:${px}px;">${ic("user")}</span>`}<span class="status-dot ${u?.status || "offline"}" style="width:${dot}px;height:${dot}px;"></span></span>`;
     }
     function timeAgo(t) {
       const m = Math.floor((Date.now() - new Date(t)) / 60000);
@@ -1298,7 +1549,7 @@ ${source}`;
     }
     function setProfileTab(t) { profileTab = t; renderProfile(); }
     function personCard(u, extra = "") {
-      return `<div class="person-card link" tabindex="0" onclick="openProfile('${u.id}')" onkeydown="if(event.key==='Enter' && event.target===this) openProfile('${u.id}');"><div class="person-left">${avatarHtml(u.id, 44)}<div style="min-width:0;"><div class="person-name">${u.is_private ? "🔒 " : ""}${escapeHtml(u.username || T("익명"))}</div><div class="person-status">${statusLabel(u.status)}</div></div></div>${extra || (currentUser?.id === u.id ? `<span class="hint">${T("나")}</span>` : "")}</div>`;
+      return `<div class="person-card link" tabindex="0" onclick="openProfile('${u.id}')" onkeydown="if(event.key==='Enter' && event.target===this) openProfile('${u.id}');"><div class="person-left">${avatarHtml(u.id, 44)}<div style="min-width:0;"><div class="person-name">${u.is_private ? ic("lock") : ""}${escapeHtml(u.username || T("익명"))}</div><div class="person-status">${statusLabel(u.status)}</div></div></div>${extra || (currentUser?.id === u.id ? `<span class="hint">${T("나")}</span>` : "")}</div>`;
     }
     function renderProfile() {
       if (view !== "profile") return;
@@ -1313,15 +1564,15 @@ ${source}`;
       const removeBtn = p => isMe && profileTab === "followers" ? `<button class="btn-pill" style="padding:5px 10px; font-size:11px;" onclick="event.stopPropagation(); if (confirm(T('이 팔로워를 삭제할까요?'))) answerFollow('${p.id}', false)">${T("삭제")}</button>` : "";
       let body;
       if (profileTab === "papers") body = `<div class="grid">${mine.map(paperCard).join("") || emptyBox(T("아직 올린 논문이 없어요"), isMe ? T("<b>PDF 넣기</b>로 첫 논문을 올려보세요!") : T("새 논문을 올리면 여기에 보여요."))}</div>`;
-      else if (!open) body = emptyBox(T("🔒 비공개 계정이에요"), asked ? T("팔로우 요청을 보냈어요. 승인되면 여기서 볼 수 있어요.") : T("팔로우 요청이 승인되면 리포스트, 소식, 팔로우 목록을 볼 수 있어요."));
-      else if (profileTab === "reposts") body = `<div class="grid">${shared.map(paperCard).join("") || emptyBox(T("아직 리포스트한 논문이 없어요"), T("논문 카드의 ↻ 버튼을 누르면 여기에 모여요."))}</div>`;
+      else if (!open) body = emptyBox(ic("lock") + T("비공개 계정이에요"), asked ? T("팔로우 요청을 보냈어요. 승인되면 여기서 볼 수 있어요.") : T("팔로우 요청이 승인되면 리포스트, 소식, 팔로우 목록을 볼 수 있어요."));
+      else if (profileTab === "reposts") body = `<div class="grid">${shared.map(paperCard).join("") || emptyBox(T("아직 리포스트한 논문이 없어요"), T("논문 카드의 리포스트 버튼을 누르면 여기에 모여요."))}</div>`;
       else if (profileTab === "news") body = newsHtml(u.id, isMe);
       else body = `<div class="people-grid">${people[profileTab].map(profileOf).filter(Boolean).map(p => personCard(p, removeBtn(p))).join("") || emptyBox(profileTab === "followers" ? T("아직 팔로워가 없어요") : T("아직 팔로우한 사람이 없어요"), T("<b>사람들</b> 탭에서 친구를 찾아보세요!"))}</div>`;
       box.innerHTML = `<div class="profile-head">${avatarHtml(u.id, 84)}
-          <div class="profile-info"><h1>${u.is_private ? "🔒 " : ""}${escapeHtml(u.username || T("익명"))}</h1><div class="person-status">${statusLabel(u.status)}</div>
+          <div class="profile-info"><h1>${u.is_private ? ic("lock") : ""}${escapeHtml(u.username || T("익명"))}</h1><div class="person-status">${statusLabel(u.status)}</div>
             <div class="profile-counts">${open ? `<button class="name-link" onclick="setProfileTab('following')"><b>${people.following.length}</b> ${T("팔로잉")}</button><button class="name-link" onclick="setProfileTab('followers')"><b>${people.followers.length}</b> ${T("팔로워")}</button>` : T("비공개 계정")}</div></div>
-          <div class="profile-actions">${isMe ? `<button class="btn-pill" onclick="openSettings()">⚙ ${T("프로필 · 설정")}</button>`
-            : `<button class="btn-pill" onclick="openDM('${u.id}')">✉ ${T("메시지")}</button><button class="btn-pill ${isFol || asked ? "following" : "primary"}" onclick="toggleFollow('${u.id}')">${isFol ? T("팔로잉 ✓") : asked ? T("요청함 ✓") : u.is_private ? T("+ 팔로우 요청") : T("+ 팔로우")}</button>`}</div></div>
+          <div class="profile-actions">${isMe ? `<button class="btn-pill" onclick="openSettings()">${ic("gear")}${T("프로필 · 설정")}</button>`
+            : `<button class="btn-pill" onclick="openDM('${u.id}')">${ic("mail")}${T("메시지")}</button><button class="btn-pill ${isFol || asked ? "following" : "primary"}" onclick="toggleFollow('${u.id}')">${isFol ? T("팔로잉") : asked ? T("요청함") : u.is_private ? T("+ 팔로우 요청") : T("+ 팔로우")}</button>`}</div></div>
         ${waiting.length ? `<div class="request-box"><b>${T("팔로우 요청 {0}", waiting.length)}</b>${waiting.map(p => personCard(p, `<span style="display:flex; gap:6px;" onclick="event.stopPropagation()"><button class="btn-pill primary" onclick="answerFollow('${p.id}', true)">${T("승인")}</button><button class="btn-pill" onclick="answerFollow('${p.id}', false)">${T("거절")}</button></span>`)).join("")}</div>` : ""}
         <div class="profile-tabs">${tab("papers", T("올린 논문") + " " + mine.length)}${tab("reposts", T("리포스트") + (open ? " " + shared.length : ""))}${tab("news", T("소식"))}${tab("following", T("팔로잉"))}${tab("followers", T("팔로워"))}</div>${body}`;
       const slot = document.getElementById("composerSlot");
@@ -1340,7 +1591,7 @@ ${source}`;
       const chip = (k, label) => `<button class="chip ${newsFrom === k ? "active" : ""}" onclick="newsFrom='${k}'; renderProfile()">${label}</button>`;
       const name = x => `<button class="name-link" onclick="openProfile('${x.who}')"><b>${escapeHtml(nameOf(x.who))}</b></button>`;
       const row = x => {
-        if (!x.post) return `${T("{0}님이 " + x.text, name(x))} <time>· ${timeAgo(x.at)}</time>${x.quote ? `<div>“${escapeHtml(x.quote)}”</div>` : ""}<button class="news-paper" onclick="openReview('${x.p.id}')">${x.p.thumb_url ? `<img src="${x.p.thumb_url}" alt="" />` : "📄"}<span>${escapeHtml(x.p.title)}</span></button>`;
+        if (!x.post) return `${T("{0}님이 " + x.text, name(x))} <time>· ${timeAgo(x.at)}</time>${x.quote ? `<div>“${escapeHtml(x.quote)}”</div>` : ""}<button class="news-paper" onclick="openReview('${x.p.id}')">${x.p.thumb_url ? `<img src="${x.p.thumb_url}" alt="" />` : ic("file")}<span>${escapeHtml(x.p.title)}</span></button>`;
         const o = x.post, url = safeUrl(photoUrls[o.image_path]?.url);
         return `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${name(x)} <time>· ${timeAgo(x.at)}</time></span>${o.user_id === currentUser?.id ? `<button class="name-link hint" onclick="deletePost(${Number(o.id)})">${T("삭제")}</button>` : ""}</div>${o.content ? `<div class="post-text">${escapeHtml(o.content)}</div>` : ""}${o.image_path ? (url ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener"><img class="post-photo" src="${escapeAttr(url)}" alt="${T("소식 사진")}" loading="lazy" /></a>` : `<div class="hint">${T("사진을 불러오지 못했어요.")}</div>`) : ""}`;
       };
@@ -1441,7 +1692,7 @@ ${source}`;
       if (m.receiver_id !== currentUser?.id || messages.some(x => x.id === m.id)) return;
       messages.push(m);
       if (view === "dm" && dmWith === m.sender_id && !document.hidden) markRead(m.sender_id);
-      else if (myStatus !== "dnd") showToast(T("✉ {0}님의 새 메시지", nameOf(m.sender_id)));
+      else if (myStatus !== "dnd") showToast(T("{0}님의 새 메시지", nameOf(m.sender_id)));
       renderDM();
     }
     async function markRead(id) {
@@ -1485,7 +1736,7 @@ ${source}`;
       list.innerHTML = ids.map(id => { const n = unreadFrom(id), m = last[id]; return `<button class="dm-row ${id === dmWith ? "on" : ""}" onclick="openDM('${id}')">${avatarHtml(id, 40)}<div><strong>${escapeHtml(nameOf(id))}</strong><small>${m ? (m.sender_id === currentUser.id ? T("나:") + " " : "") + escapeHtml(m.content) : T("대화를 시작해 보세요")}</small></div>${n ? `<span class="badge">${n}</span>` : ""}</button>`; }).join("") || `<div class="hint" style="padding:0 16px;">${T("팔로우하거나 나를 팔로우한 사람과 대화할 수 있어요. <b>사람들</b> 탭에서 친구를 찾아보세요!")}</div>`;
       head.style.display = dmWith ? "" : "none"; bar.style.display = dmWith && canDM(dmWith) ? "" : "none";
       if (!dmWith) { box.innerHTML = `<div class="hint" style="margin:auto;">${T("대화할 사람을 골라주세요.")}</div>`; return; }
-      head.innerHTML = `<button class="btn-icon dm-back" onclick="closeDM()" aria-label="${T("목록으로")}">‹</button>${avatarHtml(dmWith, 32)}<button class="name-link" onclick="openProfile('${dmWith}')">${escapeHtml(nameOf(dmWith))}</button>`;
+      head.innerHTML = `<button class="btn-icon dm-back" onclick="closeDM()" aria-label="${T("목록으로")}">${ic("left")}</button>${avatarHtml(dmWith, 32)}<button class="name-link" onclick="openProfile('${dmWith}')">${escapeHtml(nameOf(dmWith))}</button>`;
       const thread = messages.filter(m => partnerOf(m) === dmWith), bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60 || box.dataset.id !== dmWith || thread.at(-1)?.sender_id === currentUser.id;
       box.dataset.id = dmWith;
       box.innerHTML = (thread.map(m => { const me = m.sender_id === currentUser.id; return `<div class="msg ${me ? "user" : "assistant"}">${escapeHtml(m.content)}</div><div class="dm-time ${me ? "user" : ""}">${new Date(m.created_at).toLocaleString(locale(), { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${me && m.read_at ? " · " + T("읽음") : ""}</div>`; }).join("") || `<div class="hint" style="margin:auto;">${T("첫 메시지를 보내보세요. 이 대화는 두 사람에게만 보여요.")}</div>`)
@@ -1539,12 +1790,12 @@ ${source}`;
       for (const id of new Set([stamp, named])) {
         if (!id) continue;
         const a = (await getJson("https://api.datacite.org/dois/10.48550/arxiv." + id))?.data?.attributes, title = tidy(a?.titles?.[0]?.title);
-        if (title && (id === stamp || onPage(title))) return { title, authors: (a.creators || []).map(c => tidy(c.givenName && c.familyName ? c.givenName + " " + c.familyName : c.name)).filter(Boolean).join(", "), sure: true };
+        if (title && (id === stamp || onPage(title))) return { title, ...guessKind(raw.match(/arXiv:\s*\S+\s*\[([\w.-]+)\]/i)?.[1] || (a.subjects || []).find(x => x.subjectScheme === "arXiv")?.subject.match(/\(([\w.-]+)\)\s*$/)?.[1], title), authors: (a.creators || []).map(c => tidy(c.givenName && c.familyName ? c.givenName + " " + c.familyName : c.name)).filter(Boolean).join(", "), sure: true };
       }
       const doi = raw.match(/10\.\d{4,9}\/[^\s"<>]+/)?.[0].replace(/[.,;)\]]+$/, "");
       if (doi) {
         const m = (await getJson("https://api.crossref.org/works/" + encodeURIComponent(doi)))?.message, title = tidy(m?.title?.[0]);
-        if (onPage(title)) return { title, authors: (m.author || []).map(c => tidy(c.name || [c.given, c.family].filter(Boolean).join(" "))).filter(Boolean).join(", "), sure: true };
+        if (onPage(title)) return { title, ...guessKind("", title), authors: (m.author || []).map(c => tidy(c.name || [c.given, c.family].filter(Boolean).join(" "))).filter(Boolean).join(", "), sure: true };
       }
       // 1쪽 위쪽에서 가장 큰 글자가 제목, 바로 아래가 저자
       const top = lines.filter(l => l.y < 0.55 && l.text.length > 3), big = Math.max(0, ...top.map(l => l.size)), at = top.findIndex(l => l.size >= big * 0.95);
@@ -1560,8 +1811,38 @@ ${source}`;
       const meta = (await doc.getMetadata().catch(() => null))?.info || {};
       if (onPage(meta.Title) && plain(meta.Title).length > 10) title = tidy(meta.Title);
       const metaNames = tidy(meta.Author).split(/\s*[;,]\s*|\s+and\s+/).filter(Boolean);
-      return { title, authors: (metaNames.length && onPage(metaNames[0]) ? metaNames : names).join(", "), sure: false };
+      return { title, ...guessKind("", title), authors: (metaNames.length && onPage(metaNames[0]) ? metaNames : names).join(", "), sure: false };
     }
+    /* ---------- 분야와 논문 종류 ---------- */
+    const NONE = "카테고리 없음";
+    const FIELDS = { LLM: "LLM · 언어", Vision: "비전", Multimodal: "멀티모달", Robotics: "로보틱스", Audio: "음성 · 오디오", RL: "강화학습", ML: "머신러닝 일반", Systems: "시스템", Data: "데이터 · 검색", HCI: "사람과 컴퓨터 (HCI)", Security: "보안", Science: "과학 · 의료", Math: "수학 · 이론", Other: "기타" };
+    const TYPES = { method: "새 방법", survey: "서베이", benchmark: "벤치마크 · 데이터셋", analysis: "실험 · 분석", system: "시스템 · 도구", theory: "이론", position: "의견 · 제언" };
+    const fieldName = c => !c || c === NONE ? T("분야 없음") : FIELDS[c] ? T(FIELDS[c]) : escapeHtml(c), typeName = t => TYPES[t] ? T(TYPES[t]) : escapeHtml(t);
+    function options(el, list, value) { el.innerHTML = list.map(([v, label]) => `<option value="${escapeAttr(v)}">${label}</option>`).join(""); el.value = value; }
+    function fillPickers(category = document.getElementById("editCategory").value, type = document.getElementById("editType").value) {
+      category ||= NONE; type ||= "";
+      const f = [NONE, ...Object.keys(FIELDS)], t = ["", ...Object.keys(TYPES)];
+      if (!f.includes(category)) f.push(category);        // 예전에 쓰던 이름도 그대로 남긴다
+      if (!t.includes(type)) t.push(type);
+      options(document.getElementById("editCategory"), f.map(v => [v, fieldName(v)]), category);
+      options(document.getElementById("editType"), t.map(v => [v, v ? typeName(v) : T("종류 없음")]), type);
+    }
+    // 올라온 논문이 있는 분야만 고를 수 있게 한다
+    function fillFilters() {
+      const f = document.getElementById("fieldFilter"), t = document.getElementById("typeFilter"), count = (k, v) => papers.filter(p => p[k] === v).length;
+      const list = (k, names) => [...Object.keys(names), ...new Set(papers.map(p => p[k]).filter(v => v && v !== NONE && !names[v]))].filter(v => count(k, v));
+      const fl = list("category", FIELDS), tl = list("paper_type", TYPES);
+      options(f, [["", T("모든 분야")], ...fl.map(v => [v, `${fieldName(v)} (${count("category", v)})`])], fl.includes(f.value) ? f.value : "");
+      options(t, [["", T("모든 종류")], ...tl.map(v => [v, `${typeName(v)} (${count("paper_type", v)})`])], tl.includes(t.value) ? t.value : "");
+      f.style.display = fl.length ? "" : "none"; t.style.display = tl.length ? "" : "none";
+    }
+    // arXiv 분류(cs.RO 등)와 제목으로 분야와 종류를 고른다
+    function guessKind(code = "", title = "") {
+      const c = code.trim(), hit = [[/^cs\.CL/, "LLM"], [/^(cs\.CV|eess\.IV)/, "Vision"], [/^cs\.MM/, "Multimodal"], [/^cs\.RO/, "Robotics"], [/^(cs\.SD|eess\.AS)/, "Audio"], [/^(cs\.(LG|AI|NE)|stat\.ML)/, "ML"], [/^cs\.(DC|OS|AR|PF|NI|SE|PL)/, "Systems"], [/^cs\.(DB|IR|DL|SI)/, "Data"], [/^cs\.(HC|CY)/, "HCI"], [/^cs\.CR/, "Security"], [/^(q-bio|physics|astro-ph|cond-mat|quant-ph|hep|nucl|gr-qc|nlin)/, "Science"], [/^(math|cs\.(IT|CC|DS|LO|DM|GT)|stat)/, "Math"]].find(([re]) => re.test(c))?.[1] || "";
+      const type = /\b(survey|review|overview)\b/i.test(title) ? "survey" : /\b(benchmark|dataset|corpus)\b/i.test(title) ? "benchmark" : /\bposition\b/i.test(title) ? "position" : "";
+      return { category: hit, type };
+    }
+
     // 이미 올린 논문: 열어 둔 PDF에서 다시 찾아 입력칸을 채운다
     async function autofillInfo() {
       if (!pdfDoc) { showToast(T("PDF를 아직 불러오는 중이에요.")); return; }
@@ -1570,6 +1851,8 @@ ${source}`;
         const info = await readPaperInfo(pdfDoc); if (id !== editingId) return;
         if (info.title) document.getElementById("editTitle").value = info.title;
         if (info.authors) document.getElementById("editAuthors").value = info.authors;
+        const cat = document.getElementById("editCategory").value, type = document.getElementById("editType").value;        // 직접 고른 값은 바꾸지 않는다
+        fillPickers(cat === NONE ? info.category : cat, type || info.type);
         showToast(!info.title ? T("제목을 찾지 못했어요. 직접 입력해 주세요.") : info.sure ? T("공식 정보로 채웠어요. 저장을 눌러주세요.") : T("PDF에서 짐작한 정보예요. 맞는지 확인하고 저장해 주세요."));
       } catch (e) { showToast(T("오류: {0}", e.message)); } finally { btn.disabled = false; }
     }
@@ -1598,7 +1881,7 @@ ${source}`;
         id, user_id: currentUser.id, author_name: u.name, author_avatar: u.avatar,
         title: info?.title || file.name.replace(/\.pdf$/i, ""), authors: info?.authors || "",
         current_page: 1, total_pages: totalPages, reviewed_pages: 0,
-        category: "카테고리 없음", tags: [], core: "", notes: "", is_private: false,
+        category: info?.category || NONE, ...(info?.type && papers.some(x => "paper_type" in x) ? { paper_type: info.type } : {}), tags: [], core: "", notes: "", is_private: false,
         model_badge: settings.model || settings.provider || "local", thumb_url: thumbUrl, pdf_url: pdfUrl, likes: 0, reposts: 0
       };
       const { error } = await sb.from("papers").insert(newPaper);
@@ -1625,9 +1908,9 @@ ${source}`;
       if (error && error.code !== "23505") { showToast(T("오류: {0}", error.message)); return; }
       reposts = reposts.filter(r => !(r.user_id === me && r.paper_id === id));
       if (!undo) reposts.unshift({ user_id: me, paper_id: id, created_at: new Date().toISOString() });
-      renderGrid(); showToast(undo ? T("리포스트를 취소했어요.") : T("↻ 리포스트했어요! 내 프로필에서 볼 수 있어요."));
+      renderGrid(); showToast(undo ? T("리포스트를 취소했어요.") : T("리포스트했어요! 내 프로필에서 볼 수 있어요."));
     }
-    function toggleBookmark(id) { if (bookmarkedIds.includes(id)) bookmarkedIds = bookmarkedIds.filter(x => x !== id); else bookmarkedIds.push(id); localStorage.setItem("cr4p_bookmarks", JSON.stringify(bookmarkedIds)); renderGrid(); showToast(bookmarkedIds.includes(id) ? T("🔖 북마크 저장") : T("북마크 해제")); }
+    function toggleBookmark(id) { if (bookmarkedIds.includes(id)) bookmarkedIds = bookmarkedIds.filter(x => x !== id); else bookmarkedIds.push(id); localStorage.setItem("cr4p_bookmarks", JSON.stringify(bookmarkedIds)); renderGrid(); showToast(bookmarkedIds.includes(id) ? T("북마크 저장") : T("북마크 해제")); }
 
     function openComments(id) { const p = papers.find(x => x.id === id); if (!p) return; commentingId = id; document.getElementById("commentModalTitle").textContent = T("댓글") + " · " + p.title; renderCommentList(id); document.getElementById("commentModal").classList.add("open"); }
     function closeComments() { document.getElementById("commentModal").classList.remove("open"); commentingId = null; }
@@ -1636,7 +1919,7 @@ ${source}`;
       if (!list.length) { box.innerHTML = `<div class="hint" style="text-align:center; padding:24px 0;">${T("아직 댓글이 없습니다.")}</div>`; return; }
       box.innerHTML = list.map(c => {
         const isMine = currentUser && c.user_id === currentUser.id;
-        return `<div class="comment-item"><div class="comment-meta"><strong>${c.author_avatar ? `<img src="${c.author_avatar}" class="comment-avatar-img" />` : "👤 "}<button class="name-link" onclick="openProfile('${c.user_id}')">${escapeHtml(c.author_name || T("익명"))}</button></strong><span>${new Date(c.created_at).toLocaleString(locale(), { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${isMine ? ` · <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;" onclick="deleteComment(${c.id}, '${paperId}')">${T("삭제")}</button>` : ""}</span></div><div class="comment-text">${escapeHtml(c.content)}</div></div>`;
+        return `<div class="comment-item"><div class="comment-meta"><strong>${c.author_avatar ? `<img src="${c.author_avatar}" class="comment-avatar-img" />` : ic("user")}<button class="name-link" onclick="openProfile('${c.user_id}')">${escapeHtml(c.author_name || T("익명"))}</button></strong><span>${new Date(c.created_at).toLocaleString(locale(), { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${isMine ? ` · <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;" onclick="deleteComment(${c.id}, '${paperId}')">${T("삭제")}</button>` : ""}</span></div><div class="comment-text">${escapeHtml(c.content)}</div></div>`;
       }).join("");
     }
     async function submitComment() {
@@ -1649,15 +1932,16 @@ ${source}`;
     }
     async function deleteComment(commentId, paperId) { const { error } = await sb.from("comments").delete().eq("id", commentId); if (!error) { await fetchAll(); renderCommentList(paperId); } }
 
-    function renderGrid() { renderHome(); renderProfile(); }
+    function renderGrid() { fillFilters(); renderHome(); renderProfile(); }
     function renderHome() {
-      const grid = document.getElementById("paperGrid"), q = document.getElementById("searchInput").value.trim().toLowerCase(), sort = document.getElementById("sortSelect").value;
+      const grid = document.getElementById("paperGrid"), q = document.getElementById("searchInput").value.trim().toLowerCase(), sort = document.getElementById("sortSelect").value, field = document.getElementById("fieldFilter").value, type = document.getElementById("typeFilter").value;
       let list = papers.filter(p => {
         if (scopeFilter === "mine" && (!currentUser || p.user_id !== currentUser.id)) return false;
         if (scopeFilter === "following" && !myFollowingIds.includes(p.user_id)) return false;
         if (scopeFilter === "bookmarked" && !bookmarkedIds.includes(p.id)) return false;
+        if (field && p.category !== field || type && p.paper_type !== type) return false;
         if (tagFilter && !(p.tags || []).some(t => t.toLowerCase() === tagFilter.toLowerCase())) return false;
-        return (p.title + " " + (p.category || "") + " " + (p.authors || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q);
+        return (p.title + " " + (p.category || "") + " " + fieldName(p.category) + " " + typeName(p.paper_type || "") + " " + (p.authors || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q);
       });
       if (!list.length) {
         grid.innerHTML = `<div class="empty-state"><div style="font-size:15px; font-weight:700; color:var(--text);">${T("표시할 논문이 없습니다")}</div><div class="hint">${scopeFilter === "following" ? T("<b>사람들</b> 탭에서 친구를 팔로우해 보세요!") : T("오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 논문을 공유해 보세요!")}</div></div>`;
@@ -1678,18 +1962,18 @@ ${source}`;
         const thumbContent = p.thumb_url ? `<img class="thumb-img" src="${p.thumb_url}" alt="${escapeAttr(p.title)}" />` : `<div><div class="thumb-paper-title">${escapeHtml(p.title)}</div><div class="thumb-paper-meta">${escapeHtml(p.authors || T("저자 미입력"))}</div></div>`;
         return `<article class="card">
           <div class="thumb ${p.thumb_url ? "has-img" : ""}" onclick="openReview('${p.id}')"><span class="thumb-model-badge">${escapeHtml(p.model_badge || "CR4P")}</span>${thumbContent}</div>
-          <div class="card-title" onclick="openReview('${p.id}')">${p.is_private ? "🔒 " : ""}${escapeHtml(p.title)}</div>
+          <div class="card-title" onclick="openReview('${p.id}')">${p.is_private ? ic("lock") : ""}${escapeHtml(p.title)}</div>
           <div class="card-authors" title="${escapeAttr(p.authors)}">${authorLabel(p.authors)}</div>
-          <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : "👤"}<span class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><button class="name-link" onclick="openProfile('${p.user_id}')">${T("올린 사람:")} ${escapeHtml(p.author_name || T("익명"))}</button></div>
-          <div class="card-meta">${T("{0} / {1}쪽", p.current_page || 0, p.total_pages || 1)} · ${escapeHtml(!p.category || p.category === "카테고리 없음" ? T("카테고리 없음") : p.category)}</div>
+          <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : ic("user")}<span class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><button class="name-link" onclick="openProfile('${p.user_id}')">${T("올린 사람:")} ${escapeHtml(p.author_name || T("익명"))}</button></div>
+          <div class="card-meta">${T("{0} / {1}쪽", p.current_page || 0, p.total_pages || 1)} · ${fieldName(p.category)}${p.paper_type ? " · " + typeName(p.paper_type) : ""}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           ${tagsHtml}
-          <div class="social-bar"><div class="social-left"><button class="social-btn" onclick="toggleLike('${p.id}')">♡ <span>${p.likes || 0}</span></button><button class="social-btn" ${repostedByMe(p.id) ? 'style="color:var(--repost);" aria-pressed="true"' : ""} onclick="toggleRepost('${p.id}')" title="${T("리포스트")}">↻ <span>${repostCount(p.id)}</span></button><button class="social-btn" onclick="openComments('${p.id}')">💬 <span>${cCount}</span></button>${p.pdf_url ? `<a class="social-btn" href="${escapeAttr(p.pdf_url)}" target="_blank" download title="${T("PDF 다운로드")}">⬇</a>` : ""}</div><button class="social-btn ${isBm ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')">${isBm ? "🔖" : "📑"}</button></div>
+          <div class="social-bar"><div class="social-left"><button class="social-btn" onclick="toggleLike('${p.id}')" aria-label="${T("좋아요")}">${ic("heart")}<span>${p.likes || 0}</span></button><button class="social-btn" ${repostedByMe(p.id) ? 'style="color:var(--repost);" aria-pressed="true"' : ""} onclick="toggleRepost('${p.id}')" title="${T("리포스트")}" aria-label="${T("리포스트")}">${ic("repeat")}<span>${repostCount(p.id)}</span></button><button class="social-btn" onclick="openComments('${p.id}')" title="${T("댓글")}" aria-label="${T("댓글")}">${ic("comment")}<span>${cCount}</span></button>${p.pdf_url ? `<a class="social-btn" href="${escapeAttr(p.pdf_url)}" target="_blank" download title="${T("PDF 다운로드")}" aria-label="${T("PDF 다운로드")}">${ic("download")}</a>` : ""}</div><button class="social-btn ${isBm ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')" aria-pressed="${isBm}" title="${T("북마크")}" aria-label="${T("북마크")}">${ic("bookmark")}</button></div>
           ${isMine ? `<div class="card-actions"><span>${T("내 업로드")}</span><div class="card-links"><button onclick="openReview('${p.id}')">${T("수정")}</button><button class="del" onclick="deletePaper('${p.id}')">${T("삭제")}</button></div></div>` : ""}
         </article>`;
     }
 
-    async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요?"))) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast(T("삭제 오류: {0}", error.message)); return; } for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); } await fetchAll(); showToast(T("삭제되었습니다.")); }
+    async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요?"))) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast(T("삭제 오류: {0}", error.message)); return; } for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); delete sharedRows[transKey(id, l)]; delete sharedLoad[transKey(id, l)]; } await fetchAll(); showToast(T("삭제되었습니다.")); }
 
     function openReview(id) {
       const p = papers.find(x => x.id === id); if (!p) return;
@@ -1708,14 +1992,14 @@ ${source}`;
         $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = T("저장된 PDF 원본이 없습니다.");
         setSplitMode("review");
       }
-      goPage(curPage);
+      goPage(curPage); loadShared(id);
 
       document.getElementById("editTitle").value = p.title;
       document.getElementById("editAuthors").value = p.authors || "";
       document.getElementById("editCurrent").value = p.current_page || 1;
       document.getElementById("editTotal").value = p.total_pages || 1;
       document.getElementById("editReviewed").value = p.reviewed_pages || 0;
-      document.getElementById("editCategory").value = p.category || "카테고리 없음";
+      fillPickers(p.category || NONE, p.paper_type || "");
       document.getElementById("editTags").value = (p.tags || []).join(", ");
       document.getElementById("editPrivate").checked = Boolean(p.is_private);
       document.getElementById("editCore").value = p.core || "";
@@ -1724,7 +2008,7 @@ ${source}`;
       document.getElementById("autofillBtn").style.display = p.pdf_url && currentUser && p.user_id === currentUser.id ? "" : "none";
       document.getElementById("saveReviewBtn").style.display = (currentUser && p.user_id === currentUser.id) ? "inline-block" : "none";
     }
-    function closeReview() { document.getElementById("reviewModal").classList.remove("open"); closePdf(); editingId = null; }
+    function closeReview() { delete sharedLoad[transKey(editingId)]; document.getElementById("reviewModal").classList.remove("open"); closePdf(); editingId = null; }
     async function saveReview() {
       const p = papers.find(x => x.id === editingId); if (!p) return;
       const updates = {
@@ -1733,7 +2017,7 @@ ${source}`;
         current_page: Math.max(0, Number(document.getElementById("editCurrent").value) || 0),
         total_pages: Math.max(1, Number(document.getElementById("editTotal").value) || 1),
         reviewed_pages: Math.max(0, Number(document.getElementById("editReviewed").value) || 0),
-        category: document.getElementById("editCategory").value,
+        category: document.getElementById("editCategory").value, ...("paper_type" in p ? { paper_type: document.getElementById("editType").value || null } : {}),
         tags: document.getElementById("editTags").value.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean),
         is_private: document.getElementById("editPrivate").checked,
         core: document.getElementById("editCore").value, notes: document.getElementById("editNotes").value
@@ -1745,7 +2029,7 @@ ${source}`;
 
     function copyMarkdown() {
       const md = `## ${document.getElementById("editTitle").value.trim()}\n- **${T("저자")}:** ${document.getElementById("editAuthors").value.trim()}\n- **${T("진행")}:** ${T("{0} / {1}쪽", document.getElementById("editCurrent").value, document.getElementById("editTotal").value)}\n\n### ${T("핵심 요약")}\n${document.getElementById("editCore").value}\n\n### ${T("메모")}\n${document.getElementById("editNotes").value}`;
-      navigator.clipboard.writeText(md).then(() => showToast(T("📋 복사 완료!")));
+      navigator.clipboard.writeText(md).then(() => showToast(T("복사 완료!")));
     }
 
     // 서버 혼잡(5xx)이면 약 1초, 2초, 4초 간격으로 최대 3번 재시도
@@ -1774,19 +2058,19 @@ ${source}`;
       }
     }
 
-    async function callAI(prompt) {
+    async function callAI(prompt, image) {        // image: JPEG base64 (그림 설명에서만)
       const apiKey = getApiKey();
       if (settings.provider === "local" || !apiKey) return T("[Local 데모 모드] 프로필 설정에서 Gemini, OpenAI, 또는 Claude API 키를 입력하면 실제 AI 답변을 받을 수 있어요.");
       if (settings.provider === "gemini") {
-        const res = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${settings.model || "gemini-3.8-flash"}:generateContent?key=${apiKey}`, {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        const res = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${myModel()}:generateContent?key=${apiKey}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, ...(image ? [{ inline_data: { mime_type: "image/jpeg", data: image } }] : [])] }] })
         });
         const data = await res.json(); return data.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data);
       }
       if (settings.provider === "openai") {
         const res = await fetchWithRetry("https://api.openai.com/v1/chat/completions", {
           method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-          body: JSON.stringify({ model: settings.model || "gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
+          body: JSON.stringify({ model: myModel(), messages: [{ role: "user", content: image ? [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + image } }] : prompt }] })
         });
         const data = await res.json(); return data.choices?.[0]?.message?.content || JSON.stringify(data);
       }
@@ -1797,7 +2081,7 @@ ${source}`;
             "Content-Type": "application/json", "x-api-key": apiKey,
             "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"
           },
-          body: JSON.stringify({ model: settings.model || "claude-3-5-sonnet-latest", max_tokens: 8192, messages: [{ role: "user", content: prompt }] })
+          body: JSON.stringify({ model: myModel(), max_tokens: 8192, messages: [{ role: "user", content: image ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } }, { type: "text", text: prompt }] : prompt }] })
         });
         const data = await res.json(); return data.content?.[0]?.text || JSON.stringify(data);
       }
@@ -1821,7 +2105,7 @@ ${source}`;
 
     function openSettings() {
       const u = getUserDisplay();
-      document.getElementById("modalAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img lg" />` : "👤";
+      document.getElementById("modalAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img lg" />` : ic("user");
       document.getElementById("modalUserName").textContent = u.name;
       document.getElementById("modalUserEmail").textContent = currentUser?.email || T("GitHub 연동됨");
       pickStatus(myStatus); newAvatar = null; showEditAvatar(u.avatar); document.getElementById("editNick").value = u.name;
@@ -1881,11 +2165,13 @@ ${source}`;
       if (currentUser) await syncMyProfile();
       await fetchAll();
       sb.auth.onAuthStateChange(async (_event, session) => {
+        if (currentUser?.id !== session?.user?.id) for (const o of [sharedRows, sharedLoad, sharing, pickedBy]) for (const k in o) delete o[k];
         currentUser = session?.user || null;
         if (currentUser) await syncMyProfile();
         await fetchAll();
       });
     }
+    fillPickers(NONE, "");
     init();
   </script>
 </body>
