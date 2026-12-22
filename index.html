@@ -140,6 +140,7 @@
     .composer textarea { width: 100%; padding: 6px; border: none; background: none; color: var(--text); font: 15px/1.5 var(--font); resize: vertical; }
     .composer-bar { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .composer-bar .hint { margin-left: auto; } .btn-pill:disabled { opacity: 0.45; cursor: default; }
     .post-preview { position: relative; display: inline-block; } .post-preview img { display: block; max-width: 100%; max-height: 220px; border-radius: 12px; } .post-preview button { position: absolute; top: 6px; right: 6px; }
+    .edit-head { padding: 0 6px 4px; font-size: 12px; font-weight: 700; color: var(--muted); } .news-item .composer { margin: 8px 0 0; background: var(--bg); } .post-actions { display: flex; flex-shrink: 0; gap: 12px; } .composer-bar .post-actions { align-items: center; gap: 8px; margin-left: auto; }
     .post-text { white-space: pre-wrap; margin-top: 2px; } .post-photo { display: block; max-width: 100%; max-height: 460px; margin-top: 8px; border-radius: 12px; }
     .ic { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     .btn-icon .ic, .page-arrow .ic { width: 18px; height: 18px; margin: 0; } .social-btn .ic { width: 17px; height: 17px; margin: 0 1px 0 0; } .social-btn.bookmarked .ic { fill: currentColor; } .no-avatar .ic { width: 55%; height: 55%; margin: 0; } #headerAvatar .ic, #modalAvatar .ic { width: 18px; height: 18px; margin: 0; vertical-align: middle; }
@@ -203,8 +204,25 @@
     .pdf-scroll { flex: 1; min-height: 0; overflow: auto; background: #fff; }
     .pdf-sheet { position: relative; width: 100%; background: #fff; }
     .pdf-sheet canvas { display: block; width: 100%; }
-    .pdf-text, .pdf-hl, .pdf-nums { position: absolute; inset: 0; }
-    .pdf-hl, .pdf-nums { pointer-events: none; }
+    .pdf-text, .pdf-hl, .pdf-nums, .pdf-marks { position: absolute; inset: 0; }
+    .pdf-hl, .pdf-nums, .pdf-marks { pointer-events: none; }
+    .pdf-marks i { position: absolute; background: var(--m); mix-blend-mode: multiply; border-radius: 2px; } .pdf-marks i.cut { background: #bbb; }
+    .m-pink { --m: #ffc2d9; } .m-yellow { --m: #fff3a0; } .m-green { --m: #cdf3b8; } .m-sky { --m: #bfe5ff; } .m-red { --m: #ffb3ab; }
+    .pdf-tools .tool { display: inline-flex; align-items: center; padding: 0 9px; } .pdf-tools .tool.on { background: var(--pill-active-bg); color: var(--pill-active-text); }
+    .pen-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .pen-bar .dot { width: 26px; height: 26px; border: 2px solid transparent; border-radius: 50%; background: var(--m); background-clip: padding-box; cursor: pointer; padding: 0; } .pen-bar .dot.on { border-color: var(--text); }
+    .pen-bar .btn-pill { padding: 5px 11px; font-size: 12px; } .pen-bar .btn-pill.on { background: var(--pill-active-bg); color: var(--pill-active-text); }
+    .pdf-sheet.t-pen, .pdf-sheet.t-erase { touch-action: pan-y pinch-zoom; } .pdf-sheet.t-fig { touch-action: none; }
+    .pdf-sheet.t-pen, .pdf-sheet.t-pen span, .pdf-sheet.t-erase, .pdf-sheet.t-erase span { cursor: pointer !important; -webkit-user-select: none; user-select: none; } .pdf-sheet.t-fig, .pdf-sheet.t-fig span { cursor: crosshair !important; -webkit-user-select: none; user-select: none; }
+    .pdf-sheet[class*="t-"] .pdf-num { pointer-events: none; opacity: 0.45; }
+    .fig-drag, .pdf-hl i.region { position: absolute; border: 2px dashed #7c3aed; border-radius: 4px; background: rgba(124, 58, 237, 0.08); opacity: 1; mix-blend-mode: normal; pointer-events: none; }
+    .sum-pane { display: none; overflow-y: auto; min-height: 0; } .split-body.mode-sum { grid-template-columns: minmax(0, 1fr); } .split-body.mode-sum .sum-pane { display: block; } .split-body.mode-sum .pdf-pane, .split-body.mode-sum .review-pane { display: none; }
+    .sum-sheet { max-width: 860px; margin: 0 auto; padding: 26px; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; display: flex; flex-direction: column; gap: 18px; font-size: calc(14px * var(--read, 1)); line-height: 1.65; overflow-wrap: anywhere; }
+    .sum-sheet h2 { font-size: 1.5em; line-height: 1.3; letter-spacing: -0.02em; } .sum-one { font-size: 1.15em; font-weight: 600; line-height: 1.5; padding-left: 12px; border-left: 4px solid #1568d3; }
+    .sum-sheet h4 { margin: 0 0 6px; font-size: 0.9em; color: var(--k, var(--muted)); } [data-theme="dark"] .sum-sheet h4 { filter: brightness(1.7); }
+    .sum-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .sum-box { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    .sum-sheet ol, .sum-sheet ul { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 5px; } .sum-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .sum-stats b { display: block; font-size: 1.45em; line-height: 1.25; } .sum-stats span { font-size: 0.9em; color: var(--muted); }
+    .sum-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .pdf-text { overflow: hidden; line-height: 1; text-align: initial; }
     .pdf-text span, .pdf-text br { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0; }
     .pdf-text.hit, .pdf-text.hit span { cursor: pointer; }
@@ -252,9 +270,9 @@
       .modal-backdrop:has(> .split-modal) { padding: 0; }
       .modal.split-modal { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: none; border-radius: 0; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)); }
       .split-modal .modal-head { flex-wrap: nowrap; } .split-modal .modal-head h3 { display: none; } .split-modal .modal-head > div { flex-wrap: nowrap !important; min-width: 0; overflow-x: auto; }
-      .split-body, .split-body.mode-pdf, .split-body.mode-review { grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+      .split-body, .split-body.mode-pdf, .split-body.mode-review { grid-template-columns: minmax(0, 1fr); overflow: hidden; } .sum-sheet { padding: 16px; border-radius: 12px; }
       .split-body { grid-template-rows: minmax(0, 46fr) minmax(0, 54fr); gap: 8px; }
-      .split-body.mode-pdf, .split-body.mode-review { grid-template-rows: minmax(0, 1fr); }
+      .split-body.mode-pdf, .split-body.mode-review, .split-body.mode-sum { grid-template-rows: minmax(0, 1fr); }
       #pdfDownloadLink span { display: none; } #pdfDownloadLink .ic { margin: 0; } .split-modal .segmented button { padding: 7px 9px; font-size: 12px; white-space: nowrap; }
       .pdf-pane { min-height: 0; } .pdf-tools { padding: 2px 6px; }
     }
@@ -277,6 +295,7 @@
       .modal { padding: 16px; } .modal:not(.split-modal) { max-height: calc(100dvh - 24px); }
       .person-card { padding: 12px; }
     }
+    @media (max-width: 560px) { .sum-two { grid-template-columns: 1fr; } .split-modal .segmented button { padding: 7px 7px; } .pdf-tools .tool { min-height: 38px; } .pen-bar .dot { width: 32px; height: 32px; } }
     @media (hover: none) { .thumb:hover { transform: none; box-shadow: none; } }
   </style>
 </head>
@@ -346,9 +365,10 @@
     <section id="profileView" class="profile-view"></section>
 
     <div id="composer" class="composer" style="display:none;">
+      <div class="edit-head" id="editHead" style="display:none;">소식 수정</div>
       <textarea id="postText" rows="3" maxlength="1000" placeholder="무슨 논문을 읽고 있나요? 짧은 글이나 사진을 올려보세요." oninput="updateComposer()"></textarea>
       <div id="postPreviewBox" class="post-preview" style="display:none;"><img id="postPreview" alt="올릴 사진" /><button class="btn-icon" onclick="clearPhoto()" aria-label="사진 빼기"><i data-ic="x"></i></button></div>
-      <div class="composer-bar"><button class="btn-pill" onclick="document.getElementById('photoInput').click()"><i data-ic="image"></i>사진</button><span class="hint" id="postCount">0 / 1000</span><button class="btn-pill primary" id="postBtn" onclick="submitPost()" disabled>올리기</button></div>
+      <div class="composer-bar" style="flex-wrap:wrap;"><button class="btn-pill" onclick="document.getElementById('photoInput').click()"><i data-ic="image"></i><span id="photoLabel">사진</span></button><span class="post-actions"><span class="hint" id="postCount">0 / 1000</span><button class="btn-pill" id="editCancel" onclick="cancelEditPost()" style="display:none;">취소</button><button class="btn-pill primary" id="postBtn" onclick="submitPost()" disabled>올리기</button></span></div>
       <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="pickPhoto(this)" />
     </div>
 
@@ -406,6 +426,7 @@
             <button id="modePdf" onclick="setSplitMode('pdf')">원문만</button>
             <button id="modeSplit" class="active" onclick="setSplitMode('split')">나란히</button>
             <button id="modeReview" onclick="setSplitMode('review')">해석만</button>
+            <button id="modeSum" onclick="setSplitMode('sum')">한장요약</button>
           </div>
           <a id="pdfDownloadLink" href="#" target="_blank" download class="btn-pill" style="padding:5px 10px; font-size:11px; display:none;"><i data-ic="download"></i><span>새 창 / 다운로드</span></a>
         </div>
@@ -422,20 +443,28 @@
       <div class="split-body" id="splitBody">
         <div class="pdf-pane" id="pdfPane">
           <div class="pdf-tools" id="pdfTools">
+            <button id="toolPen" class="tool" onclick="setTool('pen')" aria-pressed="false"><i data-ic="pen"></i><span>형광펜</span></button>
+            <button id="toolFig" class="tool" onclick="setTool('fig')" aria-pressed="false"><i data-ic="image"></i><span>그림 설명</span></button>
+            <span style="flex:1;"></span>
             <button onclick="setZoom(pdfZoom - 25)" aria-label="축소">−</button>
             <button id="zoomLabel" onclick="setZoom(100)" title="원래 크기로">100%</button>
             <button onclick="setZoom(pdfZoom + 25)" aria-label="확대">+</button>
           </div>
+          <div class="pen-bar" id="penBar" style="display:none;"></div>
           <div class="pdf-scroll" id="pdfScroll">
             <div class="pdf-sheet" id="pdfSheet">
               <canvas id="pdfCanvas" role="img"></canvas>
+              <div class="pdf-marks" id="pdfMarks"></div>
               <div class="pdf-hl" id="pdfHl"></div>
               <div class="pdf-text" id="pdfText"></div>
               <div class="pdf-nums" id="pdfNums"></div>
+              <div class="fig-drag" id="figDrag" style="display:none;"></div>
             </div>
           </div>
           <div class="pdf-empty" id="pdfEmpty" style="display:none;">저장된 PDF 원본이 없습니다.</div>
         </div>
+
+        <div class="sum-pane" id="sumPane"></div>
 
         <div class="review-pane">
           <!-- 번호별 AI 단락 해석 섹션 -->
@@ -577,6 +606,7 @@
 
     /* ---------- 선 아이콘 ---------- */
     const ICONS = {
+      pen: '<path d="M14.500 5.500l4 4L9 19H5v-4z"/><path d="M12.500 7.500l4 4M13 20h7"/>', erase: '<path d="M8 19l-4-4a1.400 1.400 0 0 1 0-2l8.500-8.500a1.400 1.400 0 0 1 2 0l5 5a1.400 1.400 0 0 1 0 2L12 19zM8.500 8.500l7 7M8 19h12"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
       sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>',
       moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
@@ -606,6 +636,52 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "형광펜": "Highlighter",
+      "그림 설명": "Explain figure",
+      "한장요약": "One page",
+      "분홍": "Pink",
+      "노랑": "Yellow",
+      "연두": "Green",
+      "하늘": "Sky blue",
+      "빨강": "Red",
+      "지우기": "Erase",
+      "로그인하면 형광펜을 쓸 수 있어요. 칠한 내용은 계정에 저장돼요.": "Sign in to use the highlighter. Highlights are saved to your account.",
+      "설명을 듣고 싶은 그림이나 표를 네모로 끌어서 골라주세요.": "Drag a box around the figure or table you want explained.",
+      "지울 단어를 누르거나 끌어주세요.": "Tap or drag across words to erase.",
+      "단어를 누르거나 옆으로 끌어서 칠해요.": "Tap a word, or drag sideways to highlight.",
+      "형광펜을 계정에 저장하지 못했어요. 이 기기에는 남아 있고, 다음에 열 때 다시 저장해요.": "Couldn't save highlights to your account. They're still on this device and will be saved next time you open the paper.",
+      "그림을 조금 더 크게 끌어서 골라주세요.": "Drag a slightly larger box around the figure.",
+      "고른 부분": "Selection",
+      "다른 그림을 설명하고 있어요. 끝나면 다시 골라주세요.": "Another figure is being explained. Try again when it's done.",
+      "이 그림 설명을 삭제할까요?": "Delete this figure explanation?",
+      "원문에서 보기": "Show in paper",
+      "한마디로": "In short",
+      "보는 법": "How to read it",
+      "눈여겨볼 곳": "Worth noticing",
+      "논문이 하려는 말": "What the paper is saying",
+      "프로필 · 설정에서 AI를 고르고 API 키를 넣으면 요약할 수 있어요.": "Choose an AI and enter your API key in Profile & settings to summarize.",
+      "이 PDF에서 글자를 찾지 못했어요.": "No text was found in this PDF.",
+      "요약하는 중...": "Summarizing...",
+      "한장요약 만들기": "Make one-page summary",
+      "다시 요약": "Summarize again",
+      "내 AI로 다시 요약": "Redo with my AI",
+      "논문 전체를 읽고 있어요. 1분쯤 걸릴 수 있어요...": "Reading the whole paper. This can take about a minute...",
+      "논문 전체를 AI가 읽고 문제, 핵심 아이디어, 방법, 결과를 한 장으로 정리해요.": "AI reads the whole paper and puts the problem, key idea, method and results on one page.",
+      "PDF가 있는 논문만 요약할 수 있어요.": "Only papers with a PDF can be summarized.",
+      "무엇이 문제였나": "The problem",
+      "핵심 아이디어": "Key idea",
+      "어떻게 하나": "How it works",
+      "먼저 볼 그림": "Look at this first",
+      "한계와 남은 질문": "Limits and open questions",
+      "알아둘 용어": "Terms to know",
+      "소식 수정": "Edit post",
+      "수정됨": "edited",
+      "저장 중...": "Saving...",
+      "사진 추가": "Add photo",
+      "글을 찾을 수 없어요.": "Post not found.",
+      "소식을 수정했어요!": "Post updated!",
+      "소식을 수정하지 못했어요: {0}": "Couldn't update the post: {0}",
+      "논문 {0}편의 제목과 저자를 공식 정보로 바로잡았어요.": "Corrected the title and authors of {0} paper(s) from official records.",
       "해석 글자 크기": "Explanation text size",
       "글자 작게": "Smaller text",
       "글자 크게": "Larger text",
@@ -931,7 +1007,7 @@
       lang = lang === "en" ? "ko" : "en"; localStorage.setItem("cr4p_lang", lang);
       applyLang(); fillPickers(); updateAuthUI(); renderGrid(); renderPeople(); renderDM(); updateComposer();
       if (commentingId) openComments(commentingId);
-      if (editingId) { drawPageBar(); renderParagraphs(); drawPdfPage(); loadShared(editingId); }
+      drawPenBar(); if (editingId) { drawPageBar(); renderParagraphs(); drawPdfPage(); loadShared(editingId); }
     }
     applyLang();
 
@@ -959,13 +1035,16 @@
 
     function setSplitMode(mode) {
       const body = document.getElementById("splitBody");
-      body.classList.remove("mode-pdf", "mode-review");
+      body.classList.remove("mode-pdf", "mode-review", "mode-sum");
+      if (mode === "sum") body.classList.add("mode-sum");
       if (mode === "pdf") body.classList.add("mode-pdf");
       if (mode === "review") body.classList.add("mode-review");
       document.getElementById("modePdf").classList.toggle("active", mode === "pdf");
       document.getElementById("modeSplit").classList.toggle("active", mode === "split");
       document.getElementById("modeReview").classList.toggle("active", mode === "review");
-      viewMode = mode;
+      document.getElementById("modeSum").classList.toggle("active", mode === "sum");
+      viewMode = mode; if (mode === "review" || mode === "sum") setTool("");
+      document.getElementById("pageBar").style.display = mode !== "sum" && papers.find(x => x.id === editingId)?.pdf_url ? "" : "none";
       drawPdfPage(); renderParagraphs();
     }
 
@@ -990,7 +1069,7 @@
     const DEFAULT_MODEL = { gemini: "gemini-3.8-flash", openai: "gpt-4o-mini", claude: "claude-sonnet-5-6" };
     const aiReady = () => settings.provider !== "local" && Boolean(getApiKey()), myModel = () => settings.model || DEFAULT_MODEL[settings.provider] || "";
     const sharedRows = {}, sharedLoad = {}, sharing = {}, pickedBy = {};        // transKey별 남의 해석, 불러오는 중, 논문별 공유 여부, 고른 사람
-    const figKey = f => "f:" + f;
+    const figKey = f => "f:" + f, FIG_KEYS = ["CORE", "WHAT", "READ", "LOOK", "PAPER"], SUM_KEYS = ["ONE", "PROBLEM", "IDEA", "HOW", "RESULTS", "FIGURE", "LIMITS", "TERMS"];
     // 같은 회사 모델끼리만 비교한다. 버전과 등급이 모두 같거나 높고 하나라도 더 높아야 "상위"다
     function modelParts(m) {
       m = String(m || "").toLowerCase();
@@ -1003,7 +1082,7 @@
     function cleanCards(cards, fig) {
       const str = x => typeof x === "string" ? x.slice(0, 8000) : "", num = x => Math.min(1, Math.max(0, Number(x) || 0));
       if (!Array.isArray(cards)) return [];
-      if (fig) return cards.slice(0, 1).map(c => ({ what: str(c?.what), read: str(c?.read), paper: str(c?.paper), core: str(c?.core) }));
+      if (fig) return cards.slice(0, 1).map(c => Object.fromEntries((fig === "SUMMARY" ? SUM_KEYS : FIG_KEYS).map(k => [k.toLowerCase(), str(c?.[k.toLowerCase()])])));
       return cards.slice(0, 120).map(c => ({ title: str(c?.title), kind: str(c?.kind), body: str(c?.body), easy: str(c?.easy), boxes: (Array.isArray(c?.boxes) ? c.boxes : []).slice(0, 400).map(b => ({ x: num(b?.x), y: num(b?.y), w: num(b?.w), h: num(b?.h) })) }));
     }
     function loadShared(id, l = lang) {
@@ -1066,7 +1145,7 @@
     let readSize = 100;
     function setReadSize(z) {
       readSize = Math.min(200, Math.max(80, Number(z) || 100)); localStorage.setItem("cr4p_read_size", readSize);
-      $id("transBox").style.setProperty("--read", readSize / 100); $id("readLabel").textContent = readSize + "%";
+      $id("splitBody").style.setProperty("--read", readSize / 100); $id("readLabel").textContent = readSize + "%";
       $id("readDown").disabled = readSize <= 80; $id("readUp").disabled = readSize >= 200;
     }
     setReadSize(localStorage.getItem("cr4p_read_size"));
@@ -1090,10 +1169,10 @@
     }
     function closePdf() {
       drawNo++; drawTask?.cancel(); drawTask = null;
-      pdfTask?.destroy(); pdfTask = pdfDoc = null; figures = []; figOpen = {}; clearSheet();
+      pdfTask?.destroy(); pdfTask = pdfDoc = null; figures = []; figOpen = {}; outlined = ""; setTool(""); clearSheet();
       const cv = $id("pdfCanvas"); cv.width = cv.height = 0;
     }
-    function clearSheet() { for (const id of ["pdfText", "pdfHl", "pdfNums"]) $id(id).innerHTML = ""; }
+    function clearSheet() { for (const id of ["pdfText", "pdfHl", "pdfNums", "pdfMarks"]) $id(id).innerHTML = ""; words = []; stroke = null; $id("figDrag").style.display = "none"; }
 
     function goPage(n) {
       curPage = Math.min(pageTotal(), Math.max(1, Math.round(Number(n)) || 1));
@@ -1127,12 +1206,130 @@
       const off = document.createElement("canvas"); off.width = vp.width; off.height = vp.height;
       drawTask = page.render({ canvasContext: off.getContext("2d"), viewport: vp });
       try { await drawTask.promise; } catch (e) { return; }
-      const words = await page.getTextContent();
+      const content = await page.getTextContent();
       if (no !== drawNo) return;
       const cv = $id("pdfCanvas"); cv.width = off.width; cv.height = off.height;
       cv.getContext("2d").drawImage(off, 0, 0); cv.setAttribute("aria-label", T("논문 원문 {0}쪽", n));
       const layer = $id("pdfText"); layer.innerHTML = ""; layer.style.setProperty("--scale-factor", scale);
-      pdfjsLib.renderTextLayer({ textContentSource: words, container: layer, viewport: page.getViewport({ scale }) });
+      renderMarks();
+      try { await pdfjsLib.renderTextLayer({ textContentSource: content, container: layer, viewport: page.getViewport({ scale }) }).promise; } catch (e) { return; }
+      if (no === drawNo) words = findWords(layer);
+    }
+
+    /* ---------- 형광펜: 단어 단위로 칠하고 지운다. 나만 볼 수 있고 계정에 저장된다 ---------- */
+    const COLORS = { pink: "분홍", yellow: "노랑", green: "연두", sky: "하늘", red: "빨강" };
+    let tool = "", penColor = COLORS[localStorage.getItem("cr4p_pen")] ? localStorage.getItem("cr4p_pen") : "yellow", words = [], stroke = null, outlined = "";
+    const markCache = {}, markKey = id => `cr4p_marks_${currentUser?.id}_${id}`;        // { 쪽: { marks: [{ c, t, b: [x, y, w, h] }], unsaved } }
+    const pageMarks = id => markCache[markKey(id)] ??= (() => { try { return JSON.parse(localStorage.getItem(markKey(id))) || {}; } catch (e) { return {}; } })();
+    const keepMarks = id => { try { localStorage.setItem(markKey(id), JSON.stringify(pageMarks(id))); } catch (e) {} };
+    function setTool(t) {
+      if (t === "pen" && (tool === "pen" || tool === "erase")) t = ""; else if (t && t === tool) t = "";
+      if ((t === "pen" || t === "erase") && !currentUser) { showToast(T("로그인하면 형광펜을 쓸 수 있어요. 칠한 내용은 계정에 저장돼요.")); t = ""; }
+      tool = t; stroke = null; $id("figDrag").style.display = "none";
+      $id("pdfSheet").className = "pdf-sheet" + (t ? " t-" + t : "");
+      const pen = t === "pen" || t === "erase";
+      $id("toolPen").classList.toggle("on", pen); $id("toolPen").setAttribute("aria-pressed", pen);
+      $id("toolFig").classList.toggle("on", t === "fig"); $id("toolFig").setAttribute("aria-pressed", t === "fig");
+      drawPenBar();
+    }
+    function drawPenBar() {
+      const bar = $id("penBar"); bar.style.display = tool ? "" : "none";
+      bar.innerHTML = tool === "fig" ? `<span>${T("설명을 듣고 싶은 그림이나 표를 네모로 끌어서 골라주세요.")}</span>`
+        : tool ? Object.keys(COLORS).map(c => `<button class="dot m-${c} ${tool === "pen" && c === penColor ? "on" : ""}" onclick="pickColor('${c}')" aria-pressed="${tool === "pen" && c === penColor}" aria-label="${T(COLORS[c])}" title="${T(COLORS[c])}"></button>`).join("") + `<button class="btn-pill ${tool === "erase" ? "on" : ""}" aria-pressed="${tool === "erase"}" onclick="setTool('${tool === "erase" ? "" : "erase"}'); if (!tool) setTool('pen')">${ic("erase")}${T("지우기")}</button><span>${tool === "erase" ? T("지울 단어를 누르거나 끌어주세요.") : T("단어를 누르거나 옆으로 끌어서 칠해요.")}</span>` : "";
+    }
+    function pickColor(c) { penColor = c; localStorage.setItem("cr4p_pen", c); setTool(""); setTool("pen"); }
+    // 글자 층에서 단어마다 자리를 잰다. 글꼴이 바뀌며 끊긴 조각은 붙어 있으면 한 단어로 본다
+    function findWords(layer) {
+      const s = $id("pdfSheet").getBoundingClientRect(), out = [], range = document.createRange(); let joined = false;
+      if (!s.width) return out;
+      for (const el of layer.querySelectorAll("span")) {
+        const node = el.firstChild; if (node?.nodeType !== 3) continue;
+        if (/rotate/.test(el.style.transform)) { joined = false; continue; }
+        const text = node.data; if (!text.trim()) { joined = false; continue; }
+        for (const m of text.matchAll(/\S+/g)) {
+          range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+          const r = range.getBoundingClientRect(); if (!r.width) continue;
+          const b = { x: (r.left - s.left) / s.width, y: (r.top - s.top) / s.height, r: (r.right - s.left) / s.width, b: (r.bottom - s.top) / s.height }, a = out.at(-1);
+          const touch = m.index === 0 && joined && a && Math.abs(b.x - a.r) * s.width < r.height * 0.18 && Math.min(a.b, b.b) - Math.max(a.y, b.y) > 0.4 * Math.min(a.b - a.y, b.b - b.y);
+          if (touch) { a.t += m[0]; a.x = Math.min(a.x, b.x); a.y = Math.min(a.y, b.y); a.r = Math.max(a.r, b.r); a.b = Math.max(a.b, b.b); } else out.push({ t: m[0], ...b });
+        }
+        joined = !/\s$/.test(text);
+      }
+      return out;
+    }
+    const spot = e => { const s = $id("pdfSheet").getBoundingClientRect(); return { x: (e.clientX - s.left) / s.width, y: (e.clientY - s.top) / s.height, k: s.height / s.width }; };
+    function wordAt(e, reach) {        // 손가락이나 마우스에서 가장 가까운 단어
+      const p = spot(e); let best = -1, near = reach;
+      words.forEach((w, i) => { const dx = Math.max(w.x - p.x, 0, p.x - w.r), dy = Math.max(w.y - p.y, 0, p.y - w.b) * p.k, d = Math.hypot(dx, dy * 1.5); if (d < near) { near = d; best = i; } });
+      return best;
+    }
+    const inWord = (m, w) => { const x = m.b[0] + m.b[2] / 2, y = m.b[1] + m.b[3] / 2; return x >= w.x && x <= w.r && y >= w.y && y <= w.b; };
+    const strokeWords = () => stroke?.to >= 0 ? words.slice(Math.min(stroke.from, stroke.to), Math.max(stroke.from, stroke.to) + 1) : [];
+    function markedPage() {        // 저장된 표시에 지금 긋는 중인 것을 더한다
+      const now = pageMarks(editingId)[curPage]?.marks || [], hit = strokeWords(); if (!hit.length) return now;
+      const rest = now.filter(m => !hit.some(w => inWord(m, w)));
+      return tool === "erase" ? rest : [...rest, ...hit.map(w => ({ c: penColor, t: w.t.slice(0, 80), b: [w.x, w.y, w.r - w.x, w.b - w.y].map(v => Math.round(v * 1e5) / 1e5) }))];
+    }
+    function renderMarks() {
+      const box = $id("pdfMarks"); if (!currentUser || !editingId) { box.innerHTML = ""; return; }
+      // 같은 줄에서 이어진 단어는 사이 빈칸까지 한 줄로 칠한다
+      const runs = [], list = markedPage().map(m => ({ c: m.c, x: m.b[0], y: m.b[1], r: m.b[0] + m.b[2], b: m.b[1] + m.b[3] })).sort((a, b) => Math.abs(a.y - b.y) < 0.004 ? a.x - b.x : a.y - b.y);
+      for (const m of list) {
+        const a = runs.find(q => q.c === m.c && m.x - q.r < 0.013 && m.x - q.r > -0.01 && Math.min(q.b, m.b) - Math.max(q.y, m.y) > 0.5 * Math.min(q.b - q.y, m.b - m.y));
+        if (a) { a.r = Math.max(a.r, m.r); a.y = Math.min(a.y, m.y); a.b = Math.max(a.b, m.b); } else runs.push({ ...m });
+      }
+      box.innerHTML = runs.map(m => `<i class="m-${m.c}" style="left:${m.x * 100}%; top:${m.y * 100}%; width:${(m.r - m.x) * 100}%; height:${(m.b - m.y) * 100}%;"></i>`).join("");
+    }
+    const cleanMarks = a => (Array.isArray(a) ? a : []).filter(m => COLORS[m?.c] && Array.isArray(m.b) && m.b.length === 4 && m.b.every(Number.isFinite)).map(m => ({ c: m.c, t: String(m.t || ""), b: m.b }));
+    async function loadMarks(id) {
+      if (!currentUser) return;
+      const uid = currentUser.id, { data, error } = await sb.from("highlights").select("page, marks").eq("paper_id", id).eq("user_id", uid);
+      if (error || !data || currentUser?.id !== uid) return;
+      const own = pageMarks(id);
+      for (const n of Object.keys(own)) if (!own[n].unsaved && !data.some(r => r.page === Number(n))) delete own[n];        // 다른 기기에서 지운 쪽
+      for (const r of data) if (!own[r.page]?.unsaved) own[r.page] = { marks: cleanMarks(r.marks) };
+      keepMarks(id); if (editingId === id) renderMarks();
+      for (const n of Object.keys(own)) if (own[n].unsaved) saveMarks(id, Number(n));
+    }
+    let markQueue = Promise.resolve();
+    function saveMarks(id, page) {        // 차례대로 저장해서 늦게 도착한 옛 내용이 덮지 않게 한다
+      const uid = currentUser.id, own = pageMarks(id), e = own[page]; e.unsaved = true; keepMarks(id);
+      return markQueue = markQueue.then(async () => {
+        if (own[page] !== e || currentUser?.id !== uid) return;        // 그사이 더 그었으면 마지막 것만 저장한다
+        const { error } = await sb.from("highlights").upsert({ paper_id: id, page, marks: e.marks }, { onConflict: "user_id,paper_id,page" });
+        if (error) showToast(T("형광펜을 계정에 저장하지 못했어요. 이 기기에는 남아 있고, 다음에 열 때 다시 저장해요."));
+        else { delete e.unsaved; if (currentUser?.id === uid) keepMarks(id); }
+      }).catch(() => {});
+    }
+    {
+      const sheet = $id("pdfSheet");
+      const drawBox = () => { const a = stroke.a, b = stroke.b, d = $id("figDrag"); d.style.display = ""; d.style.left = Math.min(a.x, b.x) * 100 + "%"; d.style.top = Math.min(a.y, b.y) * 100 + "%"; d.style.width = Math.abs(a.x - b.x) * 100 + "%"; d.style.height = Math.abs(a.y - b.y) * 100 + "%"; };
+      const clip = p => ({ x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)) });
+      sheet.addEventListener("pointerdown", e => {
+        if (!tool || e.button || !e.isPrimary) return;
+        if (tool === "fig") { stroke = { a: clip(spot(e)), b: clip(spot(e)) }; }
+        else { const i = wordAt(e, 0.012); if (i < 0) return; stroke = { from: i, to: i }; renderMarks(); }
+        if (e.pointerType !== "touch") e.preventDefault();
+        try { sheet.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      sheet.addEventListener("pointermove", e => {
+        if (!stroke || !e.isPrimary) return;
+        if (stroke.a) { stroke.b = clip(spot(e)); drawBox(); return; }
+        const i = wordAt(e, 0.04); if (i >= 0 && i !== stroke.to) { stroke.to = i; renderMarks(); }
+      });
+      sheet.addEventListener("pointerup", e => {
+        if (!stroke || !e.isPrimary) return;
+        if (stroke.a) {
+          const { a, b } = stroke, r = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) };
+          stroke = null; $id("figDrag").style.display = "none";
+          if (r.w < 0.04 || r.h < 0.02) { showToast(T("그림을 조금 더 크게 끌어서 골라주세요.")); return; }
+          setTool(""); explainRegion(r); return;
+        }
+        const marks = markedPage(); stroke = null;
+        if (JSON.stringify(marks) !== JSON.stringify(pageMarks(editingId)[curPage]?.marks || [])) { pageMarks(editingId)[curPage] = { marks }; saveMarks(editingId, curPage); }
+        renderMarks();
+      });
+      sheet.addEventListener("pointercancel", () => { stroke = null; $id("figDrag").style.display = "none"; renderMarks(); });        // 화면을 밀어 넘긴 것
     }
 
     // 한 쪽의 글자를 줄 단위로 묶고, 줄마다 위치(쪽 크기에 대한 비율)를 붙인다
@@ -1281,41 +1478,91 @@ ${source}`;
       });
       return out.join("\n\n");
     }
-    async function pageImage(doc, n) {
-      const page = await doc.getPage(n), vp = page.getViewport({ scale: 1500 / page.getViewport({ scale: 1 }).width }), cv = document.createElement("canvas");
-      cv.width = vp.width; cv.height = vp.height;
+    async function pageImage(doc, n, r = { x: 0, y: 0, w: 1, h: 1 }) {        // r: 잘라낼 부분
+      const page = await doc.getPage(n), base = page.getViewport({ scale: 1 }), scale = Math.min(1500 / (base.width * r.w), 2200 / (base.height * r.h), 6), full = page.getViewport({ scale }), cv = document.createElement("canvas");
+      const vp = page.getViewport({ scale, offsetX: -r.x * full.width, offsetY: -r.y * full.height });
+      cv.width = Math.max(1, Math.round(full.width * r.w)); cv.height = Math.max(1, Math.round(full.height * r.h));
       await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
       return cv.toDataURL("image/jpeg", 0.85).split(",")[1];
     }
-    function parseFigure(text) {
-      const t = "\n" + text.replace(/\r/g, "").replace(/\*\*/g, ""), get = k => t.match(new RegExp(`\\n\\s*${k}\\s*:\\s*([\\s\\S]*?)(?=\\n\\s*(?:WHAT|READ|PAPER|CORE)\\s*:|$)`))?.[1].trim() || "";
-      const c = { what: get("WHAT"), read: get("READ"), paper: get("PAPER"), core: get("CORE") };
-      return c.what || c.paper ? c : null;
+    function parseLabels(text, keys) {
+      const t = "\n" + text.replace(/\r/g, "").replace(/\*\*/g, "");
+      return Object.fromEntries(keys.map(k => [k.toLowerCase(), t.match(new RegExp(`\\n[#\\s]*${k}\\s*:\\s*([\\s\\S]*?)(?=\\n[#\\s]*(?:${keys.join("|")})\\s*:|$)`))?.[1].trim() || ""]));
+    }
+    // 끌어서 고른 부분의 이름: "R 쪽 x y 너비 높이" (자리는 쪽 크기의 1/1000)
+    const regionOf = name => { const m = /^R (\d{1,4}) (\d{1,4}) (\d{1,4}) (\d{1,4}) (\d{1,4})$/.exec(name); return m && { name, page: +m[1], region: { x: m[2] / 1000, y: m[3] / 1000, w: m[4] / 1000, h: m[5] / 1000 } }; };
+    const figureOf = name => regionOf(name) || figures.find(x => x.name === name);
+    const figureBoxes = f => f.region ? [f.region] : f.boxes;
+    // 고른 부분에 겹치거나 바로 붙어 있는 그림·표 제목을 찾는다
+    function captionFor(f) {
+      const r = f.region; let best = null, near = 0.09;
+      for (const g of figures) {
+        if (g.page !== f.page) continue;
+        const x = Math.min(...g.boxes.map(b => b.x)), e = Math.max(...g.boxes.map(b => b.x + b.w)), y = g.boxes[0].y, z = g.boxes.at(-1).y + g.boxes.at(-1).h;
+        if (Math.min(e, r.x + r.w) - Math.max(x, r.x) <= 0.02) continue;
+        const d = Math.max(y - (r.y + r.h), r.y - z, 0); if (d < near) { near = d; best = g; }
+      }
+      return best;
+    }
+    function regionsOn(n) {
+      const own = Object.entries(pageCache(editingId)).filter(([, v]) => v.cards).map(([k]) => k), others = (sharedRows[transKey(editingId)] || []).map(r => r.key);
+      const open = Object.keys(figOpen).filter(k => figOpen[k] && k.startsWith(editingId + "f:R ")).map(k => k.slice(editingId.length));
+      return [...new Set([...own, ...others, ...open])].filter(k => k.startsWith("f:R ")).map(k => regionOf(k.slice(2))).filter(f => f && f.page === n).sort((a, b) => a.region.y - b.region.y || a.region.x - b.region.x);
+    }
+    function figLabel(f) { if (!f.region) return figName(f.name); const c = captionFor(f); return T("고른 부분") + (c ? " · " + figName(c.name) : ""); }
+    function explainRegion(r) {
+      const v = [r.x, r.y, r.w, r.h].map(k => Math.round(k * 1000)); outlined = `R ${curPage} ${v.join(" ")}`;
+      if (viewMode === "pdf") setSplitMode("split");
+      if (figBusy) { showToast(T("다른 그림을 설명하고 있어요. 끝나면 다시 골라주세요.")); return; }
+      explainFigure(outlined).then(() => document.querySelector(".fig-card")?.scrollIntoView({ block: "nearest" }));
+      document.querySelector(".review-pane").scrollTop = 0;
+    }
+    async function deleteRegion(name) {
+      const id = editingId, l = lang, key = figKey(name); if (!confirm(T("이 그림 설명을 삭제할까요?"))) return;
+      if (currentUser) { const { error } = await sb.from("explanations").delete().eq("paper_id", id).eq("user_id", currentUser.id).eq("lang", l).eq("figure", name); if (error) { showToast(T("오류: {0}", error.message)); return; } }
+      delete pageCache(id, l)[key]; saveTrans(id, l); delete figOpen[id + key]; if (outlined === name) outlined = ""; renderParagraphs();
+    }
+    function outlineFigure(name) {        // 원문에서 그 그림 자리를 표시한다
+      const f = figureOf(name); if (!f || f.page !== curPage || viewMode === "review" || viewMode === "sum") return;
+      outlined = name; $id("pdfHl").className = "pdf-hl k-그림";
+      $id("pdfHl").innerHTML = figureBoxes(f).map(b => `<i class="${f.region ? "region" : ""}" style="left:${b.x * 100}%; top:${b.y * 100}%; width:${b.w * 100}%; height:${b.h * 100}%;"></i>`).join("");
+    }
+    async function showFigure(name) {
+      const f = figureOf(name); if (!f) return;
+      if (viewMode !== "split") setSplitMode("split");
+      if (curPage !== f.page) goPage(f.page); figOpen[editingId + figKey(name)] = true; outlined = name; renderParagraphs();
+      const y = Math.min(...figureBoxes(f).map(b => b.y)); $id("pdfScroll").scrollTo({ top: Math.max(0, y * $id("pdfSheet").clientHeight - 60), behavior: "smooth" });
     }
     async function explainFigure(name) {
-      const p = readyPaper(), f = figures.find(x => x.name === name), l = lang; if (!p || !f || figBusy) return;
-      const doc = pdfDoc, key = figKey(name), label = figName(name);
+      const p = readyPaper(), f = figureOf(name), l = lang; if (!p || !f || figBusy) return;
+      const doc = pdfDoc, key = figKey(name);
       figBusy = p.id + key; figOpen[p.id + key] = true; delete figErr[p.id + key]; renderParagraphs();
       try {
         if (!aiReady()) throw new Error(T("프로필 · 설정에서 AI를 고르고 API 키를 넣으면 해석할 수 있어요."));
-        const model = myModel(), said = figureMentions(f), image = await pageImage(doc, f.page);
+        for (let i = 0; i < 60 && !figures.pages && doc === pdfDoc; i++) await new Promise(r => setTimeout(r, 200));        // 논문 전체 글자를 읽을 때까지
+        if (doc !== pdfDoc || !figures.pages) throw new Error(T("PDF를 아직 불러오는 중이에요."));
+        const model = myModel(), about = f.region ? captionFor(f) : f, said = about ? figureMentions(about) : "", image = await pageImage(doc, f.page, f.region);
+        const lines = figures.pages[f.page - 1] || [], r = f.region, shown = r ? lines.filter(b => b.x + b.w / 2 >= r.x && b.x + b.w / 2 <= r.x + r.w && b.y + b.h / 2 >= r.y && b.y + b.h / 2 <= r.y + r.h).map(b => b.text).join("\n").slice(0, 3000) : "";
         const text = await callAI(`You explain figures and tables in research papers to a beginner.
-Paper: "${p.title}". The attached image is page ${f.page}. Explain only ${name.replace("Fig", "Figure")} on that page.
+Paper: "${p.title}". ${r ? `The attached image is a part the reader selected on page ${f.page}${about ? `, in or next to ${about.name.replace("Fig", "Figure")}` : ""}. Explain only what is in the image.
+
+Text inside the selected part:
+${shown || "(none)"}` : `The attached image is page ${f.page}. Explain only ${name.replace("Fig", "Figure")} on that page.`}
 
 Caption:
-${f.caption}
+${about?.caption || "(No caption found nearby.)"}
 
 What the paper says about it (page numbers in brackets):
-${said || "(The text never refers to it directly.)"}
+${said || (r && !about ? "(No caption was found. Text of the page:)\n" + lines.map(b => b.text).join("\n").slice(0, 7000) : "(The text never refers to it directly.)")}
 
 Answer in ${l === "en" ? "clear, natural English" : "natural, friendly Korean (해요체). Keep technical terms, model names and formulas in English"}, using exactly these four labels in English, each at the start of a line:
-WHAT: what the figure or table shows, in 1-3 sentences
-READ: how to read it. Name the axes, units, colors, arrows, rows and columns that matter
-PAPER: what the authors use it to argue, based only on the caption and the quoted text. Add the page like (p.3) after each point. If the text never refers to it, say so
-CORE: the one thing to remember, in one sentence
+CORE: in 1-2 sentences, what this shows and its main point
+READ: how to read it, step by step. Name the axes, units, colors, arrows, rows and columns that matter. One "- " line per part
+LOOK: 2-4 things worth noticing, such as the biggest difference, a turning point or an exception. One "- " line each
+PAPER: what the authors want to say with it, based only on the caption and the paper's text above. Add the page like (p.3) after each point. If the text never refers to it, say so
 
-Do not guess numbers you cannot read clearly in the image or text. No greeting, no Markdown.`, image), card = parseFigure(text);
-        if (!card) throw new Error(T("AI 답변을 읽지 못했어요. 다시 눌러주세요."));
+Do not guess numbers you cannot read clearly in the image or text. No greeting, no Markdown.`, image), card = parseLabels(text, FIG_KEYS);
+        if (!card.core && !card.what && !card.paper) throw new Error(T("AI 답변을 읽지 못했어요. 다시 눌러주세요."));
         pageCache(p.id, l)[key] = { cards: [card], model, at: new Date().toISOString(), by: currentUser?.id, page: f.page };
         if (pickedBy[p.id] !== "me") delete pickedBy[p.id];
         saveTrans(p.id, l); await saveShared(p.id, l, key);
@@ -1323,22 +1570,77 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       finally { figBusy = ""; if (editingId) renderParagraphs(); }
     }
     function openFigure(name) {
-      const k = editingId + figKey(name), f = figures.find(x => x.name === name);
-      if (figOpen[k]) { figOpen[k] = false; renderParagraphs(); return; }
+      const k = editingId + figKey(name), f = figureOf(name); if (!f) return;
+      if (figOpen[k]) { figOpen[k] = false; if (outlined === name) outlined = ""; renderParagraphs(); return; }
+      if (f.page === curPage) outlined = name;
       if (seen(editingId, figKey(name))?.cards || figBusy) { figOpen[k] = true; renderParagraphs(); } else explainFigure(name);
-      if (viewMode !== "review" && f?.page === curPage) {        // 원문에서 그림 설명 자리를 표시한다
-        $id("pdfHl").className = "pdf-hl k-그림";
-        $id("pdfHl").innerHTML = f.boxes.map(b => `<i style="left:${b.x * 100}%; top:${b.y * 100}%; width:${b.w * 100}%; height:${b.h * 100}%;"></i>`).join("");
-      }
+      outlineFigure(name);
     }
+    const pageLinks = (t, act = "") => escapeHtml(t).replace(/p\.\s?(\d+)/g, (m, d) => d >= 1 && d <= pageTotal() ? `<button class="page-ref" onclick="${act}goPage(${d})">${m}</button>` : m);
     function figHtml(n) {
-      const here = figures.filter(f => f.page === n); if (!here.length) return "";
-      const link = t => escapeHtml(t).replace(/p\.\s?(\d+)/g, (m, d) => d >= 1 && d <= pageTotal() ? `<button class="page-ref" onclick="goPage(${d})">${m}</button>` : m);
-      return `<div class="fig-box"><div class="fig-row"><span>${T("그림·표 설명")}</span>${here.map(f => `<button class="chip ${figOpen[editingId + figKey(f.name)] ? "active" : seen(editingId, figKey(f.name))?.cards ? "done" : ""}" aria-expanded="${Boolean(figOpen[editingId + figKey(f.name)])}" onclick="openFigure('${f.name}')">${figName(f.name)}</button>`).join("")}</div>${here.map(f => {
+      const here = [...figures.filter(f => f.page === n), ...regionsOn(n)]; if (!here.length) return "";
+      return `<div class="fig-box"><div class="fig-row"><span>${T("그림·표 설명")}</span>${here.map(f => `<button class="chip ${figOpen[editingId + figKey(f.name)] ? "active" : seen(editingId, figKey(f.name))?.cards ? "done" : ""}" aria-expanded="${Boolean(figOpen[editingId + figKey(f.name)])}" onclick="openFigure('${f.name}')">${figLabel(f)}</button>`).join("")}</div>${here.map(f => {
         const k = editingId + figKey(f.name); if (!figOpen[k]) return "";
-        const c = seen(editingId, figKey(f.name))?.cards?.[0], busy = figBusy === k, part = (h, t) => t ? `<div><dt>${h}</dt><dd>${link(t)}</dd></div>` : "";
-        return `<div class="para-card fig-card"><div class="para-head"><span class="para-kind k-그림">${figName(f.name)}</span><button class="btn-pill" style="margin-left:auto; padding:4px 10px; font-size:11px;" ${figBusy ? "disabled" : ""} onclick="explainFigure('${f.name}')">${busy ? T("설명하는 중...") : c ? T("다시 설명") : T("설명하기")}</button></div>${busy ? `<div class="hint">${T("그림과 논문 속 관련 문장을 함께 읽고 있어요...")}</div>` : ""}${figErr[k] ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(figErr[k]))}</div>` : ""}${c ? `${sourceLine(editingId, figKey(f.name))}<dl>${part(T("무엇을 보여주나요"), c.what)}${part(T("보는 방법"), c.read)}${part(T("논문에서는"), c.paper)}${part(T("핵심"), c.core)}</dl>` : ""}</div>`;
+        const c = seen(editingId, figKey(f.name))?.cards?.[0], busy = figBusy === k, part = (h, t) => t ? `<div><dt>${h}</dt><dd>${pageLinks(t)}</dd></div>` : "";
+        return `<div class="para-card fig-card"><div class="para-head"><span class="para-kind k-그림">${figLabel(f)}</span><button class="page-ref" onclick="showFigure('${f.name}')">${T("원문에서 보기")}</button>${f.region && !busy && pageCache(editingId)[figKey(f.name)]?.cards ? `<button class="name-link hint" style="margin-left:auto;" onclick="deleteRegion('${f.name}')">${T("삭제")}</button>` : `<span style="margin-left:auto;"></span>`}<button class="btn-pill" style=" padding:4px 10px; font-size:11px;" ${figBusy ? "disabled" : ""} onclick="explainFigure('${f.name}')">${busy ? T("설명하는 중...") : c ? T("다시 설명") : T("설명하기")}</button></div>${busy ? `<div class="hint">${T("그림과 논문 속 관련 문장을 함께 읽고 있어요...")}</div>` : ""}${figErr[k] ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(figErr[k]))}</div>` : ""}${c ? `${sourceLine(editingId, figKey(f.name))}<dl>${part(T("한마디로"), c.core)}${part(T("무엇을 보여주나요"), c.what)}${part(T("보는 법"), c.read)}${part(T("눈여겨볼 곳"), c.look)}${part(T("논문이 하려는 말"), c.paper)}</dl>` : ""}</div>`;
       }).join("")}</div>`;
+    }
+
+    /* ---------- 한장요약: 논문 전체를 AI에게 보내 한 장으로 정리한다. 해석처럼 저장하고 공유한다 ---------- */
+    const SUM = "f:SUMMARY"; let sumBusy = ""; const sumErr = {};
+    async function makeSummary() {
+      const p = readyPaper(), l = lang, doc = pdfDoc; if (!p || sumBusy) return;
+      sumBusy = p.id; delete sumErr[p.id]; renderSummary();
+      try {
+        if (!aiReady()) throw new Error(T("프로필 · 설정에서 AI를 고르고 API 키를 넣으면 요약할 수 있어요."));
+        const model = myModel(), pages = [];
+        for (let n = 1; n <= doc.numPages; n++) { if (doc !== pdfDoc) return; pages.push(`[p.${n}]\n` + (figures.pages?.[n - 1] || await pageLines(doc, n)).map(x => x.text).join("\n")); }
+        let text = pages.join("\n\n"); const refs = text.search(/\n\s*(?:\d+\.?\s*)?(?:REFERENCES|References|참고\s?문헌)\s*\n/);
+        if (refs > text.length * 0.4) text = text.slice(0, refs);        // 참고문헌은 뺀다
+        if (text.replace(/\[p\.\d+\]|\s/g, "").length < 200) throw new Error(T("이 PDF에서 글자를 찾지 못했어요."));
+        const answer = await callAI(`You summarize a research paper on one page for a reader who is new to the field.
+Paper: "${p.title}"
+Answer in ${l === "en" ? "clear, natural English" : "natural, friendly Korean (해요체). Keep technical terms, model names and formulas in English"}. Use only what the paper says. Use exactly these labels in English, each at the start of a line:
+ONE: the whole paper in one sentence
+PROBLEM: what was hard or missing before, in 2-3 sentences
+IDEA: the key idea, in 2-3 sentences, with a simple analogy if it helps
+HOW: 3-5 steps of how it works, one "- " line each
+RESULTS: 3-4 most important results, one line each, as "- number | what it means and compared to what (p.N)". Copy numbers exactly
+FIGURE: the one figure or table to look at first, as "Fig 1 | why" or "Table 2 | why"
+LIMITS: limitations or open questions, one "- " line each. If the paper states none, say so
+TERMS: 3-5 terms a beginner needs, one line each, as "- term | short meaning"
+Add the page like (p.3) after claims. No greeting, no Markdown.
+
+Paper text:
+${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
+        if (!card.one || !card.problem && !card.idea) throw new Error(T("AI 답변을 읽지 못했어요. 다시 눌러주세요."));
+        pageCache(p.id, l)[SUM] = { cards: [card], model, at: new Date().toISOString(), by: currentUser?.id, page: 1 };
+        if (pickedBy[p.id] !== "me") delete pickedBy[p.id];
+        saveTrans(p.id, l); await saveShared(p.id, l, SUM);
+      } catch (e) { sumErr[p.id] = e.message; }
+      finally { sumBusy = ""; renderParagraphs(); }
+    }
+    function renderSummary() {
+      if (viewMode !== "sum" || !editingId) return;
+      const p = papers.find(x => x.id === editingId), v = seen(editingId, SUM), c = v?.cards?.[0], busy = sumBusy === editingId, err = sumErr[editingId]; if (!p) return;
+      const btn = p.pdf_url ? `<button class="btn-pill primary" ${sumBusy ? "disabled" : ""} onclick="makeSummary()">${busy ? T("요약하는 중...") : !c ? T("한장요약 만들기") : v.by === "me" ? T("다시 요약") : T("내 AI로 다시 요약")}</button>` : "";
+      const note = (busy ? `<div class="hint">${T("논문 전체를 읽고 있어요. 1분쯤 걸릴 수 있어요...")}</div>` : "") + (err ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(err))}</div>` : "");
+      const link = t => pageLinks(t, "setSplitMode('split'); "), rows = t => t.split("\n").map(x => x.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").trim()).filter(Boolean), pair = x => { const i = x.indexOf("|"); return i < 0 ? ["", x] : [x.slice(0, i).trim(), x.slice(i + 1).trim()]; };
+      const box = (k, h, body) => body ? `<section class="sum-box k-${k}"><h4>${h}</h4>${body}</section>` : "", list = (t, tag) => t ? `<${tag}>${rows(t).map(x => `<li>${link(x)}</li>`).join("")}</${tag}>` : "";
+      if (!c) { $id("sumPane").innerHTML = `<div class="sum-sheet"><h2>${escapeHtml(p.title)}</h2><div class="hint">${p.pdf_url ? T("논문 전체를 AI가 읽고 문제, 핵심 아이디어, 방법, 결과를 한 장으로 정리해요.") : T("PDF가 있는 논문만 요약할 수 있어요.")}</div>${note}<div>${btn}</div></div>`; return; }
+      const [figRaw, why] = pair(c.figure), m = figRaw.match(/(table|표)?[^\dIVXLA-Z]*((?:\d+|[IVXL]+))\s*$/i), hit = m && figures.find(f => f.name === (/^(table|tab|표)/i.test(figRaw) ? "Table " : "Fig ") + m[2].toUpperCase());
+      $id("sumPane").innerHTML = `<article class="sum-sheet"><div class="sum-top">${sourceLine(editingId, SUM)}${btn}</div>${note}
+        <div><h2>${escapeHtml(p.title)}</h2><div class="hint">${authorLabel(p.authors)}</div></div>
+        <p class="sum-one">${link(c.one)}</p>
+        <div class="sum-two">${box("문제", T("무엇이 문제였나"), c.problem && `<div>${link(c.problem)}</div>`)}${box("방법", T("핵심 아이디어"), c.idea && `<div>${link(c.idea)}</div>`)}</div>
+        ${box("방법", T("어떻게 하나"), list(c.how, "ol"))}
+        ${box("결과", T("결과"), c.results && `<div class="sum-stats">${rows(c.results).map(pair).map(([n, t]) => `<div>${n ? `<b>${escapeHtml(n)}</b>` : ""}<span>${link(t)}</span></div>`).join("")}</div>`)}
+        ${box("그림", T("먼저 볼 그림"), c.figure && `<div>${hit ? `<button class="btn-pill" style="padding:4px 11px; font-size:12px; margin-right:8px;" onclick="showSummaryFigure('${hit.name}')">${figName(hit.name)}</button>` : figRaw ? `<b>${escapeHtml(figRaw)}</b> ` : ""}${link(why)}</div>`)}
+        <div class="sum-two">${box("참고", T("한계와 남은 질문"), list(c.limits, "ul"))}${box("배경", T("알아둘 용어"), c.terms && `<ul>${rows(c.terms).map(pair).map(([n, t]) => `<li>${n ? `<b>${escapeHtml(n)}</b>: ` : ""}${link(t)}</li>`).join("")}</ul>`)}</div></article>`;
+    }
+    function showSummaryFigure(name) {        // 이미 만든 설명이 없으면 AI를 쓰지 않고 자리만 보여준다
+      const f = figureOf(name); setSplitMode("split"); goPage(f.page);
+      if (seen(editingId, figKey(name))?.cards) showFigure(name); else outlineFigure(name);
     }
 
     const KIND_EN = { background: "배경", problem: "문제", method: "방법", result: "결과", conclusion: "결론", figure: "그림", note: "참고" };
@@ -1372,6 +1674,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
     }
 
     function renderParagraphs() {
+      renderSummary();
       const box = $id("paraResultList"), btn = $id("translatePageBtn"), nums = $id("pdfNums");
       const r = seen(editingId, curPage), here = transBusy && transBusy.id === editingId && transBusy.page === curPage;
       const all = $id("translateAllBtn"), left = Array.from({ length: pageTotal() }, (_, i) => i + 1).filter(n => !seen(editingId, n)?.cards).length;
@@ -1381,6 +1684,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       all.textContent = transAll ? (transAll.stop ? T("이 쪽까지만 하고 멈춰요") : T("멈추기 ({0}쪽 남음)", left)) : T("끝까지 해석");
       btn.textContent = here ? T("해석 중...") : transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? (r.by === "me" ? T("다시 해석") : T("내 AI로 다시 해석")) : T("이 페이지 해석");
       nums.innerHTML = $id("pdfHl").innerHTML = "";
+      if (outlined && figOpen[editingId + figKey(outlined)]) outlineFigure(outlined);
       $id("shareLine").style.display = currentUser ? "" : "none"; $id("shareBox").checked = sharing[editingId] !== false;
       const only = viewMode === "review" && Boolean(papers.find(x => x.id === editingId)?.pdf_url);
       $id("transPageLabel").textContent = only ? T("전체") : T("{0}쪽", curPage);
@@ -1426,13 +1730,15 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       return cards.findIndex(c => c.boxes.some(b => x >= b.x - 0.01 && x <= b.x + b.w + 0.01 && y >= b.y - 0.003 && y <= b.y + b.h + 0.003));
     }
     $id("pdfSheet").addEventListener("click", e => {
-      if (e.target.closest(".pdf-num") || !getSelection().isCollapsed) return;   // 글자를 끌어서 선택하는 중
+      if (tool || e.target.closest(".pdf-num") || !getSelection().isCollapsed) return;   // 글자를 끌어서 선택하는 중
       const i = paragraphAt(e); if (i >= 0) pickParagraph(i, "pdf");
     });
-    $id("pdfSheet").addEventListener("mousemove", e => { $id("pdfText").classList.toggle("hit", paragraphAt(e) >= 0); });
+    $id("pdfSheet").addEventListener("mousemove", e => { $id("pdfText").classList.toggle("hit", !tool && paragraphAt(e) >= 0); });
 
     document.addEventListener("keydown", e => {
       if (!pdfDoc || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === "Escape" && tool) { setTool(""); return; }
+      if (viewMode === "sum") return;
       if (e.key === "ArrowLeft") goPage(curPage - 1);
       if (e.key === "ArrowRight") goPage(curPage + 1);
     });
@@ -1527,7 +1833,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       myFollowingIds = currentUser ? followingOf(currentUser.id) : [];
       const me = currentUser && profiles.find(x => x.id === currentUser.id); if (me) myStatus = me.status;
       await signPhotos();
-      updateAuthUI(); renderGrid(); renderPeople(); backUpExplanations();
+      updateAuthUI(); renderGrid(); renderPeople(); backUpExplanations(); fixMyPapers();
       await fetchMessages();
     }
 
@@ -1621,15 +1927,16 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       const name = x => `<button class="name-link" onclick="openProfile('${x.who}')"><b>${escapeHtml(nameOf(x.who))}</b></button>`;
       const row = x => {
         if (!x.post) return `${T("{0}님이 " + x.text, name(x))} <time>· ${timeAgo(x.at)}</time>${x.quote ? `<div>“${escapeHtml(x.quote)}”</div>` : ""}<button class="news-paper" onclick="openReview('${x.p.id}')">${x.p.thumb_url ? `<img src="${x.p.thumb_url}" alt="" />` : ic("file")}<span>${escapeHtml(x.p.title)}</span></button>`;
-        const o = x.post, url = safeUrl(photoUrls[o.image_path]?.url);
-        return `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${name(x)} <time>· ${timeAgo(x.at)}</time></span>${o.user_id === currentUser?.id ? `<button class="name-link hint" onclick="deletePost(${Number(o.id)})">${T("삭제")}</button>` : ""}</div>${o.content ? `<div class="post-text">${escapeHtml(o.content)}</div>` : ""}${o.image_path ? (url ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener"><img class="post-photo" src="${escapeAttr(url)}" alt="${T("소식 사진")}" loading="lazy" /></a>` : `<div class="hint">${T("사진을 불러오지 못했어요.")}</div>`) : ""}`;
+        const o = x.post, url = safeUrl(photoUrls[o.image_path]?.url), head = `${name(x)} <time>· ${timeAgo(x.at)}${o.edited_at ? " · " + T("수정됨") : ""}</time>`;
+        if (isMe && o.id === editPost) return `<span>${head}</span><div id="composerSlot"></div>`;
+        return `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${head}</span>${o.user_id === currentUser?.id ? `<span class="post-actions">${isMe ? `<button class="name-link hint" onclick="startEditPost(${Number(o.id)})">${T("수정")}</button>` : ""}<button class="name-link hint" onclick="deletePost(${Number(o.id)})">${T("삭제")}</button></span>` : ""}</div>${o.content ? `<div class="post-text">${escapeHtml(o.content)}</div>` : ""}${o.image_path ? (url ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener"><img class="post-photo" src="${escapeAttr(url)}" alt="${T("소식 사진")}" loading="lazy" /></a>` : `<div class="hint">${T("사진을 불러오지 못했어요.")}</div>`) : ""}`;
       };
-      return `${isMe ? `<div id="composerSlot"></div><div class="chip-group">${chip("all", T("모두"))}${chip("following", T("팔로잉"))}${chip("followers", T("팔로워"))}${chip("mine", T("내 소식"))}</div>` : ""}<div class="news-list">${items.map(x => `<div class="news-item">${avatarHtml(x.who, 38)}<div class="news-main">${row(x)}</div></div>`).join("") || emptyBox(T("아직 새 소식이 없어요"), isMe ? T("첫 글을 올리거나, 사람들을 팔로우해 보세요.") : T("글이나 논문을 올리면 여기에 보여요."))}</div>`;
+      return `${isMe ? `${items.some(x => x.post && x.post.id === editPost) ? "" : `<div id="composerSlot"></div>`}<div class="chip-group">${chip("all", T("모두"))}${chip("following", T("팔로잉"))}${chip("followers", T("팔로워"))}${chip("mine", T("내 소식"))}</div>` : ""}<div class="news-list">${items.map(x => `<div class="news-item">${avatarHtml(x.who, 38)}<div class="news-main">${row(x)}</div></div>`).join("") || emptyBox(T("아직 새 소식이 없어요"), isMe ? T("첫 글을 올리거나, 사람들을 팔로우해 보세요.") : T("글이나 논문을 올리면 여기에 보여요."))}</div>`;
     }
 
     /* ---------- 소식 글과 사진 ---------- */
     const composer = document.getElementById("composer"), photoUrls = {};
-    let postPhoto = null, posting = false;
+    let postPhoto = null, posting = false, editPost = null, keptPhoto = null, postDraft = null;        // keptPhoto: 고치는 글에 원래 있던 사진
     async function signPhotos() {        // 사진은 비공개 저장소에 있어서 1시간짜리 임시 주소로 연다
       const need = [...new Set(posts.map(o => o.image_path).filter(p => p && !(photoUrls[p]?.until > Date.now())))];
       if (!need.length) return;
@@ -1639,8 +1946,11 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
     function updateComposer() {
       const n = document.getElementById("postText").value.length;
       document.getElementById("postCount").textContent = `${n} / 1000`;
-      document.getElementById("postBtn").disabled = posting || (!document.getElementById("postText").value.trim() && !postPhoto);
-      document.getElementById("postBtn").textContent = posting ? T("올리는 중...") : T("올리기");
+      document.getElementById("postBtn").disabled = posting || (!document.getElementById("postText").value.trim() && !postPhoto && !keptPhoto);
+      document.getElementById("postBtn").textContent = editPost ? (posting ? T("저장 중...") : T("저장")) : posting ? T("올리는 중...") : T("올리기");
+      document.getElementById("photoLabel").textContent = !editPost ? T("사진") : postPhoto || keptPhoto ? T("사진 바꾸기") : T("사진 추가");
+      document.getElementById("editHead").style.display = document.getElementById("editCancel").style.display = editPost ? "" : "none";
+      document.getElementById("editCancel").disabled = posting;
     }
     // 긴 쪽 1600px JPEG로 줄인다. 이때 사진에 든 위치 정보도 지워진다
     async function shrinkPhoto(file, square = 0) {
@@ -1662,28 +1972,46 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
     async function pickPhoto(input) {
       const file = input.files?.[0]; input.value = ""; if (!file) return;
       try { const blob = await shrinkPhoto(file); clearPhoto(); postPhoto = blob; } catch (e) { showToast(T("이 사진은 열 수 없어요. 다른 사진을 골라주세요.")); return; }
-      const img = document.getElementById("postPreview"); img.src = URL.createObjectURL(postPhoto);
-      document.getElementById("postPreviewBox").style.display = ""; updateComposer();
+      showPhoto(URL.createObjectURL(postPhoto));
     }
+    function showPhoto(url) { document.getElementById("postPreview").src = url; document.getElementById("postPreviewBox").style.display = ""; updateComposer(); }
     function clearPhoto() {
       const img = document.getElementById("postPreview"); if (img.src) URL.revokeObjectURL(img.src);
-      img.removeAttribute("src"); postPhoto = null; document.getElementById("postPreviewBox").style.display = "none"; updateComposer();
+      img.removeAttribute("src"); postPhoto = keptPhoto = null; document.getElementById("postPreviewBox").style.display = "none"; updateComposer();
     }
+    // 새 글 칸을 고칠 글 자리로 옮겨 쓴다. 쓰던 새 글은 보관했다가 돌려놓는다
+    function startEditPost(id) {
+      const o = posts.find(x => x.id === id), box = document.getElementById("postText"); if (!o || posting || o.user_id !== currentUser?.id) return;
+      if (!editPost) postDraft = { text: box.value, photo: postPhoto };
+      clearPhoto(); editPost = id; box.value = o.content;
+      if (o.image_path) { keptPhoto = o.image_path; showPhoto(safeUrl(photoUrls[o.image_path]?.url)); }
+      renderProfile(); box.focus();
+    }
+    function endEditPost() {
+      if (!editPost) return;
+      clearPhoto(); editPost = null; document.getElementById("postText").value = postDraft?.text || "";
+      if (postDraft?.photo) { postPhoto = postDraft.photo; showPhoto(URL.createObjectURL(postPhoto)); }
+      postDraft = null; updateComposer();
+    }
+    function cancelEditPost() { if (!posting) { endEditPost(); renderProfile(); } }
     async function submitPost() {
       const box = document.getElementById("postText"), content = box.value.trim(), store = sb.storage.from("post-images");
-      if (!currentUser || posting || (!content && !postPhoto)) return;
+      if (!currentUser || posting || (!content && !postPhoto && !keptPhoto)) return;
+      const id = editPost, before = posts.find(o => o.id === id)?.image_path || null;
       posting = true; updateComposer();
-      let path = null;
+      let path = null;        // 이번에 새로 올린 사진
       try {
         if (postPhoto) {
           const to = `${currentUser.id}/${crypto.randomUUID()}.jpg`, { error } = await store.upload(to, postPhoto, { contentType: "image/jpeg" });
           if (error) throw error;
           path = to;
         }
-        const { error } = await sb.from("posts").insert({ content, image_path: path });
-        if (error) { if (path) await store.remove([path]); throw error; }
-        box.value = ""; clearPhoto(); await fetchAll(); showToast(T("소식을 올렸어요!"));
-      } catch (e) { showToast(T("소식을 올리지 못했어요: {0}", e.message)); }
+        const row = { content, image_path: path || keptPhoto };
+        const { data, error } = id ? await sb.from("posts").update(row).eq("id", id).select() : await sb.from("posts").insert(row);
+        if (error || (id && !data?.length)) { if (path) await store.remove([path]); throw error || new Error(T("글을 찾을 수 없어요.")); }
+        if (id) { if (before && before !== row.image_path) await store.remove([before]); endEditPost(); } else { box.value = ""; clearPhoto(); }
+        await fetchAll(); showToast(id ? T("소식을 수정했어요!") : T("소식을 올렸어요!"));
+      } catch (e) { showToast(id ? T("소식을 수정하지 못했어요: {0}", e.message) : T("소식을 올리지 못했어요: {0}", e.message)); }
       finally { posting = false; updateComposer(); }
     }
     async function deletePost(id) {
@@ -1691,6 +2019,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       const path = posts.find(o => o.id === id)?.image_path, { error } = await sb.from("posts").delete().eq("id", id);
       if (error) { showToast(T("오류: {0}", error.message)); return; }
       if (path) await sb.storage.from("post-images").remove([path]);
+      if (editPost === id) endEditPost();
       await fetchAll();
     }
 
@@ -1811,6 +2140,17 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
       try { const r = await fetch(url, { signal: stop.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(timer); }
     }
+    const crossNames = m => (m.author || []).map(c => tidy(c.name || [c.given, c.family].filter(Boolean).join(" "))).filter(Boolean).join(", ");
+    const arxivNames = a => (a.creators || []).map(c => tidy(c.givenName && c.familyName ? c.givenName + " " + c.familyName : c.name)).filter(Boolean).join(", ");
+    // 번호가 없는 논문: 제목이 똑같고 첫 저자가 1쪽에 적혀 있는 공식 기록만 쓴다
+    async function findByTitle(title, first) {
+      if (plain(title).length < 12) return null;
+      const q = encodeURIComponent(title.replace(/["\\]/g, " "));
+      const [x, c] = await Promise.all([getJson(`https://api.datacite.org/dois?client-id=arxiv.content&page[size]=25&query=titles.title:%22${q}%22`), getJson(`https://api.crossref.org/works?rows=5&select=title,author&query.bibliographic=${q}`)]);
+      const found = [...(x?.data || []).map(d => ({ title: tidy(d.attributes?.titles?.[0]?.title), authors: arxivNames(d.attributes || {}), code: (d.attributes?.subjects || []).find(k => k.subjectScheme === "arXiv")?.subject.match(/\(([\w.-]+)\)\s*$/)?.[1] })), ...(c?.message?.items || []).map(m => ({ title: tidy(m.title?.[0]), authors: crossNames(m) }))];
+      const hit = found.find(f => { const last = plain(f.authors.split(",")[0].split(" ").pop()); return plain(f.title) === plain(title) && last.length > 1 && first.includes(last); });
+      return hit ? { title: hit.title, authors: hit.authors, ...guessKind(hit.code, hit.title), sure: true } : null;
+    }
     // 1쪽의 arXiv 번호나 DOI로 공식 정보를 찾고, 없으면 PDF 정보와 글자 크기로 짐작한다
     async function readPaperInfo(doc, fileName = "") {
       const page = await doc.getPage(1), raw = (await page.getTextContent()).items.map(i => i.str || "").join(" ").replace(/\s+/g, " ");
@@ -1819,12 +2159,12 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       for (const id of new Set([stamp, named])) {
         if (!id) continue;
         const a = (await getJson("https://api.datacite.org/dois/10.48550/arxiv." + id))?.data?.attributes, title = tidy(a?.titles?.[0]?.title);
-        if (title && (id === stamp || onPage(title))) return { title, ...guessKind(raw.match(/arXiv:\s*\S+\s*\[([\w.-]+)\]/i)?.[1] || (a.subjects || []).find(x => x.subjectScheme === "arXiv")?.subject.match(/\(([\w.-]+)\)\s*$/)?.[1], title), authors: (a.creators || []).map(c => tidy(c.givenName && c.familyName ? c.givenName + " " + c.familyName : c.name)).filter(Boolean).join(", "), sure: true };
+        if (title && (id === stamp || onPage(title))) return { title, ...guessKind(raw.match(/arXiv:\s*\S+\s*\[([\w.-]+)\]/i)?.[1] || (a.subjects || []).find(x => x.subjectScheme === "arXiv")?.subject.match(/\(([\w.-]+)\)\s*$/)?.[1], title), authors: arxivNames(a), sure: true };
       }
       const doi = raw.match(/10\.\d{4,9}\/[^\s"<>]+/)?.[0].replace(/[.,;)\]]+$/, "");
       if (doi) {
         const m = (await getJson("https://api.crossref.org/works/" + encodeURIComponent(doi)))?.message, title = tidy(m?.title?.[0]);
-        if (onPage(title)) return { title, ...guessKind("", title), authors: (m.author || []).map(c => tidy(c.name || [c.given, c.family].filter(Boolean).join(" "))).filter(Boolean).join(", "), sure: true };
+        if (onPage(title)) return { title, ...guessKind("", title), authors: crossNames(m), sure: true };
       }
       // 1쪽 위쪽에서 가장 큰 글자가 제목, 바로 아래가 저자
       const top = lines.filter(l => l.y < 0.55 && l.text.length > 3), big = Math.max(0, ...top.map(l => l.size)), at = top.findIndex(l => l.size >= big * 0.95);
@@ -1840,6 +2180,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       const meta = (await doc.getMetadata().catch(() => null))?.info || {};
       if (onPage(meta.Title) && plain(meta.Title).length > 10) title = tidy(meta.Title);
       const metaNames = tidy(meta.Author).split(/\s*[;,]\s*|\s+and\s+/).filter(Boolean);
+      const official = await findByTitle(title, first); if (official) return official;
       return { title, ...guessKind("", title), authors: (metaNames.length && onPage(metaNames[0]) ? metaNames : names).join(", "), sure: false };
     }
     /* ---------- 분야와 논문 종류 ---------- */
@@ -1884,6 +2225,36 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
         fillPickers(cat === NONE ? info.category : cat, type || info.type);
         showToast(!info.title ? T("제목을 찾지 못했어요. 직접 입력해 주세요.") : info.sure ? T("공식 정보로 채웠어요. 저장을 눌러주세요.") : T("PDF에서 짐작한 정보예요. 맞는지 확인하고 저장해 주세요."));
       } catch (e) { showToast(T("오류: {0}", e.message)); } finally { btn.disabled = false; }
+    }
+    // 저자 칸이 비었거나 올린 사람 이름으로 남아 있는 내 논문은 공식 정보로 바로잡는다
+    let fixingInfo = false;
+    async function fixMyPapers() {
+      if (!currentUser || fixingInfo || !window.pdfjsLib) return;
+      const uid = currentUser.id, mine = new Set(["", getUserDisplay().name, gitHubUser().name, nameOf(uid)].map(plain)), tried = p => "cr4p_info_" + p.id;
+      const list = papers.filter(p => p.user_id === uid && p.pdf_url && mine.has(plain(p.authors)) && !sessionStorage.getItem(tried(p)));
+      if (!list.length) return;
+      fixingInfo = true; let fixed = 0;
+      try {
+        for (const p of list) {
+          sessionStorage.setItem(tried(p), "1");
+          const task = pdfjsLib.getDocument(p.pdf_url);
+          try {
+            const info = await readPaperInfo(await task.promise);
+            if (!info.sure || !info.title || !info.authors || currentUser?.id !== uid) continue;
+            const change = { title: info.title, authors: info.authors };
+            if (info.category && (!p.category || p.category === NONE)) change.category = info.category;
+            if (info.type && "paper_type" in p && !p.paper_type) change.paper_type = info.type;
+            const { error } = await sb.from("papers").update(change).eq("id", p.id); if (error) continue;
+            fixed++;
+            if (editingId === p.id) {        // 열어 둔 논문이면 아직 고치지 않은 칸만 새 값으로
+              const t = document.getElementById("editTitle"), a = document.getElementById("editAuthors");
+              if (t.value === p.title) t.value = info.title; if (a.value === (p.authors || "")) a.value = info.authors;
+              fillPickers(document.getElementById("editCategory").value === NONE ? change.category : undefined, document.getElementById("editType").value || change.paper_type);
+            }
+          } catch (e) {} finally { task.destroy(); }
+        }
+      } finally { fixingInfo = false; }
+      if (fixed) { await fetchAll(); showToast(T("논문 {0}편의 제목과 저자를 공식 정보로 바로잡았어요.", fixed)); }
     }
     function authorLabel(authors) {
       const list = String(authors || "").split(/\s*,\s*/).filter(Boolean);
@@ -2022,7 +2393,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
         $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = T("저장된 PDF 원본이 없습니다.");
         setSplitMode("review");
       }
-      goPage(curPage); loadShared(id);
+      goPage(curPage); loadShared(id); loadMarks(id);
 
       document.getElementById("editTitle").value = p.title;
       document.getElementById("editAuthors").value = p.authors || "";
@@ -2196,6 +2567,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       await fetchAll();
       sb.auth.onAuthStateChange(async (_event, session) => {
         if (currentUser?.id !== session?.user?.id) for (const o of [sharedRows, sharedLoad, sharing, pickedBy]) for (const k in o) delete o[k];
+        if (currentUser && currentUser.id !== session?.user?.id) { endEditPost(); clearPhoto(); document.getElementById("postText").value = ""; }
         currentUser = session?.user || null;
         if (currentUser) await syncMyProfile();
         await fetchAll();
@@ -2206,4 +2578,3 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
   </script>
 </body>
 </html>
-
