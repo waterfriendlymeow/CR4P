@@ -28,8 +28,9 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
     [data-theme="light"] header { background: rgba(255, 255, 255, 0.9); }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
-    .brand-badge { background: var(--pill-active-bg); color: var(--pill-active-text); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+    .brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+    .brand-badge { color: var(--text); font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; } .brand-full { color: var(--muted); font-size: 17px; font-weight: 400; letter-spacing: -0.01em; }
+    @media (max-width: 960px) { .brand-full { display: none; } }
     .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .segmented { display: flex; background: var(--pill-bg); border: 1px solid var(--border); padding: 3px; border-radius: var(--radius-pill); }
@@ -72,7 +73,7 @@
     .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
     @media (max-width: 1080px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 720px) {
-      header { padding: 10px 14px; } .brand-full { display: none; } .header-right { width: 100%; justify-content: space-between; }
+      header { padding: 10px 14px; } .brand-badge { font-size: 26px; } .header-right { width: 100%; justify-content: space-between; }
       .segmented button { padding: 6px 10px; font-size: 12px; } .btn-pill { padding: 7px 11px; font-size: 12px; }
       main { padding: 18px 14px 48px; } .hero-title { font-size: 21px; margin-bottom: 14px; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -145,7 +146,9 @@
     .src-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .field .src-line select { width: auto; max-width: 100%; padding: 4px 8px; font-size: 12px; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); } .src-line b { color: var(--text); font-weight: 600; }
     .share-line { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); } .field .share-line input { width: auto; margin: 0; } .field .share-line { display: flex; margin-bottom: 0; cursor: pointer; }
     .fig-box { display: flex; flex-direction: column; gap: 8px; } .fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .fig-row .chip { padding: 5px 11px; font-size: 12px; } .fig-row .chip.done { border-color: var(--online); }
-    .fig-card dl { display: flex; flex-direction: column; gap: 9px; margin: 0; } .fig-card dt { font-size: 12px; font-weight: 700; color: var(--muted); } .fig-card dd { margin: 2px 0 0; font-size: 13px; line-height: 1.6; white-space: pre-wrap; } .page-ref { padding: 0; border: none; background: none; color: var(--comment); font: inherit; cursor: pointer; }
+    .fig-card dl { display: flex; flex-direction: column; gap: 9px; margin: 0; } .fig-card dt { font-size: calc(12px * var(--read, 1)); font-weight: 700; color: var(--muted); } .fig-card dd { margin: 2px 0 0; font-size: calc(13px * var(--read, 1)); line-height: 1.6; white-space: pre-wrap; } .page-ref { padding: 0; border: none; background: none; color: var(--comment); font: inherit; cursor: pointer; }
+    .read-size { display: inline-flex; align-items: center; } .read-size button { min-width: 32px; height: 30px; border: none; border-radius: 8px; background: none; color: var(--text); font: 600 12px var(--font); cursor: pointer; } .read-size button:hover { background: var(--bg); } .read-size button:disabled { opacity: 0.35; cursor: default; }
+    @media (max-width: 720px) { .read-size button { min-width: 40px; height: 38px; } }
     .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 99px; background: #d3123f; color: #fff; font-size: 11px; font-weight: 800; }
     .dm-thread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .dm-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 700; }
@@ -220,10 +223,10 @@
     .para-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
     .para-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
     .para-card[data-i] { cursor: pointer; } .para-card[data-i] { border-left: 4px solid var(--k, #5f6368); } .para-card.on { border-color: var(--k, #5f6368); box-shadow: 0 0 0 1px var(--k, #5f6368); }
-    .para-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text); }
+    .para-head { display: flex; align-items: center; gap: 8px; font-size: calc(12px * var(--read, 1)); font-weight: 700; color: var(--text); }
     .para-num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--k, #5f6368); color: #fff; font-size: 11px; font-weight: 800; }
-    .para-body { font-size: 13px; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
-    .para-easy { font-size: 12px; line-height: 1.5; color: #fde68a; background: rgba(245, 158, 11, 0.12); border-left: 3px solid var(--bookmark); padding: 7px 10px; border-radius: 6px; }
+    .para-body { font-size: calc(13px * var(--read, 1)); line-height: 1.6; color: var(--text); white-space: pre-wrap; }
+    .para-easy { font-size: calc(12px * var(--read, 1)); line-height: 1.5; color: #fde68a; background: rgba(245, 158, 11, 0.12); border-left: 3px solid var(--bookmark); padding: 7px 10px; border-radius: 6px; }
     [data-theme="light"] .para-easy { color: #92400e; background: rgba(245, 158, 11, 0.14); }
 
     .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
@@ -439,7 +442,8 @@
           <div class="field" id="transBox" style="background:var(--surface-hover); padding:12px; border-radius:12px; border:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <label style="margin:0; color:var(--text);"><span>단락별 AI 해석</span> (<span id="transPageLabel"></span>)</label>
-              <div style="display:flex; gap:6px; align-items:center;">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <span class="read-size" role="group" aria-label="해석 글자 크기"><button id="readDown" onclick="setReadSize(readSize - 10)" aria-label="글자 작게" title="글자 작게" style="font-size:11px;">A−</button><button id="readLabel" onclick="setReadSize(100)" title="글자 원래 크기로">100%</button><button id="readUp" onclick="setReadSize(readSize + 10)" aria-label="글자 크게" title="글자 크게" style="font-size:16px;">A+</button></span>
                 <button class="btn-pill primary" style="padding:5px 12px; font-size:12px;" id="translatePageBtn" onclick="translateCurrentPage()">이 페이지 해석</button>
                 <button class="btn-pill" style="padding:5px 12px; font-size:12px;" id="translateAllBtn" onclick="translateAll()">끝까지 해석</button>
               </div>
@@ -602,6 +606,15 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "해석 글자 크기": "Explanation text size",
+      "글자 작게": "Smaller text",
+      "글자 크게": "Larger text",
+      "글자 원래 크기로": "Reset text size",
+      "논문을 불러오지 못했어요. 지워진 게 아니니 잠시 뒤 새로고침해 주세요.": "Couldn't load papers. Nothing was deleted. Please refresh in a moment.",
+      "논문을 불러오지 못했어요": "Couldn't load papers",
+      "논문은 안전하게 저장되어 있어요. 인터넷 연결을 확인하고 새로고침해 주세요.": "Your papers are safely stored. Check your connection and refresh.",
+      "이 논문을 삭제할까요? 논문과 해석이 모두 지워지고 되돌릴 수 없어요.": "Delete this paper? The paper and all its explanations will be removed for good.",
+      "해석을 계정에 저장하지 못했어요. 이 기기에는 남아 있고, 다음에 열 때 다시 저장해요.": "Couldn't save the explanation to your account. It's still on this device and will be saved next time you open the paper.",
       "프로필 사진": "Profile photo",
       "사진 바꾸기": "Change photo",
       "GitHub 사진으로": "Use GitHub photo",
@@ -1005,8 +1018,8 @@
         for (const r of mine) if (!own[r.key]?.cards || !own[r.key].at || r.at > own[r.key].at) own[r.key] = { cards: r.cards, model: r.model, at: r.at, by: uid, page: r.page };
         saveTrans(id, l);
         // 공유 기능이 생기기 전에 해 둔 내 해석은 공유하지 않은 채로 올려서 다른 기기에서도 보이게 한다
-        const old = uid ? Object.keys(own).filter(k => own[k].cards && (!own[k].by || own[k].by === uid) && !mine.some(r => r.key === k)) : [];
-        if (old.length && !mine.length) sharing[id] = false;
+        const old = uid ? Object.keys(own).filter(k => own[k].cards && (!own[k].by || own[k].by === uid) && (own[k].unsaved || !mine.some(r => r.key === k))) : [];
+        if (!mine.length && old.some(k => !own[k].unsaved)) sharing[id] = false;
         for (const k of old) await saveShared(id, l, k);
         if (editingId === id && lang === l) { drawPageBar(); renderParagraphs(); }
       })();
@@ -1015,8 +1028,14 @@
       const e = pageCache(id, l)[key]; if (!currentUser || !e?.cards) return;
       e.by = currentUser.id;
       const { error } = await sb.from("explanations").upsert({ paper_id: id, lang: l, page: e.page || Number(key), figure: key.startsWith("f:") ? key.slice(2) : "", model: e.model || "", cards: e.cards, shared: sharing[id] !== false }, { onConflict: "paper_id,user_id,lang,page,figure" });
-      if (error) console.warn("explanations", error.message);
+      if (error) { e.unsaved = true; showToast(T("해석을 계정에 저장하지 못했어요. 이 기기에는 남아 있고, 다음에 열 때 다시 저장해요.")); } else delete e.unsaved;
       saveTrans(id, l);
+    }
+    let backedUp = "";
+    async function backUpExplanations() {
+      if (!currentUser || !papers.length || backedUp === currentUser.id) return;
+      backedUp = currentUser.id;
+      for (const p of papers) for (const l of ["ko", "en"]) if (localStorage.getItem(transKey(p.id, l))) { await loadShared(p.id, l); if (editingId !== p.id) delete sharedLoad[transKey(p.id, l)]; }
     }
     async function setSharing(on) {
       const id = editingId; if (!currentUser || !id) return;
@@ -1043,6 +1062,14 @@
       const who = all.length > 1 ? `<select aria-label="${T("해석 고르기")}" onclick="event.stopPropagation()" onchange="pickedBy[editingId] = this.value; drawPageBar(); renderParagraphs()">${all.map(x => `<option value="${x.by}" ${x === v || x.by === v.by ? "selected" : ""}>${label(x)}</option>`).join("")}</select>` : `<b>${label(v)}</b>`;
       return `<div class="src-line">${who}${v.by !== "me" && aiReady() && isBetter(myModel(), v.model) ? `<span>${T("내 AI({0})가 더 상위 버전이에요. 다시 해석할 수 있어요.", escapeHtml(myModel()))}</span>` : ""}</div>`;
     }
+    // 해석 글자 크기. 고른 크기를 이 기기에 기억한다
+    let readSize = 100;
+    function setReadSize(z) {
+      readSize = Math.min(200, Math.max(80, Number(z) || 100)); localStorage.setItem("cr4p_read_size", readSize);
+      $id("transBox").style.setProperty("--read", readSize / 100); $id("readLabel").textContent = readSize + "%";
+      $id("readDown").disabled = readSize <= 80; $id("readUp").disabled = readSize >= 200;
+    }
+    setReadSize(localStorage.getItem("cr4p_read_size"));
     const kindOf = c => KINDS.includes(c.kind) ? c.kind : "배경";
     let transAll = null;                  // T("끝까지 해석") 진행 중이면 { stop }
     const pageTotal = () => pdfDoc?.numPages || Math.max(1, Number(papers.find(x => x.id === editingId)?.total_pages) || 1);
@@ -1475,7 +1502,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
     // DB에서 온 주소에 코드가 섞여 있으면 버린다
     function safeUrl(u) { return /^(https:\/\/|data:image\/)[^"'<>\s]*$/i.test(u || "") ? u : ""; }
 
-    let loadNo = 0, shownNo = 0;
+    let loadNo = 0, shownNo = 0, loadFailed = false;
     async function fetchAll() {
       const no = ++loadNo;
       const [pR, cR, uR, fR, rR, oR] = await Promise.all([
@@ -1488,6 +1515,8 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       ]);
       if (no < shownNo) return;        // 늦게 도착한 옛 응답이 새 내용을 덮지 않게
       shownNo = no;
+      if (pR.error || uR.error) { loadFailed = true; renderGrid(); showToast(T("논문을 불러오지 못했어요. 지워진 게 아니니 잠시 뒤 새로고침해 주세요.")); return; }
+      loadFailed = false;
       papers = pR.data || []; profiles = uR.data || []; follows = fR.data || []; reposts = rR.data || []; posts = oR.data || [];
       commentsMap = {}; (cR.data || []).forEach(c => { if (!commentsMap[c.paper_id]) commentsMap[c.paper_id] = []; commentsMap[c.paper_id].push(c); });
       papers.forEach(p => { p.thumb_url = safeUrl(p.thumb_url); p.pdf_url = safeUrl(p.pdf_url); p.author_avatar = safeUrl(p.author_avatar); });
@@ -1498,7 +1527,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       myFollowingIds = currentUser ? followingOf(currentUser.id) : [];
       const me = currentUser && profiles.find(x => x.id === currentUser.id); if (me) myStatus = me.status;
       await signPhotos();
-      updateAuthUI(); renderGrid(); renderPeople();
+      updateAuthUI(); renderGrid(); renderPeople(); backUpExplanations();
       await fetchMessages();
     }
 
@@ -1943,6 +1972,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
         if (tagFilter && !(p.tags || []).some(t => t.toLowerCase() === tagFilter.toLowerCase())) return false;
         return (p.title + " " + (p.category || "") + " " + fieldName(p.category) + " " + typeName(p.paper_type || "") + " " + (p.authors || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q);
       });
+      if (!list.length && loadFailed) { grid.innerHTML = emptyBox(T("논문을 불러오지 못했어요"), T("논문은 안전하게 저장되어 있어요. 인터넷 연결을 확인하고 새로고침해 주세요.")); return; }
       if (!list.length) {
         grid.innerHTML = `<div class="empty-state"><div style="font-size:15px; font-weight:700; color:var(--text);">${T("표시할 논문이 없습니다")}</div><div class="hint">${scopeFilter === "following" ? T("<b>사람들</b> 탭에서 친구를 팔로우해 보세요!") : T("오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 논문을 공유해 보세요!")}</div></div>`;
         return;
@@ -1973,7 +2003,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
         </article>`;
     }
 
-    async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요?"))) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast(T("삭제 오류: {0}", error.message)); return; } for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); delete sharedRows[transKey(id, l)]; delete sharedLoad[transKey(id, l)]; } await fetchAll(); showToast(T("삭제되었습니다.")); }
+    async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요? 논문과 해석이 모두 지워지고 되돌릴 수 없어요."))) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast(T("삭제 오류: {0}", error.message)); return; } for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); delete sharedRows[transKey(id, l)]; delete sharedLoad[transKey(id, l)]; } await fetchAll(); showToast(T("삭제되었습니다.")); }
 
     function openReview(id) {
       const p = papers.find(x => x.id === id); if (!p) return;
