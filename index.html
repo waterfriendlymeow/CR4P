@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CR4P: Core Review for Papers</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0f0f10;
@@ -45,12 +46,10 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      border: none;
       overflow-x: hidden;
       transition: background 0.2s, color 0.2s;
     }
 
-    /* 상단 헤더 */
     header {
       position: sticky;
       top: 0;
@@ -68,154 +67,43 @@
     }
     [data-theme="light"] header { background: rgba(255, 255, 255, 0.9); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.02em;
-    }
-    .brand-badge {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-badge { background: var(--pill-active-bg); color: var(--pill-active-text); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
     .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .segmented {
-      display: flex;
-      background: var(--pill-bg);
-      border: 1px solid var(--border);
-      padding: 3px;
-      border-radius: var(--radius-pill);
-    }
-    .segmented button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-    }
-    .segmented button.active {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
-    }
+    .segmented { display: flex; background: var(--pill-bg); border: 1px solid var(--border); padding: 3px; border-radius: var(--radius-pill); }
+    .segmented button { border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: var(--radius-pill); cursor: pointer; }
+    .segmented button.active { background: var(--pill-active-bg); color: var(--pill-active-text); }
 
-    .btn-pill {
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--pill-bg);
-      color: var(--text);
-      cursor: pointer;
-    }
+    .btn-pill { font-family: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); cursor: pointer; }
     .btn-pill:hover { background: var(--surface-hover); }
     .btn-pill.primary { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: var(--pill-active-bg); }
     .btn-pill.danger { background: rgba(251, 113, 133, 0.14); color: var(--danger); border-color: rgba(251, 113, 133, 0.4); }
     .btn-pill.accent { background: rgba(167, 139, 250, 0.16); color: var(--model-badge); border-color: rgba(167, 139, 250, 0.4); }
 
-    .btn-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--pill-bg);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 15px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .profile-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 36px;
-      padding: 0 11px 0 6px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--pill-bg);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .btn-icon { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); cursor: pointer; font-size: 15px; display: grid; place-items: center; flex-shrink: 0; }
+    .profile-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 6px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
     .avatar-img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: block; }
-    .avatar-img.lg { width: 58px; height: 58px; }
     .comment-avatar-img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 4px; }
 
-    /* 메인 */
     main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
     .hero-title { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 18px; }
 
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .search-box {
-      flex: 1;
-      min-width: 220px;
-      height: 44px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-pill);
-      padding: 0 18px;
-      color: var(--text);
-      font-size: 14px;
-    }
+    .search-box { flex: 1; min-width: 220px; height: 44px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 0 18px; color: var(--text); font-size: 14px; }
     .chip-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      height: 36px;
-      padding: 0 13px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .chip { height: 36px; padding: 0 13px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
     .chip.active { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: var(--pill-active-bg); }
-    .sort-select {
-      height: 36px;
-      padding: 0 12px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .sort-select { height: 36px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
     .active-tag-bar { display: none; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
     .active-tag-bar.show { display: flex; }
 
-    /* 빈 화면 안내 */
     .empty-state {
-      grid-column: 1 / -1;
-      padding: 72px 24px;
-      text-align: center;
-      color: var(--muted);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius-lg);
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      grid-column: 1 / -1; padding: 72px 24px; text-align: center; color: var(--muted);
+      border: 1px dashed var(--border); border-radius: var(--radius-lg); background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
 
-    /* 반응형 그리드 */
     .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
     @media (max-width: 1080px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 720px) {
@@ -229,34 +117,18 @@
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .card-title { font-size: 13px; }
       .card-meta { font-size: 11px; }
-      .social-btn { font-size: 12px; padding: 3px 4px; }
-      .card-actions { flex-direction: column; align-items: flex-start; gap: 4px; }
     }
 
     .card { display: flex; flex-direction: column; gap: 7px; }
-    .repost-tag { font-size: 11px; font-weight: 600; color: var(--repost); display: flex; align-items: center; gap: 4px; }
-
-    /* 논문 1페이지 표지 썸네일 */
     .thumb {
-      aspect-ratio: 3 / 4;
-      background: #ffffff;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      position: relative;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: #18181b;
+      aspect-ratio: 3 / 4; background: #ffffff; border-radius: var(--radius-lg); overflow: hidden;
+      position: relative; cursor: pointer; border: 1px solid var(--border); padding: 16px 14px;
+      display: flex; flex-direction: column; justify-content: space-between; color: #18181b;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     .thumb.has-img { padding: 0; background: #ffffff; }
     .thumb img.thumb-img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
     .thumb:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); }
-    .thumb.cover-red { background: linear-gradient(155deg, #b91c1c 0%, #f1f5f9 28%, #f8fafc 72%, #dc2626 100%); }
-    .thumb.cover-blue { background: linear-gradient(160deg, #eff6ff 0%, #ffffff 65%, #dbeafe 100%); }
     .thumb-paper-title { font-family: Georgia, serif; font-size: 14px; font-weight: 700; text-align: center; line-height: 1.28; margin-top: 6px; color: #111827; }
     .thumb-paper-meta { font-size: 10px; text-align: center; color: #4b5563; margin-top: 4px; }
     .thumb-abstract-label { font-size: 9px; font-weight: 700; text-align: center; margin-top: 8px; color: #111827; }
@@ -266,10 +138,10 @@
     .line { height: 3.5px; background: #9ca3af; border-radius: 2px; }
     .line.short { width: 65%; }
     .thumb-model-badge { position: absolute; bottom: 8px; left: 8px; background: rgba(15, 15, 16, 0.84); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.45); font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 99px; z-index: 2; max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .thumb-model-badge.local-override { color: #6ee7b7; border-color: rgba(110, 231, 183, 0.5); }
 
     .card-title { font-size: 15px; font-weight: 700; line-height: 1.35; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .card-meta { font-size: 12px; color: var(--muted); }
+    .uploader-row { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
     .progress-track { width: 100%; height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; }
     .tag-row { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -283,16 +155,11 @@
     .social-btn.bookmarked { color: var(--bookmark); }
 
     .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
-    .card-actions select { background: transparent; border: none; color: var(--muted); font-size: 11px; cursor: pointer; }
     .card-links { display: flex; gap: 8px; }
     .card-links button { background: none; border: none; color: var(--muted); font-size: 11px; cursor: pointer; padding: 0; }
     .card-links button.del:hover { color: var(--danger); }
 
-    /* AI 채팅 & DM 뷰 */
-    .chat-view {
-      display: none; max-width: 820px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); overflow: hidden; height: calc(100vh - 140px); flex-direction: column;
-    }
+    .chat-view { display: none; max-width: 820px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; height: calc(100vh - 140px); flex-direction: column; }
     .chat-view.active { display: flex; }
     .chat-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; }
     .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -302,49 +169,10 @@
     .chat-input-bar { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
     .chat-input-bar input { flex: 1; height: 42px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; }
 
-    .dm-view {
-      display: none; max-width: 980px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); overflow: hidden; height: calc(100vh - 140px); grid-template-columns: 270px 1fr;
-    }
-    .dm-view.active { display: grid; }
-    @media (max-width: 720px) {
-      .dm-view { grid-template-columns: 1fr; grid-template-rows: 130px 1fr; height: calc(100vh - 165px); }
-      .dm-sidebar { border-right: none; border-bottom: 1px solid var(--border); }
-      .dm-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
-      .dm-user-item { min-width: 140px; flex-shrink: 0; }
-    }
-    .dm-sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
-    .dm-sidebar-head { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
-    .dm-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
-    .dm-user-item { padding: 8px 10px; border-radius: 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-    .dm-user-item.active { background: var(--pill-bg); }
-    .dm-user-avatar { font-size: 20px; width: 32px; height: 32px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; flex-shrink: 0; }
-    .dm-user-info { min-width: 0; flex: 1; }
-    .dm-user-name { font-size: 12px; font-weight: 700; }
-    .dm-user-last { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dm-main { display: flex; flex-direction: column; min-height: 0; }
-
-    /* 모달 */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px; }
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; width: 680px; max-width: 100%; max-height: 92vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
     .modal.small { width: 460px; }
-    .modal.split-viewer { width: 1180px; height: 88vh; max-height: 94vh; padding: 0; overflow: hidden; display: grid; grid-template-columns: 1.15fr 1fr; }
-    @media (max-width: 900px) { .modal.split-viewer { grid-template-columns: 1fr; height: 92vh; } .pdf-pane { display: none; } }
-    .pdf-pane { background: #0a0a0c; border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
-    .pdf-pane-head { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
-    .pdf-pane iframe { flex: 1; width: 100%; border: none; background: #1a1a1c; }
-    .pdf-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); font-size: 13px; padding: 24px; text-align: center; }
-    .review-pane { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
-
-    .version-bar { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .version-info { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
-    .version-pill { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(167, 139, 250, 0.16); color: #c4b5fd; }
-    .version-pill.local { background: rgba(110, 231, 183, 0.16); color: #6ee7b7; }
-
-    .security-box { background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-    .security-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .modal-head h3 { font-size: 16px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
@@ -354,6 +182,7 @@
     .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
     .hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
 
+    .security-box { background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
     .comment-list { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; padding-right: 4px; }
     .comment-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; }
     .comment-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
@@ -377,36 +206,33 @@
       <div class="segmented">
         <button id="tabPapers" class="active" onclick="switchTab('papers')">논문</button>
         <button id="tabChat" onclick="switchTab('chat')">AI 채팅</button>
-        <button id="tabDM" onclick="switchTab('dm')">DM</button>
       </div>
       <button class="btn-pill primary" id="addPdfBtn" onclick="triggerAddPaper()">PDF 넣기</button>
       <button class="btn-icon" onclick="toggleTheme()" title="다크/라이트 모드">☀</button>
-      <button class="profile-chip" onclick="openSettings()" title="프로필 및 AI 보안 설정">
+      <button class="btn-pill accent" id="loginBtn" onclick="signInWithGitHub()">GitHub 로그인</button>
+      <button class="profile-chip" id="profileChip" style="display:none;" onclick="openSettings()" title="프로필 및 AI 설정">
         <span id="headerAvatar">👤</span>
-        <span id="headerNick">익명 연구자</span>
+        <span id="headerNick">익명</span>
       </button>
     </div>
   </header>
 
   <main>
-    <!-- 논문 피드 -->
     <section id="papersView">
       <h1 class="hero-title">Less abstract. More core.</h1>
       <div class="toolbar">
         <input type="text" id="searchInput" class="search-box" placeholder="논문 제목, 카테고리, #태그 찾기" oninput="renderGrid()" />
         <div class="chip-group">
           <button class="chip active" data-scope="all" onclick="setScope('all', this)">전체</button>
-          <button class="chip" data-scope="mine" onclick="setScope('mine', this)">나만</button>
-          <button class="chip" data-scope="reposted" onclick="setScope('reposted', this)">↻ 리포스트</button>
+          <button class="chip" data-scope="mine" onclick="setScope('mine', this)">내가 올린</button>
           <button class="chip" data-scope="bookmarked" onclick="setScope('bookmarked', this)">🔖 북마크</button>
         </div>
         <select id="sortSelect" class="sort-select" onchange="renderGrid()">
-          <option value="recent">최근 읽은 순</option>
+          <option value="recent">최신 순</option>
           <option value="popular">🔥 인기 순</option>
           <option value="progress">진행률 높은 순</option>
           <option value="title">제목 순</option>
         </select>
-        <button class="chip" onclick="addCategoryPrompt()">+ 카테고리</button>
       </div>
       <div class="active-tag-bar" id="activeTagBar">
         <span>선택된 해시태그: <strong id="activeTagLabel" style="color:var(--comment);"></strong></span>
@@ -415,46 +241,22 @@
       <div class="grid" id="paperGrid"></div>
     </section>
 
-    <!-- AI 채팅 -->
     <section id="chatView" class="chat-view">
       <div class="chat-header">
         <span>AI 논문 보조 채팅</span>
         <span id="providerLabel" style="font-size:12px; color:var(--muted);">Local (데모)</span>
       </div>
       <div class="chat-messages" id="chatMessages">
-        <div class="msg assistant">등록된 논문 리뷰들을 바탕으로 요약, 핵심 질문, 비교 분석을 도와드립니다. 오른쪽 위 프로필 버튼에서 닉네임·사진과 AI 키를 안전하게 설정하세요.</div>
+        <div class="msg assistant">등록된 공용 논문 리뷰들을 바탕으로 요약, 핵심 질문, 비교 분석을 도와드립니다. 로그인 후 프로필 버튼에서 AI 키를 설정하세요.</div>
       </div>
       <div class="chat-input-bar">
         <input type="text" id="chatInput" placeholder="질문을 입력하고 Enter..." onkeydown="if(event.key==='Enter') sendChat();" />
         <button class="btn-pill primary" onclick="sendChat()">전송</button>
       </div>
     </section>
-
-    <!-- 개인 DM -->
-    <section id="dmView" class="dm-view">
-      <div class="dm-sidebar">
-        <div class="dm-sidebar-head">
-          <span>개인 메시지 (DM)</span>
-          <button class="btn-pill" style="padding:4px 9px; font-size:11px;" onclick="addDmUser()">+ 새 대화</button>
-        </div>
-        <div class="dm-list" id="dmUserList"></div>
-      </div>
-      <div class="dm-main">
-        <div class="chat-header">
-          <span id="dmActiveHeader">대화 상대를 선택하세요</span>
-          <span style="font-size:11px; color:var(--muted);">로컬 데모</span>
-        </div>
-        <div class="chat-messages" id="dmMessages"></div>
-        <div class="chat-input-bar">
-          <input type="text" id="dmInput" placeholder="메시지 입력..." onkeydown="if(event.key==='Enter') sendDM();" />
-          <button class="btn-pill primary" onclick="sendDM()">보내기</button>
-        </div>
-      </div>
-    </section>
   </main>
 
   <input type="file" id="pdfInput" accept=".pdf" style="display:none" onchange="handlePdfPicked(this)" />
-  <input type="file" id="attachPdfInput" accept=".pdf" style="display:none" onchange="handleAttachPdf(this)" />
 
   <!-- 댓글 모달 -->
   <div class="modal-backdrop" id="commentModal">
@@ -471,67 +273,48 @@
     </div>
   </div>
 
-  <!-- 분할 뷰어 모달 -->
+  <!-- 논문 리뷰 편집 모달 -->
   <div class="modal-backdrop" id="reviewModal">
-    <div class="modal split-viewer">
-      <div class="pdf-pane">
-        <div class="pdf-pane-head">
-          <span id="pdfPaneLabel">PDF 본문 뷰어</span>
-          <button class="btn-pill" style="padding:4px 10px; font-size:11px;" onclick="document.getElementById('attachPdfInput').click()">PDF 첨부/교체</button>
-        </div>
-        <iframe id="pdfFrame" style="display:none;"></iframe>
-        <div class="pdf-empty" id="pdfEmpty">
-          <div>이 논문에는 아직 PDF 원본 파일이 연결되지 않았어요.</div>
-          <button class="btn-pill primary" onclick="document.getElementById('attachPdfInput').click()">PDF 연결하기</button>
-        </div>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>논문 리뷰</h3>
+        <button class="btn-icon" onclick="closeReview()">✕</button>
       </div>
-
-      <div class="review-pane">
-        <div class="modal-head">
-          <h3>논문 리뷰 편집</h3>
-          <button class="btn-icon" onclick="closeReview()">✕</button>
-        </div>
-        <div class="version-bar">
-          <div class="version-info">
-            <span class="version-pill" id="versionBadge">gpt-4o 번역</span>
-            <span id="versionSourceText">기본 버전</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-pill accent" style="padding:5px 10px; font-size:11px;" id="reinterpretBtn" onclick="reinterpretWithMyModel()">✨ 내 모델로 다시 해석</button>
-            <button class="btn-pill" style="padding:5px 9px; font-size:11px; display:none;" id="revertOriginalBtn" onclick="revertToOriginal()">원본 복구</button>
-          </div>
-        </div>
+      <div class="field"><label>논문 제목</label><input type="text" id="editTitle" /></div>
+      <div class="field-row">
+        <div class="field"><label>저자</label><input type="text" id="editAuthors" /></div>
+        <div class="field"><label>읽은 쪽</label><input type="number" id="editCurrent" min="0" /></div>
+        <div class="field"><label>전체 쪽</label><input type="number" id="editTotal" min="1" /></div>
+      </div>
+      <div class="field-row-2">
         <div class="field">
-          <label>표지 PDF 연결 (모바일에서도 바로 교체 가능)</label>
-          <button type="button" class="btn-pill" style="width:100%; font-size:12px;" onclick="document.getElementById('attachPdfInput').click()">📄 PDF 파일 선택해서 1페이지 표지 생성</button>
+          <label>카테고리</label>
+          <select id="editCategory">
+            <option value="카테고리 없음">카테고리 없음</option>
+            <option value="LLM">LLM</option>
+            <option value="Systems">Systems</option>
+            <option value="Vision">Vision</option>
+            <option value="Survey">Survey</option>
+          </select>
         </div>
-        <div class="field"><label>논문 제목</label><input type="text" id="editTitle" /></div>
-        <div class="field-row">
-          <div class="field"><label>저자</label><input type="text" id="editAuthors" /></div>
-          <div class="field"><label>읽은 쪽</label><input type="number" id="editCurrent" min="0" /></div>
-          <div class="field"><label>전체 쪽</label><input type="number" id="editTotal" min="1" /></div>
+        <div class="field"><label>해석한 쪽</label><input type="number" id="editReviewed" min="0" /></div>
+      </div>
+      <div class="field"><label>해시태그 (쉼표로 구분)</label><input type="text" id="editTags" placeholder="LLM, Systems" /></div>
+      <div class="field"><label>핵심 요약 (Core)</label><textarea rows="3" id="editCore"></textarea></div>
+      <div class="field"><label>자유 메모 / 질문</label><textarea rows="3" id="editNotes"></textarea></div>
+      <div class="field">
+        <label>이 논문으로 AI에게 바로 질문하기</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="inlineAiQ" placeholder="예: 핵심 기여 3줄 요약해줘" onkeydown="if(event.key==='Enter') askInlineAI();" />
+          <button class="btn-pill" onclick="askInlineAI()">질문</button>
         </div>
-        <div class="field-row-2">
-          <div class="field"><label>카테고리</label><select id="editCategory"></select></div>
-          <div class="field"><label>해석한 쪽</label><input type="number" id="editReviewed" min="0" /></div>
-        </div>
-        <div class="field"><label>해시태그 (쉼표로 구분)</label><input type="text" id="editTags" placeholder="LLM, Systems" /></div>
-        <div class="field"><label>핵심 요약 (Core)</label><textarea rows="3" id="editCore"></textarea></div>
-        <div class="field"><label>자유 메모 / 질문</label><textarea rows="3" id="editNotes"></textarea></div>
-        <div class="field">
-          <label>이 논문으로 AI에게 바로 질문하기</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="inlineAiQ" placeholder="예: 핵심 기여 3줄 요약해줘" onkeydown="if(event.key==='Enter') askInlineAI();" />
-            <button class="btn-pill" onclick="askInlineAI()">질문</button>
-          </div>
-          <div id="inlineAiAns" class="hint" style="margin-top:6px; white-space:pre-wrap; color:var(--text);"></div>
-        </div>
-        <div class="modal-actions">
-          <button class="btn-pill" onclick="copyMarkdown()">📋 요약 복사</button>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-pill" onclick="closeReview()">닫기</button>
-            <button class="btn-pill primary" onclick="saveReview()">저장</button>
-          </div>
+        <div id="inlineAiAns" class="hint" style="margin-top:6px; white-space:pre-wrap; color:var(--text);"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-pill" onclick="copyMarkdown()">📋 요약 복사</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-pill" onclick="closeReview()">닫기</button>
+          <button class="btn-pill primary" id="saveReviewBtn" onclick="saveReview()">DB에 저장</button>
         </div>
       </div>
     </div>
@@ -541,34 +324,26 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal small">
       <div class="modal-head">
-        <h3>프로필 & AI 보안 설정</h3>
+        <h3>내 계정 & AI 설정</h3>
         <button class="btn-icon" onclick="closeSettings()">✕</button>
       </div>
-      <div class="field-row" style="grid-template-columns: 80px 1fr; align-items: center;">
-        <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
-          <div id="avatarPreview" style="font-size:34px;">👤</div>
-          <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)" />
-          <div style="display:flex; gap:4px;">
-            <button type="button" class="btn-pill" style="padding:3px 8px; font-size:10px;" onclick="document.getElementById('avatarFileInput').click()">사진 변경</button>
-            <button type="button" class="btn-pill" style="padding:3px 6px; font-size:10px;" onclick="clearAvatarImg()">✕</button>
+      <div class="security-box" style="flex-direction:row; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="modalAvatar">👤</span>
+          <div>
+            <div id="modalUserName" style="font-weight:700;">-</div>
+            <div id="modalUserEmail" style="font-size:11px; color:var(--muted);">GitHub 연동됨</div>
           </div>
         </div>
-        <div class="field">
-          <label>닉네임</label>
-          <input type="text" id="profileNick" placeholder="예: 익명 연구자" />
-          <div style="margin-top:6px;">
-            <input type="text" id="profileAvatar" placeholder="이모지 (예: 👤)" />
-          </div>
-        </div>
+        <button class="btn-pill danger" style="padding:5px 10px; font-size:11px;" onclick="signOut()">로그아웃</button>
       </div>
-      <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
+
       <div class="field">
         <label>내 기본 AI 제공자</label>
         <select id="aiProvider">
           <option value="local">Local (API 키 없이 기본 응답)</option>
           <option value="gemini">Google (Gemini - 무료 티어 있음)</option>
           <option value="openai">OpenAI (GPT)</option>
-          <option value="anthropic">Anthropic (Claude)</option>
         </select>
       </div>
       <div class="field">
@@ -576,26 +351,15 @@
         <input type="text" id="aiModel" placeholder="예: gemini-3.8-flash / gpt-4o-mini" />
       </div>
       <div class="field">
-        <label>API Key (비밀번호처럼 숨김 처리)</label>
+        <label>API Key (내 브라우저에만 임시 저장)</label>
         <input type="password" id="aiApiKey" placeholder="API 키 입력" autocomplete="off" />
       </div>
-
-      <div class="security-box">
-        <div class="security-row">
-          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text);">
-            <input type="checkbox" id="sessionOnlyKey" checked />
-            보안 모드: 탭을 닫으면 API 키 자동 삭제 (권장)
-          </label>
-        </div>
-        <div class="security-row">
-          <span id="keyStatusText" style="color:var(--muted); font-size:11px;">저장된 키 없음</span>
-          <button type="button" class="btn-pill danger" style="padding:4px 10px; font-size:11px;" onclick="deleteApiKeyNow()">🗑 API 키 즉시 삭제</button>
-        </div>
-      </div>
-
       <div class="modal-actions">
-        <button class="btn-pill" onclick="closeSettings()">취소</button>
-        <button class="btn-pill primary" onclick="saveSettings()">저장</button>
+        <button class="btn-pill danger" onclick="deleteApiKeyNow()">키 삭제</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-pill" onclick="closeSettings()">취소</button>
+          <button class="btn-pill primary" onclick="saveSettings()">저장</button>
+        </div>
       </div>
     </div>
   </div>
@@ -603,390 +367,371 @@
   <div class="toast" id="toast">저장되었습니다!</div>
 
   <script>
+    const SUPABASE_URL = "https://qhdinmmjzhwrahnjdwpd.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_sec733Iv5g8ZYSS4-HZimA_nAIWADso";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const DB_NAME = "cr4p_pdfs_db";
-    function openPdfDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore("pdfs");
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function savePdfBlob(id, blob) {
-      const db = await openPdfDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("pdfs", "readwrite");
-        tx.objectStore("pdfs").put(blob, id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-    async function loadPdfBlob(id) {
-      const db = await openPdfDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("pdfs", "readonly");
-        const req = tx.objectStore("pdfs").get(id);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    const PAPERS_KEY = "cr4p_v6_papers";
-    const OVERRIDES_KEY = "cr4p_v6_local_overrides";
-    const CATS_KEY = "cr4p_insta_cats_v1";
-    const SETTINGS_KEY = "cr4p_v6_settings";
-    const API_KEY_SESSION = "cr4p_api_key_session";
-    const API_KEY_LOCAL = "cr4p_api_key_local";
-    const DM_KEY = "cr4p_dm_threads_v3";
-
-    let categories = JSON.parse(localStorage.getItem(CATS_KEY) || "null") || ["카테고리 없음", "LLM", "Systems", "Vision", "Survey"];
-    let localOverrides = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}");
-    let papers = JSON.parse(localStorage.getItem(PAPERS_KEY) || "null") || [];
-
-    let dmThreads = JSON.parse(localStorage.getItem(DM_KEY) || "null") || [];
-    let activeDmId = dmThreads[0]?.id || null;
-
-    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null") || {
-      nick: "익명 연구자", avatar: "👤", avatarImg: "", provider: "local", model: "", sessionOnly: true
-    };
-
-    function getStoredApiKey() { return sessionStorage.getItem(API_KEY_SESSION) || localStorage.getItem(API_KEY_LOCAL) || ""; }
-    function setStoredApiKey(key, sessionOnly) {
-      sessionStorage.removeItem(API_KEY_SESSION); localStorage.removeItem(API_KEY_LOCAL);
-      if (!key) return;
-      if (sessionOnly) sessionStorage.setItem(API_KEY_SESSION, key); else localStorage.setItem(API_KEY_LOCAL, key);
-    }
-    function deleteApiKeyNow() {
-      sessionStorage.removeItem(API_KEY_SESSION); localStorage.removeItem(API_KEY_LOCAL);
-      document.getElementById("aiApiKey").value = ""; updateKeyStatusUI();
-      showToast("🗑 API 키가 완전히 삭제되었습니다.");
-    }
-    function updateKeyStatusUI() {
-      const k = getStoredApiKey();
-      const el = document.getElementById("keyStatusText");
-      if (!k) el.textContent = "저장된 API 키 없음 (안전)";
-      else if (sessionStorage.getItem(API_KEY_SESSION)) el.textContent = "🔒 임시 보관 중 (탭 닫으면 삭제)";
-      else el.textContent = "⚠️ 브라우저에 영구 저장됨 (공용 PC 주의)";
-    }
-
+    let currentUser = null;
+    let papers = [];
+    let commentsMap = {};
+    let bookmarkedIds = JSON.parse(localStorage.getItem("cr4p_bookmarks") || "[]");
     let scopeFilter = "all";
     let tagFilter = "";
     let editingId = null;
     let commentingId = null;
-    let currentPdfObjectUrl = null;
-    let pendingAvatarImg = "";
 
-    function saveAll() {
-      localStorage.setItem(PAPERS_KEY, JSON.stringify(papers));
-      localStorage.setItem(CATS_KEY, JSON.stringify(categories));
-      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(localOverrides));
-      localStorage.setItem(DM_KEY, JSON.stringify(dmThreads));
+    let settings = JSON.parse(localStorage.getItem("cr4p_ai_settings") || "null") || {
+      provider: "local", model: ""
+    };
+
+    function getApiKey() { return sessionStorage.getItem("cr4p_api_key_session") || ""; }
+    function saveApiKey(k) {
+      if (k) sessionStorage.setItem("cr4p_api_key_session", k);
+      else sessionStorage.removeItem("cr4p_api_key_session");
+    }
+    function deleteApiKeyNow() {
+      sessionStorage.removeItem("cr4p_api_key_session");
+      document.getElementById("aiApiKey").value = "";
+      showToast("API 키가 삭제되었습니다.");
     }
 
-    function getMyModelLabel() {
-      if (settings.model) return `${settings.model} 번역`;
-      if (settings.provider === "gemini") return "gemini-3.8-flash 번역";
-      if (settings.provider === "openai") return "gpt-4o-mini 번역";
-      if (settings.provider === "anthropic") return "claude 번역";
-      return "내 로컬 해석";
-    }
-    function getEffectiveSummary(p) {
-      const ov = localOverrides[p.id];
-      return ov ? { core: ov.core, modelBadge: ov.modelBadge, isOverride: true } : { core: p.core || "", modelBadge: p.modelBadge || "기본 요약", isOverride: false };
-    }
     function showToast(msg) {
       const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
-    }
-    function renderAvatarHtml(avatarVal, avatarImg, cls = "avatar-img") {
-      return avatarImg ? `<img src="${avatarImg}" class="${cls}" alt="avatar" />` : `<span>${escapeHtml(avatarVal || "👤")}</span>`;
+      setTimeout(() => el.classList.remove("show"), 2000);
     }
     function toggleTheme() {
       const html = document.documentElement;
       html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
     }
-
     function switchTab(tab) {
       document.getElementById("tabPapers").classList.toggle("active", tab === "papers");
       document.getElementById("tabChat").classList.toggle("active", tab === "chat");
-      document.getElementById("tabDM").classList.toggle("active", tab === "dm");
       document.getElementById("papersView").style.display = tab === "papers" ? "block" : "none";
       document.getElementById("chatView").classList.toggle("active", tab === "chat");
-      document.getElementById("dmView").classList.toggle("active", tab === "dm");
-      if (tab === "dm") renderDM();
     }
 
-    function renderDM() {
-      const listEl = document.getElementById("dmUserList");
-      if (!dmThreads.length) {
-        listEl.innerHTML = `<div class="hint" style="padding:14px; text-align:center;">아직 대화가 없습니다.<br/>오른쪽 위 <b>+ 새 대화</b>를 눌러보세요.</div>`;
+    /* GitHub OAuth 로그인 / 로그아웃 */
+    async function signInWithGitHub() {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: "github",
+        options: { redirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) showToast("로그인 오류: " + error.message);
+    }
+    async function signOut() {
+      await sb.auth.signOut();
+      currentUser = null;
+      closeSettings();
+      updateAuthUI();
+      renderGrid();
+      showToast("로그아웃되었습니다.");
+    }
+    function getUserDisplay() {
+      if (!currentUser) return { name: "익명", avatar: "" };
+      const m = currentUser.user_metadata || {};
+      return {
+        name: m.user_name || m.full_name || m.name || currentUser.email || "GitHub 유저",
+        avatar: m.avatar_url || ""
+      };
+    }
+    function updateAuthUI() {
+      const loginBtn = document.getElementById("loginBtn");
+      const chip = document.getElementById("profileChip");
+      if (currentUser) {
+        const u = getUserDisplay();
+        loginBtn.style.display = "none";
+        chip.style.display = "inline-flex";
+        document.getElementById("headerNick").textContent = u.name;
+        document.getElementById("headerAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img" alt="avatar" />` : "👤";
       } else {
-        listEl.innerHTML = dmThreads.map(t => {
-          const last = t.messages[t.messages.length - 1];
-          return `<div class="dm-user-item ${t.id === activeDmId ? "active" : ""}" onclick="selectDm('${t.id}')">
-            <div class="dm-user-avatar">${escapeHtml(t.avatar || "👤")}</div>
-            <div class="dm-user-info"><div class="dm-user-name">${escapeHtml(t.name)}</div><div class="dm-user-last">${escapeHtml(last ? last.text : "새 대화")}</div></div>
-          </div>`;
-        }).join("");
+        loginBtn.style.display = "inline-block";
+        chip.style.display = "none";
       }
-      const active = dmThreads.find(t => t.id === activeDmId);
-      const header = document.getElementById("dmActiveHeader");
-      const box = document.getElementById("dmMessages");
-      if (!active) { header.textContent = "대화 상대를 선택하세요"; box.innerHTML = ""; return; }
-      header.textContent = `${active.avatar} ${active.name}`;
-      box.innerHTML = active.messages.map(m =>
-        `<div class="msg ${m.from === "me" ? "user" : "assistant"}">${escapeHtml(m.text)}<div style="font-size:10px; opacity:0.65; margin-top:4px; text-align:${m.from === "me" ? "right" : "left"};">${escapeHtml(m.time || "")}</div></div>`
-      ).join("");
-      box.scrollTop = box.scrollHeight;
+      const map = { local: "Local (데모)", gemini: "Google Gemini", openai: "OpenAI GPT" };
+      document.getElementById("providerLabel").textContent = map[settings.provider] || "Local";
     }
-    function selectDm(id) { activeDmId = id; renderDM(); }
-    function addDmUser() {
-      const name = prompt("DM을 보낼 닉네임을 입력하세요:");
-      if (!name || !name.trim()) return;
-      const newThread = { id: "u-" + Date.now(), name: name.trim(), avatar: "👤", messages: [] };
-      dmThreads.unshift(newThread); activeDmId = newThread.id; saveAll(); renderDM();
-    }
-    function sendDM() {
-      const input = document.getElementById("dmInput"); const text = input.value.trim();
-      const active = dmThreads.find(t => t.id === activeDmId); if (!text || !active) return;
-      active.messages.push({ from: "me", text, time: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) });
-      input.value = ""; saveAll(); renderDM();
+
+    /* Supabase DB 불러오기 */
+    async function fetchPapers() {
+      const { data, error } = await sb.from("papers").select("*").order("created_at", { ascending: false });
+      if (error) {
+        showToast("DB 불러오기 오류: " + error.message);
+        return;
+      }
+      papers = data || [];
+      const { data: cData } = await sb.from("comments").select("*").order("created_at", { ascending: true });
+      commentsMap = {};
+      (cData || []).forEach(c => {
+        if (!commentsMap[c.paper_id]) commentsMap[c.paper_id] = [];
+        commentsMap[c.paper_id].push(c);
+      });
+      renderGrid();
     }
 
     function setScope(scope, btn) {
       scopeFilter = scope;
       document.querySelectorAll(".chip-group .chip").forEach(c => c.classList.remove("active"));
-      btn.classList.add("active"); renderGrid();
+      btn.classList.add("active");
+      renderGrid();
     }
     function filterByTag(tag) {
-      tagFilter = tag; document.getElementById("activeTagLabel").textContent = "#" + tag;
-      document.getElementById("activeTagBar").classList.add("show"); renderGrid();
+      tagFilter = tag;
+      document.getElementById("activeTagLabel").textContent = "#" + tag;
+      document.getElementById("activeTagBar").classList.add("show");
+      renderGrid();
     }
     function clearTagFilter() {
-      tagFilter = ""; document.getElementById("activeTagBar").classList.remove("show"); renderGrid();
+      tagFilter = "";
+      document.getElementById("activeTagBar").classList.remove("show");
+      renderGrid();
     }
-    function addCategoryPrompt() {
-      const name = prompt("새 카테고리 이름:");
-      if (name && name.trim() && !categories.includes(name.trim())) { categories.push(name.trim()); saveAll(); renderGrid(); }
+
+    function triggerAddPaper() {
+      if (!currentUser) {
+        showToast("논문을 올리려면 먼저 GitHub 로그인을 해주세요!");
+        return;
+      }
+      document.getElementById("pdfInput").click();
     }
-    function triggerAddPaper() { document.getElementById("pdfInput").click(); }
 
     async function renderPdfThumbnail(file) {
       if (!window.pdfjsLib) return { thumbUrl: "", numPages: 1 };
       const buffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
       const page = await pdf.getPage(1);
-      const viewport = page.getViewport({ scale: 2.0 });
+      const viewport = page.getViewport({ scale: 0.7 });
       const canvas = document.createElement("canvas");
       canvas.width = viewport.width; canvas.height = viewport.height;
       await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-      return { thumbUrl: canvas.toDataURL("image/jpeg", 0.92), numPages: pdf.numPages || 1 };
+      return { thumbUrl: canvas.toDataURL("image/jpeg", 0.72), numPages: pdf.numPages || 1 };
     }
 
     async function handlePdfPicked(input) {
-      const file = input.files?.[0]; if (!file) return;
-      const btn = document.getElementById("addPdfBtn"); const old = btn.textContent;
-      btn.textContent = "표지 생성 중..."; btn.disabled = true;
-      let thumbUrl = "", totalPages = 10;
-      try { const res = await renderPdfThumbnail(file); thumbUrl = res.thumbUrl; totalPages = res.numPages; } catch (e) {}
-      const id = "p-" + Date.now();
-      try { await savePdfBlob(id, file); } catch (e) {}
-      papers.unshift({
-        id, title: file.name.replace(/\.pdf$/i, ""), authors: settings.nick || "익명 연구자",
-        current: 1, total: totalPages, reviewed: 0, category: "카테고리 없음", tags: [], scope: "mine",
-        cover: "", thumbUrl, modelBadge: getMyModelLabel(), core: "", notes: "",
-        likes: 0, liked: false, reposts: 0, reposted: false, bookmarked: false, comments: [], updatedAt: Date.now()
-      });
-      saveAll(); renderGrid(); input.value = ""; btn.textContent = old; btn.disabled = false;
-      openReview(id);
-    }
+      const file = input.files?.[0];
+      if (!file || !currentUser) return;
+      const btn = document.getElementById("addPdfBtn");
+      const old = btn.textContent;
+      btn.textContent = "업로드 중..."; btn.disabled = true;
 
-    async function handleAttachPdf(input) {
-      const file = input.files?.[0]; if (!file || !editingId) return;
-      const p = papers.find(x => x.id === editingId); if (!p) return;
+      let thumbUrl = "", totalPages = 1;
       try {
-        await savePdfBlob(p.id, file);
         const res = await renderPdfThumbnail(file);
-        p.thumbUrl = res.thumbUrl; p.total = res.numPages;
-        document.getElementById("editTotal").value = res.numPages;
-        saveAll(); renderGrid(); await loadPdfIntoFrame(p.id);
-        showToast("📄 1페이지 표지가 업데이트되었어요!");
-      } catch (e) { showToast("PDF 연결 오류"); }
-      input.value = "";
-    }
-
-    async function loadPdfIntoFrame(id) {
-      const frame = document.getElementById("pdfFrame"); const empty = document.getElementById("pdfEmpty");
-      if (currentPdfObjectUrl) { URL.revokeObjectURL(currentPdfObjectUrl); currentPdfObjectUrl = null; }
-      try {
-        const blob = await loadPdfBlob(id);
-        if (blob) { currentPdfObjectUrl = URL.createObjectURL(blob); frame.src = currentPdfObjectUrl; frame.style.display = "block"; empty.style.display = "none"; return; }
+        thumbUrl = res.thumbUrl;
+        totalPages = res.numPages;
       } catch (e) {}
-      frame.style.display = "none"; empty.style.display = "flex";
+
+      const u = getUserDisplay();
+      const newPaper = {
+        id: "p-" + Date.now(),
+        user_id: currentUser.id,
+        author_name: u.name,
+        author_avatar: u.avatar,
+        title: file.name.replace(/\.pdf$/i, ""),
+        authors: u.name,
+        current_page: 1,
+        total_pages: totalPages,
+        reviewed_pages: 0,
+        category: "카테고리 없음",
+        tags: [],
+        core: "",
+        notes: "",
+        model_badge: settings.model || settings.provider || "local",
+        thumb_url: thumbUrl,
+        likes: 0,
+        reposts: 0
+      };
+
+      const { error } = await sb.from("papers").insert(newPaper);
+      input.value = ""; btn.textContent = old; btn.disabled = false;
+      if (error) {
+        showToast("저장 오류: " + error.message);
+        return;
+      }
+      await fetchPapers();
+      openReview(newPaper.id);
+      showToast("공용 피드에 등록되었습니다!");
     }
 
-    function toggleLike(id) { const p = papers.find(x => x.id === id); if (!p) return; p.liked = !p.liked; p.likes = Math.max(0, (p.likes || 0) + (p.liked ? 1 : -1)); saveAll(); renderGrid(); }
-    function toggleRepost(id) { const p = papers.find(x => x.id === id); if (!p) return; p.reposted = !p.reposted; p.reposts = Math.max(0, (p.reposts || 0) + (p.reposted ? 1 : -1)); saveAll(); renderGrid(); }
-    function toggleBookmark(id) { const p = papers.find(x => x.id === id); if (!p) return; p.bookmarked = !p.bookmarked; saveAll(); renderGrid(); showToast(p.bookmarked ? "🔖 북마크 저장" : "북마크 해제"); }
+    async function toggleLike(id) {
+      if (!currentUser) { showToast("로그인 후 누를 수 있어요!"); return; }
+      const p = papers.find(x => x.id === id); if (!p) return;
+      const next = (p.likes || 0) + 1;
+      const { error } = await sb.from("papers").update({ likes: next }).eq("id", id);
+      if (!error) { p.likes = next; renderGrid(); }
+    }
+    async function toggleRepost(id) {
+      if (!currentUser) { showToast("로그인 후 누를 수 있어요!"); return; }
+      const p = papers.find(x => x.id === id); if (!p) return;
+      const next = (p.reposts || 0) + 1;
+      const { error } = await sb.from("papers").update({ reposts: next }).eq("id", id);
+      if (!error) { p.reposts = next; renderGrid(); }
+    }
+    function toggleBookmark(id) {
+      if (bookmarkedIds.includes(id)) bookmarkedIds = bookmarkedIds.filter(x => x !== id);
+      else bookmarkedIds.push(id);
+      localStorage.setItem("cr4p_bookmarks", JSON.stringify(bookmarkedIds));
+      renderGrid();
+      showToast(bookmarkedIds.includes(id) ? "🔖 북마크 저장" : "북마크 해제");
+    }
 
     function openComments(id) {
       const p = papers.find(x => x.id === id); if (!p) return;
-      commentingId = id; document.getElementById("commentModalTitle").textContent = `댓글 · ${p.title}`;
-      renderCommentList(p); document.getElementById("commentModal").classList.add("open");
+      commentingId = id;
+      document.getElementById("commentModalTitle").textContent = `댓글 · ${p.title}`;
+      renderCommentList(id);
+      document.getElementById("commentModal").classList.add("open");
     }
     function closeComments() { document.getElementById("commentModal").classList.remove("open"); commentingId = null; }
-    function renderCommentList(p) {
-      const box = document.getElementById("commentList"); const list = p.comments || [];
-      if (!list.length) { box.innerHTML = `<div class="hint" style="text-align:center; padding:24px 0;">아직 댓글이 없습니다.</div>`; return; }
-      box.innerHTML = list.map((c, idx) => `<div class="comment-item"><div class="comment-meta"><strong>${renderAvatarHtml(c.avatar, c.avatarImg, "comment-avatar-img")} ${escapeHtml(c.author || "익명 연구자")}</strong><span>${escapeHtml(c.time || "")} · <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;" onclick="deleteComment('${p.id}', ${idx})">삭제</button></span></div><div class="comment-text">${escapeHtml(c.text)}</div></div>`).join("");
+    function renderCommentList(paperId) {
+      const box = document.getElementById("commentList");
+      const list = commentsMap[paperId] || [];
+      if (!list.length) {
+        box.innerHTML = `<div class="hint" style="text-align:center; padding:24px 0;">아직 댓글이 없습니다.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(c => {
+        const isMine = currentUser && c.user_id === currentUser.id;
+        return `<div class="comment-item">
+          <div class="comment-meta">
+            <strong>${c.author_avatar ? `<img src="${c.author_avatar}" class="comment-avatar-img" />` : "👤 "}${escapeHtml(c.author_name || "익명")}</strong>
+            <span>${new Date(c.created_at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${isMine ? ` · <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;" onclick="deleteComment(${c.id}, '${paperId}')">삭제</button>` : ""}</span>
+          </div>
+          <div class="comment-text">${escapeHtml(c.content)}</div>
+        </div>`;
+      }).join("");
     }
-    function submitComment() {
-      const input = document.getElementById("commentInput"); const text = input.value.trim(); if (!text || !commentingId) return;
-      const p = papers.find(x => x.id === commentingId); if (!p) return;
-      if (!p.comments) p.comments = [];
-      p.comments.push({ author: settings.nick || "익명 연구자", avatar: settings.avatar || "👤", avatarImg: settings.avatarImg || "", text, time: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) });
-      input.value = ""; saveAll(); renderCommentList(p); renderGrid();
+    async function submitComment() {
+      if (!currentUser) { showToast("로그인 후 댓글을 작성할 수 있어요!"); return; }
+      const input = document.getElementById("commentInput");
+      const text = input.value.trim();
+      if (!text || !commentingId) return;
+      const u = getUserDisplay();
+      const { error } = await sb.from("comments").insert({
+        paper_id: commentingId, user_id: currentUser.id, author_name: u.name, author_avatar: u.avatar, content: text
+      });
+      if (error) { showToast("댓글 오류: " + error.message); return; }
+      input.value = "";
+      await fetchPapers();
+      renderCommentList(commentingId);
     }
-    function deleteComment(paperId, idx) { const p = papers.find(x => x.id === paperId); if (!p || !p.comments) return; p.comments.splice(idx, 1); saveAll(); renderCommentList(p); renderGrid(); }
-    function popularityScore(p) { return (p.likes || 0) + (p.reposts || 0) * 2 + (p.comments?.length || 0); }
+    async function deleteComment(commentId, paperId) {
+      const { error } = await sb.from("comments").delete().eq("id", commentId);
+      if (!error) { await fetchPapers(); renderCommentList(paperId); }
+    }
 
     function renderGrid() {
       const grid = document.getElementById("paperGrid");
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const sort = document.getElementById("sortSelect").value;
       let list = papers.filter(p => {
-        if (scopeFilter === "reposted" && !p.reposted) return false;
-        if (scopeFilter === "bookmarked" && !p.bookmarked) return false;
-        if (scopeFilter === "mine" && p.scope !== "mine") return false;
+        if (scopeFilter === "mine" && (!currentUser || p.user_id !== currentUser.id)) return false;
+        if (scopeFilter === "bookmarked" && !bookmarkedIds.includes(p.id)) return false;
         if (tagFilter && !(p.tags || []).some(t => t.toLowerCase() === tagFilter.toLowerCase())) return false;
-        return (p.title + " " + p.category + " " + p.authors + " " + (p.tags || []).join(" ")).toLowerCase().includes(q);
+        return (p.title + " " + (p.category || "") + " " + (p.authors || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q);
       });
       if (!list.length) {
         grid.innerHTML = `<div class="empty-state">
           <div style="font-size:15px; font-weight:700; color:var(--text);">아직 등록된 논문이 없습니다</div>
-          <div class="hint">오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 번째 논문을 추가해 보세요.</div>
-          <button class="btn-pill primary" onclick="triggerAddPaper()">+ PDF 넣기</button>
+          <div class="hint">오른쪽 위 <b>GitHub 로그인</b> 후 <b>PDF 넣기</b> 버튼을 눌러 첫 논문을 공유해 보세요!</div>
         </div>`;
         return;
       }
-      if (sort === "recent") list.sort((a, b) => b.updatedAt - a.updatedAt);
-      if (sort === "popular") list.sort((a, b) => popularityScore(b) - popularityScore(a));
-      if (sort === "progress") list.sort((a, b) => (b.current / b.total) - (a.current / a.total));
+      if (sort === "recent") list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      if (sort === "popular") list.sort((a, b) => ((b.likes || 0) + (b.reposts || 0) * 2) - ((a.likes || 0) + (a.reposts || 0) * 2));
+      if (sort === "progress") list.sort((a, b) => (b.current_page / (b.total_pages || 1)) - (a.current_page / (a.total_pages || 1)));
       if (sort === "title") list.sort((a, b) => a.title.localeCompare(b.title));
 
       grid.innerHTML = list.map(p => {
-        const eff = getEffectiveSummary(p);
-        const pct = Math.min(100, Math.round((p.current / (p.total || 1)) * 100));
-        const catOptions = categories.map(c => `<option value="${escapeAttr(c)}" ${c === p.category ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+        const pct = Math.min(100, Math.round(((p.current_page || 0) / (p.total_pages || 1)) * 100));
+        const isMine = currentUser && p.user_id === currentUser.id;
+        const isBm = bookmarkedIds.includes(p.id);
+        const cCount = (commentsMap[p.id] || []).length;
         const tagsHtml = (p.tags || []).length ? `<div class="tag-row">${p.tags.map(t => `<button class="tag-pill" onclick="event.stopPropagation(); filterByTag('${escapeAttr(t)}')">#${escapeHtml(t)}</button>`).join("")}</div>` : "";
-        const thumbContent = p.thumbUrl
-          ? `<img class="thumb-img" src="${p.thumbUrl}" alt="${escapeAttr(p.title)}" />`
-          : `<div><div class="thumb-paper-title">${escapeHtml(p.title)}</div><div class="thumb-paper-meta">${escapeHtml(p.authors || "")}</div><div class="thumb-abstract-label">Abstract</div><div class="thumb-abstract-text">${escapeHtml(eff.core || "")}</div></div><div class="thumb-lines"><div class="thumb-col"><div class="line"></div><div class="line"></div><div class="line short"></div></div><div class="thumb-col"><div class="line"></div><div class="line short"></div><div class="line"></div></div></div>`;
+        const thumbContent = p.thumb_url
+          ? `<img class="thumb-img" src="${p.thumb_url}" alt="${escapeAttr(p.title)}" />`
+          : `<div><div class="thumb-paper-title">${escapeHtml(p.title)}</div><div class="thumb-paper-meta">${escapeHtml(p.authors || "")}</div><div class="thumb-abstract-label">Abstract</div><div class="thumb-abstract-text">${escapeHtml(p.core || "")}</div></div><div class="thumb-lines"><div class="thumb-col"><div class="line"></div><div class="line"></div><div class="line short"></div></div><div class="thumb-col"><div class="line"></div><div class="line short"></div><div class="line"></div></div></div>`;
 
         return `<article class="card">
-          ${p.reposted ? `<div class="repost-tag">↻ ${escapeHtml(settings.nick)}님이 리포스트함</div>` : ""}
-          <div class="thumb ${p.thumbUrl ? "has-img" : (p.cover || "")}" onclick="openReview('${p.id}')">
-            <span class="thumb-model-badge ${eff.isOverride ? "local-override" : ""}">${eff.isOverride ? "내 버전 · " : ""}${escapeHtml(eff.modelBadge)}</span>
+          <div class="thumb ${p.thumb_url ? "has-img" : ""}" onclick="openReview('${p.id}')">
+            <span class="thumb-model-badge">${escapeHtml(p.model_badge || "CR4P")}</span>
             ${thumbContent}
           </div>
           <div class="card-title" onclick="openReview('${p.id}')">${escapeHtml(p.title)}</div>
-          <div class="card-meta">${p.current} / ${p.total}쪽 · ${p.reviewed || 0}쪽 해석</div>
+          <div class="uploader-row">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : "👤"} <span>${escapeHtml(p.author_name || "익명")}</span></div>
+          <div class="card-meta">${p.current_page || 0} / ${p.total_pages || 1}쪽 · ${escapeHtml(p.category || "카테고리 없음")}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           ${tagsHtml}
           <div class="social-bar">
             <div class="social-left">
-              <button class="social-btn ${p.liked ? "liked" : ""}" onclick="toggleLike('${p.id}')">${p.liked ? "♥" : "♡"} <span>${p.likes || 0}</span></button>
-              <button class="social-btn ${p.reposted ? "reposted" : ""}" onclick="toggleRepost('${p.id}')">↻ <span>${p.reposts || 0}</span></button>
-              <button class="social-btn" onclick="openComments('${p.id}')">💬 <span>${(p.comments || []).length}</span></button>
+              <button class="social-btn" onclick="toggleLike('${p.id}')">♡ <span>${p.likes || 0}</span></button>
+              <button class="social-btn" onclick="toggleRepost('${p.id}')">↻ <span>${p.reposts || 0}</span></button>
+              <button class="social-btn" onclick="openComments('${p.id}')">💬 <span>${cCount}</span></button>
             </div>
-            <button class="social-btn ${p.bookmarked ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')">${p.bookmarked ? "🔖" : "📑"}</button>
+            <button class="social-btn ${isBm ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')">${isBm ? "🔖" : "📑"}</button>
           </div>
-          <div class="card-actions">
-            <select onchange="changeCategory('${p.id}', this.value)">${catOptions}</select>
-            <div class="card-links">
-              <button onclick="renamePaper('${p.id}')">수정</button>
-              <button class="del" onclick="deletePaper('${p.id}')">삭제</button>
-            </div>
-          </div>
+          ${isMine ? `<div class="card-actions"><span>내 논문</span><div class="card-links"><button onclick="openReview('${p.id}')">수정</button><button class="del" onclick="deletePaper('${p.id}')">삭제</button></div></div>` : ""}
         </article>`;
       }).join("");
     }
 
-    function changeCategory(id, val) { const p = papers.find(x => x.id === id); if (p) { p.category = val; saveAll(); } }
-    function renamePaper(id) { const p = papers.find(x => x.id === id); if (!p) return; const next = prompt("새 제목:", p.title); if (next && next.trim()) { p.title = next.trim(); p.updatedAt = Date.now(); saveAll(); renderGrid(); } }
-    function deletePaper(id) { if (!confirm("삭제할까요?")) return; papers = papers.filter(x => x.id !== id); delete localOverrides[id]; saveAll(); renderGrid(); }
-
-    function updateVersionBarUI(p) {
-      const eff = getEffectiveSummary(p); const badge = document.getElementById("versionBadge");
-      badge.textContent = eff.modelBadge; badge.classList.toggle("local", eff.isOverride);
-      document.getElementById("versionSourceText").textContent = eff.isOverride ? "내 브라우저 덮어씀" : "기본 버전";
-      document.getElementById("revertOriginalBtn").style.display = eff.isOverride ? "inline-block" : "none";
+    async function deletePaper(id) {
+      if (!confirm("이 논문을 공용 피드에서 삭제할까요?")) return;
+      const { error } = await sb.from("papers").delete().eq("id", id);
+      if (error) { showToast("삭제 오류: " + error.message); return; }
+      await fetchPapers();
+      showToast("삭제되었습니다.");
     }
 
-    async function openReview(id) {
+    function openReview(id) {
       const p = papers.find(x => x.id === id); if (!p) return;
-      const eff = getEffectiveSummary(p); editingId = id;
-      document.getElementById("editTitle").value = p.title; document.getElementById("editAuthors").value = p.authors || "";
-      document.getElementById("editCurrent").value = p.current; document.getElementById("editTotal").value = p.total;
-      document.getElementById("editReviewed").value = p.reviewed || 0;
-      document.getElementById("editTags").value = (p.tags || []).join(", "); document.getElementById("editCore").value = eff.core;
-      document.getElementById("editNotes").value = p.notes || ""; document.getElementById("inlineAiQ").value = ""; document.getElementById("inlineAiAns").textContent = "";
-      document.getElementById("editCategory").innerHTML = categories.map(c => `<option value="${escapeAttr(c)}" ${c === p.category ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
-      document.getElementById("pdfPaneLabel").textContent = p.title; updateVersionBarUI(p);
-      document.getElementById("reviewModal").classList.add("open"); await loadPdfIntoFrame(id);
+      editingId = id;
+      document.getElementById("editTitle").value = p.title;
+      document.getElementById("editAuthors").value = p.authors || "";
+      document.getElementById("editCurrent").value = p.current_page || 1;
+      document.getElementById("editTotal").value = p.total_pages || 1;
+      document.getElementById("editReviewed").value = p.reviewed_pages || 0;
+      document.getElementById("editCategory").value = p.category || "카테고리 없음";
+      document.getElementById("editTags").value = (p.tags || []).join(", ");
+      document.getElementById("editCore").value = p.core || "";
+      document.getElementById("editNotes").value = p.notes || "";
+      document.getElementById("inlineAiQ").value = "";
+      document.getElementById("inlineAiAns").textContent = "";
+      document.getElementById("saveReviewBtn").style.display = (currentUser && p.user_id === currentUser.id) ? "inline-block" : "none";
+      document.getElementById("reviewModal").classList.add("open");
     }
-    function closeReview() {
-      document.getElementById("reviewModal").classList.remove("open"); editingId = null;
-      if (currentPdfObjectUrl) { URL.revokeObjectURL(currentPdfObjectUrl); currentPdfObjectUrl = null; }
-    }
-    function saveReview() {
+    function closeReview() { document.getElementById("reviewModal").classList.remove("open"); editingId = null; }
+    async function saveReview() {
       const p = papers.find(x => x.id === editingId); if (!p) return;
-      p.title = document.getElementById("editTitle").value.trim() || p.title;
-      p.authors = document.getElementById("editAuthors").value.trim();
-      p.current = Math.max(0, Number(document.getElementById("editCurrent").value) || 0);
-      p.total = Math.max(1, Number(document.getElementById("editTotal").value) || 1);
-      p.reviewed = Math.max(0, Number(document.getElementById("editReviewed").value) || 0);
-      p.category = document.getElementById("editCategory").value;
-      p.tags = document.getElementById("editTags").value.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean);
-      const coreVal = document.getElementById("editCore").value;
-      if (localOverrides[p.id]) localOverrides[p.id].core = coreVal; else p.core = coreVal;
-      p.notes = document.getElementById("editNotes").value; p.updatedAt = Date.now();
-      saveAll(); renderGrid(); closeReview(); showToast("저장되었습니다!");
+      const updates = {
+        title: document.getElementById("editTitle").value.trim() || p.title,
+        authors: document.getElementById("editAuthors").value.trim(),
+        current_page: Math.max(0, Number(document.getElementById("editCurrent").value) || 0),
+        total_pages: Math.max(1, Number(document.getElementById("editTotal").value) || 1),
+        reviewed_pages: Math.max(0, Number(document.getElementById("editReviewed").value) || 0),
+        category: document.getElementById("editCategory").value,
+        tags: document.getElementById("editTags").value.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean),
+        core: document.getElementById("editCore").value,
+        notes: document.getElementById("editNotes").value
+      };
+      const { error } = await sb.from("papers").update(updates).eq("id", editingId);
+      if (error) { showToast("저장 오류: " + error.message); return; }
+      await fetchPapers();
+      closeReview();
+      showToast("DB에 저장되었습니다!");
     }
 
-    async function reinterpretWithMyModel() {
-      const p = papers.find(x => x.id === editingId); if (!p) return;
-      const btn = document.getElementById("reinterpretBtn"); const old = btn.textContent; btn.textContent = "해석 중..."; btn.disabled = true;
-      const myLabel = getMyModelLabel(); const apiKey = getStoredApiKey();
-      try {
-        const newCore = (settings.provider === "local" || !apiKey)
-          ? `[${myLabel}로 재해석됨]\n${document.getElementById("editCore").value || p.title + " 요약"}\n(※ 실제 AI 응답을 원하면 프로필 설정에 API 키를 입력하세요.)`
-          : await callAI(`다음 논문 정보를 한국어로 2~3문장으로 다시 요약·해석하세요.\n\n제목: ${p.title}\n내용: ${document.getElementById("editCore").value}`);
-        localOverrides[p.id] = { core: newCore, modelBadge: myLabel, updatedAt: Date.now() };
-        document.getElementById("editCore").value = newCore; saveAll(); updateVersionBarUI(p); renderGrid();
-        showToast(`✨ ${myLabel} 버전으로 덮어썼어요!`);
-      } catch (e) { showToast("오류: " + e.message); }
-      finally { btn.textContent = old; btn.disabled = false; }
-    }
-    function revertToOriginal() {
-      const p = papers.find(x => x.id === editingId); if (!p) return;
-      delete localOverrides[p.id]; document.getElementById("editCore").value = p.core || "";
-      saveAll(); updateVersionBarUI(p); renderGrid(); showToast("원본 버전 복구됨");
-    }
     function copyMarkdown() {
-      const p = papers.find(x => x.id === editingId); if (!p) return;
-      const eff = getEffectiveSummary(p);
-      const md = `## ${document.getElementById("editTitle").value.trim()}\n- **저자:** ${document.getElementById("editAuthors").value.trim()}\n- **진행:** ${document.getElementById("editCurrent").value} / ${document.getElementById("editTotal").value}쪽\n- **버전:** ${eff.modelBadge}\n\n### 핵심 요약\n${document.getElementById("editCore").value}\n\n### 메모\n${document.getElementById("editNotes").value}`;
+      const md = `## ${document.getElementById("editTitle").value.trim()}\n- **저자:** ${document.getElementById("editAuthors").value.trim()}\n- **진행:** ${document.getElementById("editCurrent").value} / ${document.getElementById("editTotal").value}쪽\n\n### 핵심 요약\n${document.getElementById("editCore").value}\n\n### 메모\n${document.getElementById("editNotes").value}`;
       navigator.clipboard.writeText(md).then(() => showToast("📋 복사 완료!"));
     }
 
     async function callAI(prompt) {
-      const apiKey = getStoredApiKey();
-      if (settings.provider === "local" || !apiKey) return "[Local 데모 모드] 오른쪽 위 프로필 버튼에서 Gemini 또는 OpenAI API 키를 입력하면 실제 AI 답변을 받을 수 있어요.";
+      const apiKey = getApiKey();
+      if (settings.provider === "local" || !apiKey) return "[Local 데모 모드] 프로필 설정에서 Gemini 또는 OpenAI API 키를 입력하면 실제 AI 답변을 받을 수 있어요.";
       if (settings.provider === "gemini") {
         const model = settings.model || "gemini-3.8-flash";
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
@@ -1001,63 +746,62 @@
         });
         const data = await res.json(); return data.choices?.[0]?.message?.content || JSON.stringify(data);
       }
-      return "브라우저 직접 호출 시 Anthropic API는 CORS 제한이 있어 Gemini 또는 OpenAI 키 사용을 권장합니다.";
+      return "지원되지 않는 제공자입니다.";
     }
-
     async function askInlineAI() {
       const q = document.getElementById("inlineAiQ").value.trim(); if (!q) return;
       const ans = document.getElementById("inlineAiAns"); ans.textContent = "생각하는 중...";
       try { ans.textContent = await callAI(`논문: ${document.getElementById("editTitle").value}\n요약: ${document.getElementById("editCore").value}\n질문: ${q}`); }
       catch (e) { ans.textContent = "오류: " + e.message; }
     }
-
-    function handleAvatarUpload(input) {
-      const file = input.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => { pendingAvatarImg = e.target.result; document.getElementById("avatarPreview").innerHTML = `<img src="${pendingAvatarImg}" class="avatar-img lg" alt="avatar" />`; };
-      reader.readAsDataURL(file); input.value = "";
-    }
-    function clearAvatarImg() { pendingAvatarImg = ""; document.getElementById("avatarPreview").textContent = document.getElementById("profileAvatar").value.trim() || "👤"; }
-
-    function openSettings() {
-      pendingAvatarImg = settings.avatarImg || "";
-      document.getElementById("profileAvatar").value = settings.avatar || "👤";
-      document.getElementById("profileNick").value = settings.nick || "익명 연구자";
-      document.getElementById("avatarPreview").innerHTML = pendingAvatarImg ? `<img src="${pendingAvatarImg}" class="avatar-img lg" alt="avatar" />` : escapeHtml(settings.avatar || "👤");
-      document.getElementById("aiProvider").value = settings.provider;
-      document.getElementById("aiModel").value = settings.model;
-      document.getElementById("aiApiKey").value = getStoredApiKey();
-      document.getElementById("sessionOnlyKey").checked = settings.sessionOnly !== false;
-      updateKeyStatusUI(); document.getElementById("settingsModal").classList.add("open");
-    }
-    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
-    function saveSettings() {
-      const sessionOnly = document.getElementById("sessionOnlyKey").checked;
-      setStoredApiKey(document.getElementById("aiApiKey").value.trim(), sessionOnly);
-      settings = {
-        avatar: document.getElementById("profileAvatar").value.trim() || "👤",
-        avatarImg: pendingAvatarImg || "",
-        nick: document.getElementById("profileNick").value.trim() || "익명 연구자",
-        provider: document.getElementById("aiProvider").value,
-        model: document.getElementById("aiModel").value.trim(),
-        sessionOnly
-      };
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      updateProfileUI(); closeSettings(); renderGrid(); showToast("저장되었습니다!");
-    }
-    function updateProfileUI() {
-      document.getElementById("headerAvatar").innerHTML = renderAvatarHtml(settings.avatar, settings.avatarImg, "avatar-img");
-      document.getElementById("headerNick").textContent = settings.nick || "익명 연구자";
-      const map = { local: "Local (데모)", gemini: "Google Gemini", openai: "OpenAI GPT", anthropic: "Claude" };
-      document.getElementById("providerLabel").textContent = map[settings.provider] || "Local";
-    }
-
     function appendChat(role, text) {
       const box = document.getElementById("chatMessages");
       const div = document.createElement("div"); div.className = "msg " + role; div.textContent = text;
       box.appendChild(div); box.scrollTop = box.scrollHeight; return div;
     }
     async function sendChat() {
-      const input = document.getElementById("chatInput"); const
+      const input = document.getElementById("chatInput"); const q = input.value.trim(); if (!q) return;
+      input.value = ""; appendChat("user", q);
+      const pending = appendChat("assistant", "생각하는 중...");
+      const summary = papers.map(p => `- ${p.title} (${p.category}): ${p.core || "요약 없음"}`).join("\n");
+      try { pending.textContent = await callAI(`아래 논문 목록을 참고해 간결하고 친절하게 한국어로 답하세요.\n\n${summary}\n\n질문: ${q}`); }
+      catch (e) { pending.textContent = "오류: " + e.message; }
+    }
 
-        
+    function openSettings() {
+      const u = getUserDisplay();
+      document.getElementById("modalAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img" />` : "👤";
+      document.getElementById("modalUserName").textContent = u.name;
+      document.getElementById("modalUserEmail").textContent = currentUser?.email || "GitHub 연동됨";
+      document.getElementById("aiProvider").value = settings.provider;
+      document.getElementById("aiModel").value = settings.model;
+      document.getElementById("aiApiKey").value = getApiKey();
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+    function saveSettings() {
+      saveApiKey(document.getElementById("aiApiKey").value.trim());
+      settings = { provider: document.getElementById("aiProvider").value, model: document.getElementById("aiModel").value.trim() };
+      localStorage.setItem("cr4p_ai_settings", JSON.stringify(settings));
+      updateAuthUI(); closeSettings(); showToast("설정이 저장되었습니다!");
+    }
+
+    function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function escapeAttr(s) { return escapeHtml(s).replace(/"/g, "&quot;"); }
+
+    /* 초기 실행: 로그인 세션 확인 + DB 로드 */
+    async function init() {
+      const { data } = await sb.auth.getSession();
+      currentUser = data.session?.user || null;
+      updateAuthUI();
+      await fetchPapers();
+      sb.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        updateAuthUI();
+        renderGrid();
+      });
+    }
+    init();
+  </script>
+</body>
+</html>
