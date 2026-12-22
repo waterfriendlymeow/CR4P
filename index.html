@@ -123,11 +123,10 @@
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; width: 680px; max-width: 100%; max-height: 92vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
     .modal.small { width: 460px; }
-    .modal.split-modal { width: 1280px; height: 92vh; padding: 16px; overflow: hidden; }
+    .modal.split-modal { width: 1320px; height: 92vh; padding: 16px; overflow: hidden; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .modal-head h3 { font-size: 16px; }
 
-    /* 원문 / 해석 분할 레이아웃 */
     .split-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; flex: 1; min-height: 0; }
     .split-body.mode-pdf { grid-template-columns: 1fr; }
     .split-body.mode-pdf .review-pane { display: none; }
@@ -136,8 +135,17 @@
     .pdf-pane { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
     .pdf-pane iframe { width: 100%; height: 100%; border: none; flex: 1; background: #1e1e20; }
     .pdf-empty { flex: 1; display: grid; place-items: center; color: var(--muted); font-size: 13px; padding: 24px; text-align: center; }
-    .review-pane { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; min-height: 0; }
+    .review-pane { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; min-height: 0; }
     @media (max-width: 900px) { .split-body { grid-template-columns: 1fr; overflow-y: auto; } .pdf-pane { min-height: 380px; } }
+
+    /* 단락별 번호 해석 카드 */
+    .para-list { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+    .para-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
+    .para-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text); }
+    .para-num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; }
+    .para-body { font-size: 13px; line-height: 1.6; color: var(--text); white-space: pre-wrap; }
+    .para-easy { font-size: 12px; line-height: 1.5; color: #fde68a; background: rgba(245, 158, 11, 0.12); border-left: 3px solid var(--bookmark); padding: 7px 10px; border-radius: 6px; }
+    [data-theme="light"] .para-easy { color: #92400e; background: rgba(245, 158, 11, 0.14); }
 
     .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     .field input, .field select, .field textarea { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; }
@@ -247,7 +255,7 @@
     </div>
   </div>
 
-  <!-- 논문 원문 & 해석 분할 모달 -->
+  <!-- 논문 원문 & 단락별 해석 분할 모달 -->
   <div class="modal-backdrop" id="reviewModal">
     <div class="modal split-modal">
       <div class="modal-head">
@@ -270,6 +278,20 @@
         </div>
 
         <div class="review-pane">
+          <!-- 번호별 AI 단락 해석 섹션 -->
+          <div class="field" style="background:var(--surface-hover); padding:12px; border-radius:12px; border:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label style="margin:0; color:var(--text);">단락별 AI 해석 (<span id="transPageLabel">1</span>쪽)</label>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="number" id="transPageInput" min="1" value="1" style="width:62px; padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;" onchange="jumpPdfPage(this.value)" />
+                <button class="btn-pill primary" style="padding:5px 12px; font-size:12px;" id="translatePageBtn" onclick="translateCurrentPage()">이 페이지 단락별 해석</button>
+              </div>
+            </div>
+            <div id="paraResultList" class="para-list">
+              <div class="hint">페이지 번호를 고르고 <b>이 페이지 단락별 해석</b>을 누르면, 번호(1, 2, 3...)가 붙은 단락별 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다. (기술 용어는 영어 원문 유지)</div>
+            </div>
+          </div>
+
           <div class="field"><label>논문 제목</label><input type="text" id="editTitle" /></div>
           <div class="field-row">
             <div class="field"><label>논문 저자 (실제 저자)</label><input type="text" id="editAuthors" placeholder="예: Vaswani et al." /></div>
@@ -290,8 +312,12 @@
             <div class="field"><label>해석한 쪽</label><input type="number" id="editReviewed" min="0" /></div>
           </div>
           <div class="field"><label>해시태그 (쉼표로 구분)</label><input type="text" id="editTags" placeholder="LLM, Systems" /></div>
-          <div class="field"><label>핵심 요약 (Core)</label><textarea rows="4" id="editCore"></textarea></div>
-          <div class="field"><label>해석 / 자유 메모 / 질문</label><textarea rows="5" id="editNotes"></textarea></div>
+          <div class="field" style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+            <input type="checkbox" id="editPrivate" style="width:auto;" />
+            <label for="editPrivate" style="margin:0; cursor:pointer; color:var(--text);">🔒 나만 보기 (비공개)</label>
+          </div>
+          <div class="field"><label>핵심 요약 (Core)</label><textarea rows="3" id="editCore"></textarea></div>
+          <div class="field"><label>자유 메모 / 질문</label><textarea rows="3" id="editNotes"></textarea></div>
           <div class="field">
             <label>이 논문으로 AI에게 바로 질문하기 (나만 보임)</label>
             <div style="display:flex; gap:6px;">
@@ -411,6 +437,85 @@
       document.getElementById("modeReview").classList.toggle("active", mode === "review");
     }
 
+    function jumpPdfPage(pageNum) {
+      const n = Math.max(1, Number(pageNum) || 1);
+      document.getElementById("transPageLabel").textContent = n;
+      const p = papers.find(x => x.id === editingId);
+      if (p && p.pdf_url) {
+        document.getElementById("pdfFrame").src = p.pdf_url.split("#")[0] + "#page=" + n;
+      }
+    }
+
+    async function extractPageText(pdfUrl, pageNum) {
+      const pdf = await pdfjsLib.getDocument(pdfUrl).promise;
+      const safePage = Math.min(Math.max(1, pageNum), pdf.numPages);
+      const page = await pdf.getPage(safePage);
+      const content = await page.getTextContent();
+      return content.items.map(item => item.str + (item.hasEOL ? "\n" : " ")).join("").trim();
+    }
+
+    async function translateCurrentPage() {
+      const p = papers.find(x => x.id === editingId);
+      if (!p || !p.pdf_url) { showToast("PDF 원본 파일이 있는 논문만 해석할 수 있어요."); return; }
+      const pageNum = Math.max(1, Number(document.getElementById("transPageInput").value) || 1);
+      const btn = document.getElementById("translatePageBtn");
+      const box = document.getElementById("paraResultList");
+
+      btn.disabled = true; btn.textContent = "해석 중...";
+      box.innerHTML = `<div class="hint">PDF ${pageNum}쪽 텍스트를 읽고 AI로 단락별 해석하는 중...</div>`;
+
+      try {
+        const rawText = await extractPageText(p.pdf_url, pageNum);
+        if (!rawText) throw new Error("이 페이지에서 추출할 텍스트가 없습니다.");
+
+        const prompt = `너는 AI/CS 논문을 쉽고 정확하게 풀어주는 연구 조교야.
+아래는 논문 "${p.title}"의 ${pageNum}쪽 원문이야.
+
+규칙:
+1. 원문을 의미 단위(단락·그림 설명)로 나누고, 각 항목을 반드시 아래 형식으로만 출력해.
+[1] 한줄 제목
+해석: (자연스러운 한국어로 맥락과 뉘앙스를 살려 설명. 직역 금지)
+쉽게: (초보자도 한눈에 이해되도록 비유나 핵심 요약 1~2문장)
+
+2. KV cache, PagedAttention, vLLM, throughput, batch size, latency, attention, token, tensor, GPU memory, fragmentation, scheduling 같은 자주 쓰이는 기술 용어·모델명·수식·약어는 절대 번역하지 말고 영어 원문 그대로 유지해.
+3. 군더더기 인사말 없이 바로 [1]부터 시작해.
+
+원문:
+${rawText}`;
+
+        const aiText = await callAI(prompt);
+        renderParagraphCards(aiText);
+      } catch (e) {
+        box.innerHTML = `<div class="hint" style="color:var(--danger);">오류: ${escapeHtml(e.message)}</div>`;
+      } finally {
+        btn.disabled = false; btn.textContent = "이 페이지 단락별 해석";
+      }
+    }
+
+    function renderParagraphCards(aiText) {
+      const box = document.getElementById("paraResultList");
+      const blocks = aiText.split(/\n(?=\[\d+\])/).map(s => s.trim()).filter(Boolean);
+      if (!blocks.length) {
+        box.innerHTML = `<div class="para-card"><div class="para-body">${escapeHtml(aiText)}</div></div>`;
+        return;
+      }
+      box.innerHTML = blocks.map((blk, i) => {
+        const m = blk.match(/^\[(\d+)\]\s*(.*)/);
+        const num = m ? m[1] : String(i + 1);
+        const title = m ? m[2] : "";
+        const rest = m ? blk.slice(m[0].length).trim() : blk;
+        const easyMatch = rest.match(/쉽게:\s*([\s\S]*)$/);
+        const mainBody = easyMatch ? rest.slice(0, easyMatch.index).replace(/^해석:\s*/, "").trim() : rest.replace(/^해석:\s*/, "").trim();
+        const easyBody = easyMatch ? easyMatch[1].trim() : "";
+
+        return `<div class="para-card">
+          <div class="para-head"><span class="para-num">${num}</span><span>${escapeHtml(title)}</span></div>
+          <div class="para-body">${escapeHtml(mainBody)}</div>
+          ${easyBody ? `<div class="para-easy"><b>쉽게:</b> ${escapeHtml(easyBody)}</div>` : ""}
+        </div>`;
+      }).join("");
+    }
+
     function statusLabel(st) { return st === "away" ? "🟡 자리비움" : st === "offline" ? "⚫ 비활성화" : "🟢 활성화"; }
     function previewStatusDot(st) { document.getElementById("modalStatusDot").className = "status-dot lg " + st; }
 
@@ -528,9 +633,9 @@
       const u = getUserDisplay();
       const newPaper = {
         id, user_id: currentUser.id, author_name: u.name, author_avatar: u.avatar,
-        title: file.name.replace(/\.pdf$/i, ""), authors: "", // 실제 논문 저자를 직접 입력하도록 비워둠
+        title: file.name.replace(/\.pdf$/i, ""), authors: "",
         current_page: 1, total_pages: totalPages, reviewed_pages: 0,
-        category: "카테고리 없음", tags: [], core: "", notes: "",
+        category: "카테고리 없음", tags: [], core: "", notes: "", is_private: false,
         model_badge: settings.model || settings.provider || "local", thumb_url: thumbUrl, pdf_url: pdfUrl, likes: 0, reposts: 0
       };
       const { error } = await sb.from("papers").insert(newPaper);
@@ -590,7 +695,7 @@
         const thumbContent = p.thumb_url ? `<img class="thumb-img" src="${p.thumb_url}" alt="${escapeAttr(p.title)}" />` : `<div><div class="thumb-paper-title">${escapeHtml(p.title)}</div><div class="thumb-paper-meta">${escapeHtml(p.authors || "저자 미입력")}</div></div>`;
         return `<article class="card">
           <div class="thumb ${p.thumb_url ? "has-img" : ""}" onclick="openReview('${p.id}')"><span class="thumb-model-badge">${escapeHtml(p.model_badge || "CR4P")}</span>${thumbContent}</div>
-          <div class="card-title" onclick="openReview('${p.id}')">${escapeHtml(p.title)}</div>
+          <div class="card-title" onclick="openReview('${p.id}')">${p.is_private ? "🔒 " : ""}${escapeHtml(p.title)}</div>
           <div class="card-authors">저자: ${escapeHtml(p.authors || "미입력 (클릭해서 입력)")}</div>
           <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : "👤"}<span class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><span>올린 사람: ${escapeHtml(p.author_name || "익명")}</span></div>
           <div class="card-meta">${p.current_page || 0} / ${p.total_pages || 1}쪽 · ${escapeHtml(p.category || "카테고리 없음")}</div>
@@ -602,7 +707,7 @@
       }).join("");
     }
 
-    async function deletePaper(id) { if (!confirm("이 논문을 공용 피드에서 삭제할까요?")) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast("삭제 오류: " + error.message); return; } await fetchAll(); showToast("삭제되었습니다."); }
+    async function deletePaper(id) { if (!confirm("이 논문을 삭제할까요?")) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast("삭제 오류: " + error.message); return; } await fetchAll(); showToast("삭제되었습니다."); }
 
     function openReview(id) {
       const p = papers.find(x => x.id === id); if (!p) return;
@@ -610,13 +715,17 @@
       const dlLink = document.getElementById("pdfDownloadLink"), frame = document.getElementById("pdfFrame"), empty = document.getElementById("pdfEmpty");
       if (p.pdf_url) {
         dlLink.style.display = "inline-flex"; dlLink.href = p.pdf_url;
-        frame.style.display = "block"; empty.style.display = "none"; frame.src = p.pdf_url;
+        frame.style.display = "block"; empty.style.display = "none"; frame.src = p.pdf_url + "#page=" + (p.current_page || 1);
         setSplitMode("split");
       } else {
         dlLink.style.display = "none";
         frame.style.display = "none"; empty.style.display = "grid"; frame.src = "about:blank";
         setSplitMode("review");
       }
+      document.getElementById("transPageInput").value = p.current_page || 1;
+      document.getElementById("transPageLabel").textContent = p.current_page || 1;
+      document.getElementById("paraResultList").innerHTML = `<div class="hint">페이지 번호를 고르고 <b>이 페이지 단락별 해석</b>을 누르면, 번호(1, 2, 3...)가 붙은 단락별 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다.</div>`;
+
       document.getElementById("editTitle").value = p.title;
       document.getElementById("editAuthors").value = p.authors || "";
       document.getElementById("editCurrent").value = p.current_page || 1;
@@ -624,6 +733,7 @@
       document.getElementById("editReviewed").value = p.reviewed_pages || 0;
       document.getElementById("editCategory").value = p.category || "카테고리 없음";
       document.getElementById("editTags").value = (p.tags || []).join(", ");
+      document.getElementById("editPrivate").checked = Boolean(p.is_private);
       document.getElementById("editCore").value = p.core || "";
       document.getElementById("editNotes").value = p.notes || "";
       document.getElementById("inlineAiQ").value = ""; document.getElementById("inlineAiAns").textContent = "";
@@ -641,6 +751,7 @@
         reviewed_pages: Math.max(0, Number(document.getElementById("editReviewed").value) || 0),
         category: document.getElementById("editCategory").value,
         tags: document.getElementById("editTags").value.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean),
+        is_private: document.getElementById("editPrivate").checked,
         core: document.getElementById("editCore").value, notes: document.getElementById("editNotes").value
       };
       const { error } = await sb.from("papers").update(updates).eq("id", editingId);
@@ -676,7 +787,7 @@
             "Content-Type": "application/json", "x-api-key": apiKey,
             "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"
           },
-          body: JSON.stringify({ model: settings.model || "claude-3-5-sonnet-latest", max_tokens: 1024, messages: [{ role: "user", content: prompt }] })
+          body: JSON.stringify({ model: settings.model || "claude-3-5-sonnet-latest", max_tokens: 2048, messages: [{ role: "user", content: prompt }] })
         });
         const data = await res.json(); return data.content?.[0]?.text || JSON.stringify(data);
       }
@@ -736,3 +847,4 @@
   </script>
 </body>
 </html>
+
