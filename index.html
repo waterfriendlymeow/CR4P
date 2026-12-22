@@ -11,7 +11,7 @@
       --bg: #0f0f10; --surface: #18181a; --surface-hover: #222225; --text: #f4f4f5; --muted: #9a9aa0;
       --border: #26262a; --pill-bg: #1f1f22; --pill-active-bg: #ffffff; --pill-active-text: #111111;
       --accent: #f43f5e; --repost: #22c55e; --comment: #38bdf8; --bookmark: #f59e0b;
-      --away: #f59e0b; --online: #22c55e; --offline: #71717a; --model-badge: #a78bfa; --danger: #fb7185;
+      --away: #f0b232; --online: #23a55a; --dnd: #f23f43; --offline: #80848e; --model-badge: #a78bfa; --danger: #fb7185;
       --radius-lg: 16px; --radius-pill: 999px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     }
@@ -41,7 +41,7 @@
     .btn-pill.primary { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: var(--pill-active-bg); }
     .btn-pill.danger { background: rgba(251, 113, 133, 0.14); color: var(--danger); border-color: rgba(251, 113, 133, 0.4); }
     .btn-pill.accent { background: rgba(167, 139, 250, 0.16); color: var(--model-badge); border-color: rgba(167, 139, 250, 0.4); }
-    .btn-pill.following { background: rgba(34, 197, 94, 0.14); color: var(--online); border-color: rgba(34, 197, 94, 0.4); }
+    .btn-pill.following { background: rgba(35, 165, 90, 0.14); color: var(--online); border-color: rgba(35, 165, 90, 0.4); }
 
     .btn-icon { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); cursor: pointer; font-size: 15px; display: grid; place-items: center; flex-shrink: 0; }
     .profile-chip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px 0 6px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--pill-bg); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -50,7 +50,10 @@
     .avatar-img.lg { width: 44px; height: 44px; }
     .status-dot { position: absolute; bottom: -1px; right: -1px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--surface); background: var(--online); }
     .status-dot.lg { width: 12px; height: 12px; bottom: 0; right: 0; }
-    .status-dot.online { background: var(--online); } .status-dot.away { background: var(--away); } .status-dot.offline { background: var(--offline); }
+    .status-dot.online { background: var(--online); } .status-dot.away { background: var(--away); } .status-dot.dnd { background: var(--dnd); } .status-dot.offline { background: var(--offline); }
+    .st-dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--offline); } .st-dot.online { background: var(--online); } .st-dot.away { background: var(--away); } .st-dot.dnd { background: var(--dnd); }
+    #statusPick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #statusPick button { min-height: 40px; text-align: left; }
+    .edit-avatar { display: flex; align-items: center; gap: 12px; } .edit-avatar .avatar-img, .edit-avatar .no-avatar { width: 64px; height: 64px; font-size: 26px; }
     .comment-avatar-img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 4px; }
 
     main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
@@ -486,7 +489,7 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal small">
       <div class="modal-head">
-        <h3>내 계정 & 상태 설정</h3>
+        <h3>프로필 · 설정</h3>
         <button class="btn-icon" onclick="closeSettings()">✕</button>
       </div>
       <div class="security-box" style="flex-direction:row; align-items:center; justify-content:space-between;">
@@ -504,12 +507,17 @@
       </div>
 
       <div class="field">
+        <label>프로필 사진</label>
+        <div class="edit-avatar"><span id="editAvatar"></span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;"><button class="btn-pill" onclick="document.getElementById('avatarInput').click()">사진 바꾸기</button><button class="btn-pill" onclick="useGitHubPhoto()">GitHub 사진으로</button></div></div>
+        <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="pickAvatar(this)" />
+      </div>
+      <div class="field"><label for="editNick">별명 (다른 사람들에게 보이는 이름)</label><input type="text" id="editNick" maxlength="40" autocomplete="off" /></div>
+
+      <div class="field">
         <label>활동 상태 (다른 친구들에게 표시됩니다)</label>
-        <select id="userStatusSelect" onchange="previewStatusDot(this.value)">
-          <option value="online">🟢 활성화 (온라인)</option>
-          <option value="away">🟡 자리비움</option>
-          <option value="offline">⚫ 비활성화 (오프라인 표시)</option>
-        </select>
+        <div id="statusPick"></div>
+        <div class="hint" id="statusHint" style="margin-top:6px;"></div>
       </div>
 
       <div class="field">
@@ -528,7 +536,7 @@
       </div>
       <div class="field">
         <label>모델 이름</label>
-        <input type="text" id="aiModel" list="modelList" autocomplete="off" placeholder="예: gemini-3.8-flash / gpt-4o-mini / claude-3-5-sonnet-latest" />
+        <input type="text" id="aiModel" list="modelList" autocomplete="off" placeholder="Gemini는 비워둬도 돼요" />
       </div>
       <div class="field">
         <label>API Key (내 브라우저에만 임시 저장)</label>
@@ -542,7 +550,7 @@
         <button class="btn-pill danger" onclick="deleteApiKeyNow()">키 삭제</button>
         <div style="display:flex; gap:8px;">
           <button class="btn-pill" onclick="closeSettings()">취소</button>
-          <button class="btn-pill primary" onclick="saveSettings()">저장</button>
+          <button class="btn-pill primary" id="saveSettingsBtn" onclick="saveSettings()">저장</button>
         </div>
       </div>
     </div>
@@ -562,6 +570,19 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "프로필 사진": "Profile photo",
+      "사진 바꾸기": "Change photo",
+      "GitHub 사진으로": "Use GitHub photo",
+      "별명 (다른 사람들에게 보이는 이름)": "Nickname (the name others see)",
+      "활성화": "Online",
+      "자리비움": "Away",
+      "알림 끔": "Do not disturb",
+      "비활성화": "Offline",
+      "활동은 그대로 하면서 새 메시지 알림만 안 떠요. 온 메시지 숫자는 메시지 탭에서 볼 수 있어요.": "Stay active without new-message alerts. The Messages tab still shows your unread count.",
+      "Gemini는 비워둬도 돼요": "Can be left blank for Gemini",
+      "별명을 입력해 주세요.": "Please enter a nickname.",
+      "프로필을 저장하지 못했어요: {0}": "Couldn't save your profile: {0}",
+      "프로필과 설정을 저장했어요!": "Profile and settings saved!",
       "+ 팔로우": "+ Follow",
       "+ 팔로우 요청": "+ Request to follow",
       "1분 한도에 걸려서 {0}초 뒤에 이어서 할게요.": "Hit the per-minute limit. Continuing in {0} seconds.",
@@ -610,14 +631,11 @@
       "{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.": "Stopped at page {0}. Press again to continue.",
       "{0}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.": "Explaining page {0} paragraph by paragraph... Feel free to look at other pages.",
       "↻ 리포스트했어요! 내 프로필에서 볼 수 있어요.": "↻ Reposted! You can find it on your profile.",
-      "⚫ 비활성화": "⚫ Offline",
-      "⚫ 비활성화 (오프라인 표시)": "⚫ Offline (appear offline)",
       "✉ {0}님의 새 메시지": "✉ New message from {0}",
       "⬇ 새 창 / 다운로드": "⬇ Open / download",
       "거절": "Decline",
       "결과": "Result",
       "결론": "Conclusion",
-      "계정 공개 설정을 바꾸지 못했어요: {0}": "Couldn't change account privacy: {0}",
       "공식 정보로 채웠어요. 저장을 눌러주세요.": "Filled in from official records. Press Save to keep it.",
       "그림": "Figure",
       "글이나 논문을 올리면 여기에 보여요.": "Posts and papers will show up here.",
@@ -626,7 +644,6 @@
       "나": "You",
       "나:": "You:",
       "나란히": "Side by side",
-      "내 계정 & 상태 설정": "Account & status",
       "내 기본 AI 제공자": "Default AI provider",
       "내 소식": "Mine",
       "내 업로드": "My upload",
@@ -686,8 +703,7 @@
       "삭제": "Delete",
       "삭제 오류: {0}": "Delete error: {0}",
       "삭제되었습니다.": "Deleted.",
-      "상태 · AI 설정": "Status & AI settings",
-      "상태와 설정이 저장되었습니다!": "Status and settings saved!",
+      "프로필 · 설정": "Profile & settings",
       "새 논문을 올리면 여기에 보여요.": "New papers will show up here.",
       "생각하는 중...": "Thinking...",
       "선택된 해시태그:": "Selected tag:",
@@ -710,7 +726,6 @@
       "여기서 나눈 대화는 다른 사람에게 보이지 않습니다. 등록된 논문 리뷰를 바탕으로 요약, 질문, 비교 분석을 도와드립니다.": "Other people can't see this chat. I can summarize, answer questions and compare papers using the reviews on this site.",
       "연구자 & 친구": "Researchers & friends",
       "예: Vaswani et al.": "e.g. Vaswani et al.",
-      "예: gemini-3.8-flash / gpt-4o-mini / claude-3-5-sonnet-latest": "e.g. gemini-3.8-flash / gpt-4o-mini / claude-3-5-sonnet-latest",
       "예: 핵심 기여 3줄 요약해줘": "e.g. Summarize the key contributions in 3 lines",
       "오류: {0}": "Error: {0}",
       "오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 논문을 공유해 보세요!": "Press <b>Add PDF</b> at the top right to share your first paper!",
@@ -724,7 +739,7 @@
       "원문만": "Paper",
       "이 논문으로 AI에게 바로 질문하기 (나만 보임)": "Ask AI about this paper (only you can see this)",
       "이 논문을 삭제할까요?": "Delete this paper?",
-      "이 모델의 오늘 무료 한도를 다 썼어요. 한도는 한국 시간 오후 4~5시쯤 다시 채워져요. 지금 계속하려면 내 프로필 → 상태 · AI 설정에서 다른 모델을 골라보세요.": "You've used up today's free quota for this model. It resets at midnight Pacific time. To continue now, pick another model in My profile → Status & AI settings.",
+      "이 모델의 오늘 무료 한도를 다 썼어요. 한도는 한국 시간 오후 4~5시쯤 다시 채워져요. 지금 계속하려면 내 프로필 → 프로필 · 설정에서 다른 모델을 골라보세요.": "You've used up today's free quota for this model. It resets at midnight Pacific time. To continue now, pick another model in My profile → Profile & settings.",
       "이 사진은 열 수 없어요. 다른 사진을 골라주세요.": "This photo can't be opened. Please choose another one.",
       "이 소식을 삭제할까요?": "Delete this post?",
       "이 쪽까지만 하고 멈춰요": "Stopping after this page",
@@ -804,10 +819,7 @@
       "🔒 비공개 계정이에요": "🔒 This account is private",
       "🔖 북마크": "🔖 Bookmarks",
       "🔖 북마크 저장": "🔖 Bookmarked",
-      "🔥 인기 순": "🔥 Popular",
-      "🟡 자리비움": "🟡 Away",
-      "🟢 활성화": "🟢 Online",
-      "🟢 활성화 (온라인)": "🟢 Online"
+      "🔥 인기 순": "🔥 Popular"
     };
     const T = (ko, ...a) => (lang === "en" ? EN[ko] ?? ko : ko).replace(/\{(\d)\}/g, (_, i) => a[i]);
     const locale = () => lang === "en" ? "en-US" : "ko-KR";
@@ -1152,30 +1164,49 @@ ${source}`;
       paneWidth = w; clearTimeout(paneTimer); paneTimer = setTimeout(drawPdfPage, 150);
     }).observe($id("pdfScroll"));
 
-    function statusLabel(st) { return st === "away" ? T("🟡 자리비움") : st === "offline" ? T("⚫ 비활성화") : T("🟢 활성화"); }
-    function previewStatusDot(st) { document.getElementById("modalStatusDot").className = "status-dot lg " + st; }
+    const STATUS = { online: "활성화", away: "자리비움", dnd: "알림 끔", offline: "비활성화" };
+    const statusLabel = st => `<i class="st-dot ${STATUS[st] ? st : "online"}"></i>${T(STATUS[st] || STATUS.online)}`;
+    let pickedStatus = "online", newAvatar = null;        // newAvatar: null 그대로, "github" 또는 새 사진 파일
+    function pickStatus(st) {
+      pickedStatus = st; document.getElementById("modalStatusDot").className = "status-dot lg " + st;
+      document.getElementById("statusPick").innerHTML = Object.keys(STATUS).map(k => `<button class="chip ${k === st ? "active" : ""}" aria-pressed="${k === st}" onclick="pickStatus('${k}')">${statusLabel(k)}</button>`).join("");
+      document.getElementById("statusHint").textContent = st === "dnd" ? T("활동은 그대로 하면서 새 메시지 알림만 안 떠요. 온 메시지 숫자는 메시지 탭에서 볼 수 있어요.") : "";
+    }
+    function showEditAvatar(url) { document.getElementById("editAvatar").innerHTML = url ? `<img src="${url}" class="avatar-img" alt="" />` : `<span class="no-avatar">👤</span>`; }
+    async function pickAvatar(input) {
+      const file = input.files?.[0]; input.value = ""; if (!file) return;
+      try { newAvatar = await shrinkPhoto(file, 400); } catch (e) { showToast(T("이 사진은 열 수 없어요. 다른 사진을 골라주세요.")); return; }
+      const r = new FileReader(); r.onload = () => showEditAvatar(r.result); r.readAsDataURL(newAvatar);
+    }
+    function useGitHubPhoto() { newAvatar = "github"; showEditAvatar(gitHubUser().avatar); }
 
     async function signInWithGitHub() {
+      localStorage.setItem("cr4p_status_back", localStorage.getItem("cr4p_status_back") || "online");
       const { error } = await sb.auth.signInWithOAuth({ provider: "github", options: { redirectTo: window.location.origin + window.location.pathname } });
       if (error) showToast(T("로그인 오류: {0}", error.message));
     }
     async function signOut() {
+      if (currentUser) localStorage.setItem("cr4p_status_back", myStatus);        // 다시 로그인하면 이 상태로 돌아온다
       if (currentUser) await sb.from("profiles").update({ status: "offline", updated_at: new Date().toISOString() }).eq("id", currentUser.id);
       await sb.auth.signOut();
       currentUser = null; myFollowingIds = [];
       closeSettings(); switchTab("papers"); updateAuthUI(); renderGrid(); renderPeople(); showToast(T("로그아웃되었습니다."));
     }
+    function gitHubUser() {
+      const m = currentUser?.user_metadata || {};
+      return { name: String(m.user_name || m.full_name || m.name || T("GitHub 유저")).slice(0, 40), avatar: safeUrl(m.avatar_url) };
+    }
     function getUserDisplay() {
       if (!currentUser) return { name: T("익명"), avatar: "" };
-      const m = currentUser.user_metadata || {};
-      return { name: m.user_name || m.full_name || m.name || currentUser.email || T("GitHub 유저"), avatar: m.avatar_url || "" };
+      const u = profileOf(currentUser.id);
+      return u ? { name: u.username || gitHubUser().name, avatar: u.avatar_url || "" } : gitHubUser();
     }
-    async function syncMyProfile(statusOverride) {
+    // 처음 로그인할 때만 GitHub 이름과 사진을 가져온다. 그 뒤로는 직접 정한 별명과 사진을 지킨다
+    async function syncMyProfile() {
       if (!currentUser) return;
-      const u = getUserDisplay(), st = statusOverride || myStatus || "online";
-      const { error } = await sb.from("profiles").upsert({ id: currentUser.id, username: u.name, avatar_url: u.avatar, status: st, updated_at: new Date().toISOString() });
-      if (!error) myStatus = st;
-      updateAuthUI();
+      const g = gitHubUser(), id = currentUser.id, back = localStorage.getItem("cr4p_status_back");
+      await sb.from("profiles").upsert({ id, username: g.name, avatar_url: g.avatar, status: "online" }, { onConflict: "id", ignoreDuplicates: true });
+      if (back) { localStorage.removeItem("cr4p_status_back"); await sb.from("profiles").update({ status: STATUS[back] ? back : "online" }).eq("id", id).eq("status", "offline"); }
     }
     function updateAuthUI() {
       const loginBtn = document.getElementById("loginBtn"), chip = document.getElementById("profileChip");
@@ -1210,7 +1241,9 @@ ${source}`;
       commentsMap = {}; (cR.data || []).forEach(c => { if (!commentsMap[c.paper_id]) commentsMap[c.paper_id] = []; commentsMap[c.paper_id].push(c); });
       papers.forEach(p => { p.thumb_url = safeUrl(p.thumb_url); p.pdf_url = safeUrl(p.pdf_url); p.author_avatar = safeUrl(p.author_avatar); });
       Object.values(commentsMap).flat().forEach(c => { c.author_avatar = safeUrl(c.author_avatar); });
-      profiles.forEach(u => { u.avatar_url = safeUrl(u.avatar_url); if (!["online", "away", "offline"].includes(u.status)) u.status = "online"; });
+      profiles.forEach(u => { u.avatar_url = safeUrl(u.avatar_url); if (!STATUS[u.status]) u.status = "online"; });
+      // 논문과 댓글에도 지금 쓰는 별명과 사진을 보여준다
+      for (const x of [...papers, ...Object.values(commentsMap).flat()]) { const u = profileOf(x.user_id); if (u) { x.author_name = u.username || x.author_name; x.author_avatar = u.avatar_url; } }
       myFollowingIds = currentUser ? followingOf(currentUser.id) : [];
       const me = currentUser && profiles.find(x => x.id === currentUser.id); if (me) myStatus = me.status;
       await signPhotos();
@@ -1287,7 +1320,7 @@ ${source}`;
       box.innerHTML = `<div class="profile-head">${avatarHtml(u.id, 84)}
           <div class="profile-info"><h1>${u.is_private ? "🔒 " : ""}${escapeHtml(u.username || T("익명"))}</h1><div class="person-status">${statusLabel(u.status)}</div>
             <div class="profile-counts">${open ? `<button class="name-link" onclick="setProfileTab('following')"><b>${people.following.length}</b> ${T("팔로잉")}</button><button class="name-link" onclick="setProfileTab('followers')"><b>${people.followers.length}</b> ${T("팔로워")}</button>` : T("비공개 계정")}</div></div>
-          <div class="profile-actions">${isMe ? `<button class="btn-pill" onclick="openSettings()">⚙ ${T("상태 · AI 설정")}</button>`
+          <div class="profile-actions">${isMe ? `<button class="btn-pill" onclick="openSettings()">⚙ ${T("프로필 · 설정")}</button>`
             : `<button class="btn-pill" onclick="openDM('${u.id}')">✉ ${T("메시지")}</button><button class="btn-pill ${isFol || asked ? "following" : "primary"}" onclick="toggleFollow('${u.id}')">${isFol ? T("팔로잉 ✓") : asked ? T("요청함 ✓") : u.is_private ? T("+ 팔로우 요청") : T("+ 팔로우")}</button>`}</div></div>
         ${waiting.length ? `<div class="request-box"><b>${T("팔로우 요청 {0}", waiting.length)}</b>${waiting.map(p => personCard(p, `<span style="display:flex; gap:6px;" onclick="event.stopPropagation()"><button class="btn-pill primary" onclick="answerFollow('${p.id}', true)">${T("승인")}</button><button class="btn-pill" onclick="answerFollow('${p.id}', false)">${T("거절")}</button></span>`)).join("")}</div>` : ""}
         <div class="profile-tabs">${tab("papers", T("올린 논문") + " " + mine.length)}${tab("reposts", T("리포스트") + (open ? " " + shared.length : ""))}${tab("news", T("소식"))}${tab("following", T("팔로잉"))}${tab("followers", T("팔로워"))}</div>${body}`;
@@ -1330,10 +1363,16 @@ ${source}`;
       document.getElementById("postBtn").textContent = posting ? T("올리는 중...") : T("올리기");
     }
     // 긴 쪽 1600px JPEG로 줄인다. 이때 사진에 든 위치 정보도 지워진다
-    async function shrinkPhoto(file) {
+    async function shrinkPhoto(file, square = 0) {
       const url = URL.createObjectURL(file), img = new Image();
       try {
         img.src = url; await img.decode();
+        const W = img.naturalWidth, H = img.naturalHeight;
+        if (square) {        // 가운데를 정사각형으로 자른다
+          const side = Math.min(W, H), sq = document.createElement("canvas"); sq.width = sq.height = square;
+          const c = sq.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, square, square); c.drawImage(img, (W - side) / 2, (H - side) / 2, side, side, 0, 0, square, square);
+          return await new Promise((ok, no) => sq.toBlob(b => b ? ok(b) : no(new Error("canvas")), "image/jpeg", 0.88));
+        }
         const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
         cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
         const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
@@ -1402,7 +1441,7 @@ ${source}`;
       if (m.receiver_id !== currentUser?.id || messages.some(x => x.id === m.id)) return;
       messages.push(m);
       if (view === "dm" && dmWith === m.sender_id && !document.hidden) markRead(m.sender_id);
-      else showToast(T("✉ {0}님의 새 메시지", nameOf(m.sender_id)));
+      else if (myStatus !== "dnd") showToast(T("✉ {0}님의 새 메시지", nameOf(m.sender_id)));
       renderDM();
     }
     async function markRead(id) {
@@ -1723,7 +1762,7 @@ ${source}`;
         const data = await res.json().catch(() => null);
         if (res.status === 429) {
           const info = data?.error?.details || [], wait = parseFloat(info.find(d => d.retryDelay)?.retryDelay);
-          if (/PerDay/.test(JSON.stringify(info))) throw new Error(T("이 모델의 오늘 무료 한도를 다 썼어요. 한도는 한국 시간 오후 4~5시쯤 다시 채워져요. 지금 계속하려면 내 프로필 → 상태 · AI 설정에서 다른 모델을 골라보세요."));
+          if (/PerDay/.test(JSON.stringify(info))) throw new Error(T("이 모델의 오늘 무료 한도를 다 썼어요. 한도는 한국 시간 오후 4~5시쯤 다시 채워져요. 지금 계속하려면 내 프로필 → 프로필 · 설정에서 다른 모델을 골라보세요."));
           if (wait <= 65 && i < retries) {        // 1분당 한도는 기다리면 풀린다
             showToast(T("1분 한도에 걸려서 {0}초 뒤에 이어서 할게요.", Math.ceil(wait)));
             await new Promise(r => setTimeout(r, wait * 1000 + 1000));
@@ -1785,7 +1824,7 @@ ${source}`;
       document.getElementById("modalAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img lg" />` : "👤";
       document.getElementById("modalUserName").textContent = u.name;
       document.getElementById("modalUserEmail").textContent = currentUser?.email || T("GitHub 연동됨");
-      document.getElementById("userStatusSelect").value = myStatus; previewStatusDot(myStatus);
+      pickStatus(myStatus); newAvatar = null; showEditAvatar(u.avatar); document.getElementById("editNick").value = u.name;
       document.getElementById("accountPrivate").checked = Boolean(profileOf(currentUser?.id)?.is_private);
       document.getElementById("modelChoices").innerHTML = "";
       document.getElementById("aiProvider").value = settings.provider;
@@ -1806,16 +1845,31 @@ ${source}`;
     }
     function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
     async function saveSettings() {
+      const nick = document.getElementById("editNick").value.trim();
+      if (currentUser && !nick) { showToast(T("별명을 입력해 주세요.")); return; }
       saveApiKey(document.getElementById("aiApiKey").value.trim());
       settings = { provider: document.getElementById("aiProvider").value, model: document.getElementById("aiModel").value.trim() };
       localStorage.setItem("cr4p_ai_settings", JSON.stringify(settings));
-      await syncMyProfile(document.getElementById("userStatusSelect").value);
-      const priv = document.getElementById("accountPrivate").checked;
-      if (currentUser && priv !== Boolean(profileOf(currentUser.id)?.is_private)) {
-        const { error } = await sb.from("profiles").update({ is_private: priv }).eq("id", currentUser.id);
-        if (error) { showToast(T("계정 공개 설정을 바꾸지 못했어요: {0}", error.message)); return; }
+      if (currentUser) {
+        const id = currentUser.id, store = sb.storage.from("avatars"), before = profileOf(id)?.avatar_url || "", btn = document.getElementById("saveSettingsBtn");
+        const change = { username: nick, status: pickedStatus, is_private: document.getElementById("accountPrivate").checked, updated_at: new Date().toISOString() };
+        let path = null; btn.disabled = true;
+        try {
+          if (newAvatar === "github") change.avatar_url = gitHubUser().avatar;
+          else if (newAvatar) {
+            const to = `${id}/${crypto.randomUUID()}.jpg`, { error } = await store.upload(to, newAvatar, { contentType: "image/jpeg" });
+            if (error) throw error;
+            path = to; change.avatar_url = store.getPublicUrl(to).data.publicUrl;
+          }
+          const { error } = await sb.from("profiles").update(change).eq("id", id);
+          if (error) { if (path) await store.remove([path]); throw error; }
+          const old = before.split("/avatars/")[1];
+          if (newAvatar && old?.startsWith(id + "/")) await store.remove([old]);        // 예전 사진은 지운다
+          newAvatar = null;
+        } catch (e) { showToast(T("프로필을 저장하지 못했어요: {0}", e.message)); return; }
+        finally { btn.disabled = false; }
       }
-      await fetchAll(); closeSettings(); showToast(T("상태와 설정이 저장되었습니다!"));
+      await fetchAll(); closeSettings(); showToast(T("프로필과 설정을 저장했어요!"));
     }
 
     function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -1836,4 +1890,3 @@ ${source}`;
   </script>
 </body>
 </html>
-
