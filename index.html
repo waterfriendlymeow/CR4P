@@ -181,7 +181,7 @@
     .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; width: 680px; max-width: 100%; max-height: 92vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
     .modal.small { width: 460px; }
     .paste-step { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; } .paste-step > b { flex: 0 0 24px; height: 24px; border-radius: 50%; background: var(--surface-hover); display: grid; place-items: center; font-size: 12px; } .paste-step > div { flex: 1; min-width: 0; } .paste-step .btn-pill { white-space: normal; min-height: 40px; }
-    .paste-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); } .paste-foot .btn-pill { margin-left: auto; } #pasteGroups { max-height: 120px; overflow-y: auto; }
+    .paste-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); } .paste-foot .btn-pill { margin-left: auto; } .pick-chips:empty { display: none; } #pasteGroups { max-height: 120px; overflow-y: auto; }
     .login-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font: 600 15px var(--font); cursor: pointer; } .login-btn.google { background: #fff; color: #1f1f1f; border-color: #747775; } .login-btn svg { width: 20px; height: 20px; flex-shrink: 0; } .login-btn:disabled { opacity: 0.6; cursor: default; }
     .modal.split-modal { width: 1320px; height: 92vh; padding: 16px; overflow: hidden; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -485,7 +485,7 @@
                 <span class="read-size" role="group" aria-label="해석 글자 크기"><button id="readDown" onclick="setReadSize(readSize - 10)" aria-label="글자 작게" title="글자 작게" style="font-size:11px;">A−</button><button id="readLabel" onclick="setReadSize(100)" title="글자 원래 크기로">100%</button><button id="readUp" onclick="setReadSize(readSize + 10)" aria-label="글자 크게" title="글자 크게" style="font-size:16px;">A+</button></span>
                 <button class="btn-pill primary" style="padding:5px 12px; font-size:12px;" id="translatePageBtn" onclick="translateCurrentPage()">이 페이지 해석</button>
                 <button class="btn-pill" style="padding:5px 12px; font-size:12px;" id="translateAllBtn" onclick="translateAll()">끝까지 해석</button>
-                <button class="btn-pill" style="padding:5px 12px; font-size:12px;" onclick="openPaste('page')">키 없이 Claude로</button>
+                <button class="btn-pill" style="padding:5px 12px; font-size:12px;" onclick="openPaste('page')">키 없이 내 AI로</button>
               </div>
             </div>
             <label class="share-line" id="shareLine"><input type="checkbox" id="shareBox" onchange="setSharing(this.checked)" /><span>내 해석을 다른 사람도 읽을 수 있게 공유</span></label>
@@ -548,13 +548,14 @@
   <div class="modal-backdrop" id="pasteModal">
     <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
       <div class="modal-head"><h3 id="pasteTitle"></h3><button class="btn-icon" onclick="closePaste()" aria-label="닫기"><i data-ic="x"></i></button></div>
-      <div class="hint">내 Claude 계정으로 해석해요. API 키는 필요 없어요.</div>
+      <div class="hint">평소 쓰는 AI를 고르세요. 내 계정으로 열리고, API 키는 필요 없어요.</div>
+      <div class="pick-chips" id="pasteAis"></div>
       <div class="pick-chips" id="pasteGroups"></div>
       <div class="paste-step"><b>1</b><div><button class="btn-pill primary" id="pasteCopy" onclick="copyPaste()"></button></div></div>
-      <div class="paste-step"><b>2</b><div>Claude에 붙여넣고 보내기. 답이 다 나오면 답 전체를 복사하세요.</div></div>
-      <div class="paste-step"><b>3</b><div class="field"><textarea id="pasteText" rows="4" placeholder="Claude의 답을 여기에 붙여넣기" onpaste="setTimeout(putAnswer)"></textarea></div></div>
+      <div class="paste-step"><b>2</b><div>AI에 붙여넣고 보내기. 답이 다 나오면 답 전체를 복사하세요.</div></div>
+      <div class="paste-step"><b>3</b><div class="field"><textarea id="pasteText" rows="4" placeholder="AI의 답을 여기에 붙여넣기" onpaste="setTimeout(putAnswer)"></textarea></div></div>
       <div id="pasteSay" role="status" style="font-size:13px; font-weight:600;"></div>
-      <div class="paste-foot"><label for="pasteModel">사용한 AI</label><select id="pasteModel" class="sort-select"></select><button class="btn-pill primary" id="pastePut" onclick="putAnswer()">답 넣기</button></div>
+      <div class="paste-foot"><span id="pasteModelRow"><label for="pasteModel">모델</label> <select id="pasteModel" class="sort-select"></select></span><button class="btn-pill primary" id="pastePut" onclick="putAnswer()">답 넣기</button></div>
     </div>
   </div>
 
@@ -675,27 +676,27 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
-      "키 없이 Claude로": "Use Claude without a key",
-      "키 없이 Claude로 해석": "Explain with Claude, no key",
-      "키 없이 Claude로 한장요약": "One-page summary with Claude, no key",
-      "내 Claude 계정으로 해석해요. API 키는 필요 없어요.": "This uses your own Claude account. No API key needed.",
-      "Claude에 붙여넣고 보내기. 답이 다 나오면 답 전체를 복사하세요.": "Paste it into Claude and send. When the answer is complete, copy all of it.",
-      "Claude의 답을 여기에 붙여넣기": "Paste Claude's answer here",
-      "사용한 AI": "AI used",
+      "키 없이 내 AI로": "Use my AI, no key",
+      "키 없이 내 AI로 해석": "Explain with my AI, no key",
+      "키 없이 내 AI로 한장요약": "One-page summary with my AI, no key",
+      "평소 쓰는 AI를 고르세요. 내 계정으로 열리고, API 키는 필요 없어요.": "Pick the AI you usually use. It opens with your own account. No API key needed.",
+      "AI에 붙여넣고 보내기. 답이 다 나오면 답 전체를 복사하세요.": "Paste it into the AI and send. When the answer is complete, copy all of it.",
+      "AI의 답을 여기에 붙여넣기": "Paste the AI's answer here",
+      "모델": "Model",
+      "질문 복사하고 {0} 열기": "Copy question and open {0}",
+      "질문 복사하기": "Copy question",
+      "질문을 복사했어요. {0}에 붙여넣고 보낸 뒤, 답을 복사해서 여기로 돌아오세요.": "Question copied. Paste it into {0}, send it, then copy the answer and come back here.",
+      "AI의 답을 먼저 붙여넣어 주세요.": "Paste the AI's answer first.",
+      "이건 답이 아니라 질문이에요. AI에 붙여넣고, 나온 답을 복사해 주세요.": "This is the question, not the answer. Paste it into the AI and copy the answer it gives.",
+      "답을 읽지 못했어요. AI의 답을 처음부터 끝까지 복사해 주세요.": "Couldn't read the answer. Copy the AI's answer from start to end.",
       "답 넣기": "Add answer",
       "다른 AI": "Another AI",
       "{0}~{1}쪽": "Pages {0}-{1}",
       "질문을 준비하고 있어요...": "Preparing the question...",
-      "질문 복사하고 Claude 열기": "Copy question and open Claude",
-      "{0} 질문 복사하고 Claude 열기": "{0}: copy question and open Claude",
       "다른 쪽을 골라주세요": "Pick other pages",
       "질문을 만들지 못했어요": "Couldn't prepare the question",
       "복사하지 못했어요. 한 번 더 눌러주세요.": "Couldn't copy. Please press it again.",
-      "질문을 복사했어요. Claude에 붙여넣고 보낸 뒤, 답을 복사해서 여기로 돌아오세요.": "Question copied. Paste it into Claude, send it, then copy the answer and come back here.",
-      "Claude의 답을 먼저 붙여넣어 주세요.": "Paste Claude's answer first.",
-      "이건 답이 아니라 질문이에요. Claude에 붙여넣고, 나온 답을 복사해 주세요.": "This is the question, not the answer. Paste it into Claude and copy the answer it gives.",
       "다른 논문의 답이에요. 이 논문의 질문으로 받은 답을 넣어주세요.": "This answer is for another paper. Use the answer to this paper's question.",
-      "답을 읽지 못했어요. Claude의 답을 처음부터 끝까지 복사해 주세요.": "Couldn't read the answer. Copy Claude's answer from start to end.",
       "한장요약을 넣었어요!": "One-page summary added!",
       "{0}쪽을 넣었어요. {1}쪽은 답에 없어서 한 번 더 물어봐 주세요.": "Added page {0}. Page {1} was missing from the answer, so please ask once more.",
       "{0}쪽을 넣었어요! 이어서 {1}을 하면 돼요.": "Added page {0}! Next: {1}.",
@@ -1777,9 +1778,14 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       saveTrans(p.id, l); await saveShared(p.id, l, String(key));
     }
 
-    /* ---------- AI 키 없이: 질문을 복사해 Claude에 묻고, 답을 붙여넣는다 ---------- */
+    /* ---------- AI 키 없이: 질문을 복사해 쓰던 AI에 묻고, 답을 붙여넣는다 ---------- */
     let paste = null, pasteNo = 0;        // { kind, p, doc, l, group, parts, prompt }
-    const PASTE_STEP = 3, PASTE_MODELS = [["claude-opus-5-6", "Claude Opus 5.6"], ["claude-sonnet-5-6", "Claude Sonnet 5.6"], ["claude-haiku-5-5", "Claude Haiku 5.5"], ["", "다른 AI"]];
+    const PASTE_STEP = 3, PASTE_MODELS = [["claude-opus-5-6", "Claude Opus 5.6"], ["claude-sonnet-5-6", "Claude Sonnet 5.6"], ["claude-haiku-5-5", "Claude Haiku 5.5"]];
+    // 이름, 새 대화 주소. 각자 자기 계정으로 로그인된 창이 열린다
+    const PASTE_AI = { claude: ["Claude", "https://claude.ai/new"], chatgpt: ["ChatGPT", "https://chatgpt.com/"], gemini: ["Gemini", "https://gemini.google.com/app"], deepseek: ["DeepSeek", "https://chat.deepseek.com/"], other: ["다른 AI", ""] };
+    let pasteAi = PASTE_AI[localStorage.getItem("cr4p_paste_ai")] ? localStorage.getItem("cr4p_paste_ai") : "claude";
+    function pickAi(k) { pasteAi = k; localStorage.setItem("cr4p_paste_ai", k); sayPaste(""); drawPaste(); }
+    const pasteModelName = () => pasteAi === "claude" ? $id("pasteModel").value : pasteAi === "other" ? "" : PASTE_AI[pasteAi][0];
     const paperCode = p => String(p.id).replace(/\W/g, "").slice(-6).toLowerCase();
     const pasteGroups = () => Array.from({ length: Math.ceil(paste.doc.numPages / PASTE_STEP) }, (_, g) => Array.from({ length: PASTE_STEP }, (_, i) => g * PASTE_STEP + i + 1).filter(n => n <= paste.doc.numPages));
     const isRead = n => Boolean(versions(paste.p.id, n, paste.l).length) || paste.empty.has(n), groupDone = g => g.every(isRead);
@@ -1798,11 +1804,14 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
     function sayPaste(text, bad) { const el = $id("pasteSay"); el.textContent = text; el.style.display = text ? "" : "none"; el.style.color = bad ? "var(--danger)" : "var(--text)"; }
     function drawPaste() {
       const all = paste.kind === "page" ? pasteGroups() : [];
-      $id("pasteTitle").textContent = paste.kind === "sum" ? T("키 없이 Claude로 한장요약") : T("키 없이 Claude로 해석");
+      $id("pasteTitle").textContent = paste.kind === "sum" ? T("키 없이 내 AI로 한장요약") : T("키 없이 내 AI로 해석");
+      $id("pasteAis").innerHTML = Object.entries(PASTE_AI).map(([k, [n]]) => `<button class="chip ${k === pasteAi ? "active" : ""}" aria-pressed="${k === pasteAi}" onclick="pickAi('${k}')">${T(n)}</button>`).join("");
+      $id("pasteModelRow").style.display = pasteAi === "claude" ? "" : "none";
+      const ai = PASTE_AI[pasteAi], pages = paste.parts?.length ? span2(paste.parts.map(x => x.n)) : "";
       $id("pasteGroups").style.display = all.length ? "" : "none";
       $id("pasteGroups").innerHTML = all.map((g, i) => `<button class="chip ${i === paste.group ? "active" : ""}" aria-pressed="${i === paste.group}" onclick="pickGroup(${i})">${groupDone(g) ? ic("check") : ""}${span2(g)}</button>`).join("");
       $id("pasteCopy").disabled = !paste.prompt;
-      $id("pasteCopy").textContent = !paste.prompt ? T("질문을 준비하고 있어요...") : paste.kind === "sum" ? T("질문 복사하고 Claude 열기") : T("{0} 질문 복사하고 Claude 열기", span2(paste.parts.map(x => x.n)));
+      $id("pasteCopy").textContent = !paste.prompt ? T("질문을 준비하고 있어요...") : ((pages ? pages + " " : "") + (ai[1] ? T("질문 복사하고 {0} 열기", ai[0]) : T("질문 복사하기")));
     }
     async function preparePaste() {
       const me = paste, no = ++pasteNo; me.prompt = ""; me.parts = []; drawPaste();
@@ -1830,20 +1839,21 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       const text = paste.prompt; let ok = copyNow(text);
       if (!ok) try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
       if (!ok) { sayPaste(T("복사하지 못했어요. 한 번 더 눌러주세요."), true); return; }
-      sayPaste(T("질문을 복사했어요. Claude에 붙여넣고 보낸 뒤, 답을 복사해서 여기로 돌아오세요."));
-      window.open("https://claude.ai/new", "_blank", "noopener");
+      const [name, url] = PASTE_AI[pasteAi];
+      sayPaste(T("질문을 복사했어요. {0}에 붙여넣고 보낸 뒤, 답을 복사해서 여기로 돌아오세요.", T(name)));
+      if (url) window.open(url, "_blank", "noopener");
     }
     async function putAnswer() {
       const me = paste, box = $id("pasteText"), text = box.value.replace(/\r/g, "").replace(/^\s*```.*$/gm, "").trim(), code = me && paperCode(me.p);
       if (!me || me.saving) return;
-      if (!text) { sayPaste(T("Claude의 답을 먼저 붙여넣어 주세요."), true); return; }
-      if (me.prompt && text.includes(me.prompt.slice(0, 60))) { sayPaste(T("이건 답이 아니라 질문이에요. Claude에 붙여넣고, 나온 답을 복사해 주세요."), true); return; }
+      if (!text) { sayPaste(T("AI의 답을 먼저 붙여넣어 주세요."), true); return; }
+      if (me.prompt && text.includes(me.prompt.slice(0, 60))) { sayPaste(T("이건 답이 아니라 질문이에요. AI에 붙여넣고, 나온 답을 복사해 주세요."), true); return; }
       const others = [...text.matchAll(/\[\[\s*PAGE\s+\d+\s+(\w+)\s*\]\]|PAPER-ID:\s*(\w+)/gi)].some(m => (m[1] || m[2]).toLowerCase() !== code);
       if (others) { sayPaste(T("다른 논문의 답이에요. 이 논문의 질문으로 받은 답을 넣어주세요."), true); return; }
-      const model = $id("pasteModel").value; localStorage.setItem("cr4p_paste_model", model); me.saving = true; $id("pastePut").disabled = true;
+      const model = pasteModelName(); if (pasteAi === "claude") localStorage.setItem("cr4p_paste_model", model); me.saving = true; $id("pastePut").disabled = true;
       try {
         if (me.kind === "sum") {
-          const card = parseLabels(text, SUM_KEYS); if (!card.one || !card.problem && !card.idea) throw new Error(T("답을 읽지 못했어요. Claude의 답을 처음부터 끝까지 복사해 주세요."));
+          const card = parseLabels(text, SUM_KEYS); if (!card.one || !card.problem && !card.idea) throw new Error(T("답을 읽지 못했어요. AI의 답을 처음부터 끝까지 복사해 주세요."));
           await keepCards(me.p, me.l, SUM, { cards: [card], model, page: 1 }); delete sumErr[me.p.id];
           closePaste(); renderParagraphs(); showToast(T("한장요약을 넣었어요!")); return;
         }
@@ -1855,7 +1865,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
           const cards = parseParagraphs(answers[n], me.parts.find(x => x.n === n)?.lines || await pageLines(me.doc, n)); if (!cards.length) continue;
           await keepCards(me.p, me.l, n, { cards, model }); got.push(n);
         }
-        if (!got.length) throw new Error(T("답을 읽지 못했어요. Claude의 답을 처음부터 끝까지 복사해 주세요."));
+        if (!got.length) throw new Error(T("답을 읽지 못했어요. AI의 답을 처음부터 끝까지 복사해 주세요."));
         const missing = me.parts.map(x => x.n).filter(n => !got.includes(n)); box.value = "";
         if (editingId === me.p.id) { goPage(got[0]); renderParagraphs(); }
         if (paste !== me) return;
@@ -1903,7 +1913,7 @@ ${text.slice(0, 160000)}`;
     function renderSummary() {
       if (viewMode !== "sum" || !editingId) return;
       const p = papers.find(x => x.id === editingId), v = seen(editingId, SUM), c = v?.cards?.[0], busy = sumBusy === editingId, err = sumErr[editingId]; if (!p) return;
-      const btn = p.pdf_url ? `<button class="btn-pill primary" ${sumBusy ? "disabled" : ""} onclick="makeSummary()">${busy ? T("요약하는 중...") : !c ? T("한장요약 만들기") : v.by === "me" ? T("다시 요약") : T("내 AI로 다시 요약")}</button> <button class="btn-pill" onclick="openPaste('sum')">${T("키 없이 Claude로")}</button>` : "";
+      const btn = p.pdf_url ? `<button class="btn-pill primary" ${sumBusy ? "disabled" : ""} onclick="makeSummary()">${busy ? T("요약하는 중...") : !c ? T("한장요약 만들기") : v.by === "me" ? T("다시 요약") : T("내 AI로 다시 요약")}</button> <button class="btn-pill" onclick="openPaste('sum')">${T("키 없이 내 AI로")}</button>` : "";
       const note = (busy ? `<div class="hint">${T("논문 전체를 읽고 한 장으로 정리하는 중이에요...")}</div>${progHtml("sum")}` : "") + (err ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(err))}</div>` : "");
       const link = t => pageLinks(t, "setSplitMode('split'); "), rows = t => t.split("\n").map(x => x.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").trim()).filter(Boolean), pair = x => { const i = x.indexOf("|"); return i < 0 ? ["", x] : [x.slice(0, i).trim(), x.slice(i + 1).trim()]; };
       const box = (k, h, body) => body ? `<section class="sum-box k-${k}"><h4>${h}</h4>${body}</section>` : "", list = (t, tag) => t ? `<${tag}>${rows(t).map(x => `<li>${link(x)}</li>`).join("")}</${tag}>` : "";
