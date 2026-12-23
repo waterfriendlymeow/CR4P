@@ -151,7 +151,9 @@
     .ic { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     .btn-icon .ic, .page-arrow .ic { width: 18px; height: 18px; margin: 0; } .social-btn .ic { width: 17px; height: 17px; margin: 0 1px 0 0; } .social-btn.bookmarked .ic { fill: currentColor; } .no-avatar .ic { width: 55%; height: 55%; margin: 0; } #headerAvatar .ic, #modalAvatar .ic { width: 18px; height: 18px; margin: 0; vertical-align: middle; }
     .src-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .field .src-line select { width: auto; max-width: 100%; padding: 4px 8px; font-size: 12px; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); } .src-line b { color: var(--text); font-weight: 600; }
-    .share-line { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); } .field .share-line input { width: auto; margin: 0; } .field .share-line { display: flex; margin-bottom: 0; cursor: pointer; }
+    .share-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); } .share-line:empty { display: none; } .share-line .btn-pill, .src-line .btn-pill { padding: 5px 11px; font-size: 12px; }
+    .share-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; margin-right: 6px; } .share-dot.on { background: var(--online); }
+    .ai-badge { padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 600; } .src-up { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .fig-box { display: flex; flex-direction: column; gap: 8px; } .fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .fig-row .chip { padding: 5px 11px; font-size: 12px; } .fig-row .chip.done { border-color: var(--online); }
     .fig-card dl { display: flex; flex-direction: column; gap: 9px; margin: 0; } .fig-card dt { font-size: calc(12px * var(--read, 1)); font-weight: 700; color: var(--muted); } .fig-card dd { margin: 2px 0 0; font-size: calc(13px * var(--read, 1)); line-height: 1.6; white-space: pre-wrap; } .page-ref { padding: 0; border: none; background: none; color: var(--comment); font: inherit; cursor: pointer; }
     .read-size { display: inline-flex; align-items: center; } .read-size button { min-width: 32px; height: 30px; border: none; border-radius: 8px; background: none; color: var(--text); font: 600 12px var(--font); cursor: pointer; } .read-size button:hover { background: var(--bg); } .read-size button:disabled { opacity: 0.35; cursor: default; }
@@ -498,10 +500,11 @@
                 <span class="read-size" role="group" aria-label="해석 글자 크기"><button id="readDown" onclick="setReadSize(readSize - 10)" aria-label="글자 작게" title="글자 작게" style="font-size:11px;">A−</button><button id="readLabel" onclick="setReadSize(100)" title="글자 원래 크기로">100%</button><button id="readUp" onclick="setReadSize(readSize + 10)" aria-label="글자 크게" title="글자 크게" style="font-size:16px;">A+</button></span>
                 <button class="btn-pill primary" style="padding:5px 12px; font-size:12px;" id="translatePageBtn" onclick="translateCurrentPage()">이 페이지 해석</button>
                 <button class="btn-pill" style="padding:5px 12px; font-size:12px;" id="translateAllBtn" onclick="translateAll()">끝까지 해석</button>
+                <button class="btn-pill" style="padding:5px 12px; font-size:12px; display:none;" id="updateAllBtn" onclick="updateAll()"></button>
                 <button class="btn-pill" style="padding:5px 12px; font-size:12px;" onclick="openPaste('page')">키 없이 내 AI로</button>
               </div>
             </div>
-            <label class="share-line" id="shareLine"><input type="checkbox" id="shareBox" onchange="setSharing(this.checked)" /><span>내 해석을 다른 사람도 읽을 수 있게 공유</span></label>
+            <div class="share-line" id="shareLine"></div>
             <div class="job-prog" id="jobHere" data-kind="page" style="display:none;"><div class="job-track"><i></i></div><div class="job-time"></div><div class="hint job-tip"></div></div>
             <div id="paraResultList" class="para-list">
             </div>
@@ -562,6 +565,7 @@
     <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
       <div class="modal-head"><h3 id="pasteTitle"></h3><button class="btn-icon" onclick="closePaste()" aria-label="닫기"><i data-ic="x"></i></button></div>
       <div class="hint">평소 쓰는 AI를 고르세요. 내 계정으로 열리고, API 키는 필요 없어요.</div>
+      <div class="security-box" id="pasteCompare" style="display:none;"></div>
       <div class="pick-chips" id="pasteAis"></div>
       <div id="pasteStepRow"><div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted);"><label for="pasteStep">한 번에</label><select id="pasteStep" class="sort-select" onchange="setPasteStep(this.value)"><option value="3">3쪽씩</option><option value="6">6쪽씩</option><option value="999">논문 전체</option></select></div>
         <div class="hint" id="pasteStepHint" style="margin-top:6px;">많이 넣을수록 편하지만, 답이 짧아지거나 중간에 끊길 수 있어요. 빠진 쪽은 다시 물어보게 알려드려요.</div></div>
@@ -697,6 +701,30 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "내 해석 공유 중": "Sharing my explanations",
+      "내 해석은 나만 보는 중": "Only I can see my explanations",
+      "해석하면 다른 사람도 볼 수 있어요": "Others will be able to see your explanations",
+      "해석해도 나만 볼 수 있어요": "Only you will see your explanations",
+      "공유 취소": "Stop sharing",
+      "나만 보기": "Keep private",
+      "공유하기": "Share",
+      "{0}님의 해석": "By {0}",
+      "AI 버전 정보 없음": "AI version unknown",
+      "해석한 AI": "AI used",
+      "내 AI({0})가 더 상위 버전이에요.": "Your AI ({0}) is a higher version.",
+      "내 버전으로 업데이트": "Update with mine",
+      "다른 AI로 업데이트": "Update with another AI",
+      "{0}쪽을 {1}로 다시 해석할까요? AI 사용량이 들어요.": "Redo {0} pages with {1}? This uses your AI quota.",
+      "모두 업데이트했어요!": "All updated!",
+      "내 버전으로 모두 업데이트 ({0}쪽)": "Update all with mine ({0} pages)",
+      "내 AI로 해석 업데이트": "Update with my AI",
+      "내 AI로 한장요약 업데이트": "Update the summary with my AI",
+      "고른 모델이 더 상위 버전이에요.": "The model you picked is a higher version.",
+      "지금 해석이 더 상위 버전이에요.": "The current one is a higher version.",
+      "같은 버전이에요.": "Same version.",
+      "어느 쪽이 더 좋은지 바로 비교하기 어려워요.": "These can't be compared directly.",
+      "지금 해석": "Current:",
+      "새 답은 내 해석으로 저장되고, 다른 사람 해석은 그대로 남아요.": "The new answer is saved as yours. Other people's stay as they are.",
       "해석 칸 너비 조절": "Resize the explanation panel",
       "끌어서 너비 조절, 두 번 누르면 원래대로": "Drag to resize, double-click to reset",
       "메모 · 질문": "Notes & questions",
@@ -1111,12 +1139,10 @@
       "시스템 · 도구": "System & tool",
       "이론": "Theory",
       "의견 · 제언": "Position",
-      "내 해석을 다른 사람도 읽을 수 있게 공유": "Share my explanations so others can read them",
       "이 논문의 내 해석을 공유해요.": "Your explanations of this paper are now shared.",
       "이 논문의 내 해석은 이제 나만 볼 수 있어요.": "Only you can see your explanations of this paper now.",
       "내 해석": "Mine",
       "해석 고르기": "Choose an explanation",
-      "내 AI({0})가 더 상위 버전이에요. 다시 해석할 수 있어요.": "Your AI ({0}) is a higher version. You can redo this.",
       "내 AI로 다시 해석": "Redo with my AI",
       "프로필 · 설정에서 AI를 고르고 API 키를 넣으면 해석할 수 있어요.": "Choose an AI and add your API key in Profile & settings to get explanations.",
       "AI 답변을 읽지 못했어요. 다시 눌러주세요.": "Couldn't read the AI's answer. Please try again.",
@@ -1253,7 +1279,7 @@
     async function saveShared(id, l, key) {
       const e = pageCache(id, l)[key]; if (!currentUser || !e?.cards) return;
       e.by = currentUser.id;
-      const { error } = await sb.from("explanations").upsert({ paper_id: id, lang: l, page: e.page || Number(key), figure: key.startsWith("f:") ? key.slice(2) : "", model: e.model || "", cards: e.cards, shared: sharing[id] !== false }, { onConflict: "paper_id,user_id,lang,page,figure" });
+      const { error } = await sb.from("explanations").upsert({ paper_id: id, lang: l, page: e.page || Number(key), figure: key.startsWith("f:") ? key.slice(2) : "", model: e.model || "", cards: e.cards, shared: isShared(id) }, { onConflict: "paper_id,user_id,lang,page,figure" });
       if (error) { e.unsaved = true; showToast(T("해석을 계정에 저장하지 못했어요. 이 기기에는 남아 있고, 다음에 열 때 다시 저장해요.")); } else delete e.unsaved;
       saveTrans(id, l);
     }
@@ -1263,11 +1289,19 @@
       backedUp = currentUser.id;
       for (const p of papers) for (const l of ["ko", "en"]) if (localStorage.getItem(transKey(p.id, l))) { await loadShared(p.id, l); if (editingId !== p.id) delete sharedLoad[transKey(p.id, l)]; }
     }
+    // 나만 보기로 정한 논문은 해석하기 전이라도 기억한다
+    const privateKey = () => "cr4p_private_" + currentUser?.id, privateList = () => { try { return JSON.parse(localStorage.getItem(privateKey())) || []; } catch (e) { return []; } };
+    const isShared = id => sharing[id] ?? !privateList().includes(id);
+    function shareHtml(id) {
+      if (!currentUser) return "";
+      const on = isShared(id), any = ["ko", "en"].some(l => Object.values(pageCache(id, l)).some(v => v.cards));
+      return `<span><i class="share-dot ${on ? "on" : ""}"></i>${any ? (on ? T("내 해석 공유 중") : T("내 해석은 나만 보는 중")) : on ? T("해석하면 다른 사람도 볼 수 있어요") : T("해석해도 나만 볼 수 있어요")}</span><button class="btn-pill" onclick="this.disabled = true; setSharing(${!on})">${on ? (any ? T("공유 취소") : T("나만 보기")) : T("공유하기")}</button>`;
+    }
     async function setSharing(on) {
       const id = editingId; if (!currentUser || !id) return;
       const { error } = await sb.from("explanations").update({ shared: on }).eq("paper_id", id).eq("user_id", currentUser.id);
-      if (error) { document.getElementById("shareBox").checked = !on; showToast(T("오류: {0}", error.message)); return; }
-      sharing[id] = on; renderParagraphs(); showToast(on ? T("이 논문의 내 해석을 공유해요.") : T("이 논문의 내 해석은 이제 나만 볼 수 있어요."));
+      if (error) { renderParagraphs(); showToast(T("오류: {0}", error.message)); return; }
+      sharing[id] = on; localStorage.setItem(privateKey(), JSON.stringify([...privateList().filter(x => x !== id), ...(on ? [] : [id])])); renderParagraphs(); showToast(on ? T("이 논문의 내 해석을 공유해요.") : T("이 논문의 내 해석은 이제 나만 볼 수 있어요."));
     }
     // 읽을 수 있는 해석을 모두 모은다. 내 것이 맨 앞
     function versions(id, key, l = lang) {
@@ -1282,11 +1316,31 @@
       const owner = papers.find(p => p.id === id)?.user_id;
       return all.reduce((a, b) => isBetter(b.model, a.model) ? b : isBetter(a.model, b.model) ? a : b.by === owner ? b : a);
     }
+    // 저장된 모델 이름을 읽기 쉽게: claude-opus-5-6 → Claude Opus 5.6
+    function modelName(m) {
+      m = String(m || ""); if (!/^(claude|gemini|gpt)-[\w.-]+$/.test(m)) return m;
+      if (m.startsWith("gpt-")) return "GPT-" + m.slice(4).replace(/-/g, " ");
+      return m.replace(/-\d{8}$/, "").replace(/(\d)-(?=\d)/g, "$1.").split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
+    }
+    const whoMade = x => x.by === "me" ? T("내 해석") : T("{0}님의 해석", escapeHtml(nameOf(x.by)));
     function sourceLine(id, key) {
       const v = seen(id, key); if (!v?.cards) return "";
-      const all = versions(id, key), label = x => `${x.by === "me" ? T("내 해석") : escapeHtml(nameOf(x.by))}${x.model ? " · " + escapeHtml(x.model) : ""}`;
-      const who = all.length > 1 ? `<select aria-label="${T("해석 고르기")}" onclick="event.stopPropagation()" onchange="pickedBy[editingId] = this.value; drawPageBar(); renderParagraphs()">${all.map(x => `<option value="${x.by}" ${x === v || x.by === v.by ? "selected" : ""}>${label(x)}</option>`).join("")}</select>` : `<b>${label(v)}</b>`;
-      return `<div class="src-line">${who}${v.by !== "me" && aiReady() && isBetter(myModel(), v.model) ? `<span>${T("내 AI({0})가 더 상위 버전이에요. 다시 해석할 수 있어요.", escapeHtml(myModel()))}</span>` : ""}</div>`;
+      const all = versions(id, key), ai = x => escapeHtml(modelName(x.model)) || T("AI 버전 정보 없음"), up = aiReady() && isBetter(myModel(), v.model), k = String(key), fig = k.startsWith("f:") && k !== SUM;
+      const who = all.length > 1 ? `<select aria-label="${T("해석 고르기")}" onclick="event.stopPropagation()" onchange="pickedBy[editingId] = this.value; drawPageBar(); renderParagraphs()">${all.map(x => `<option value="${x.by}" ${x === v || x.by === v.by ? "selected" : ""}>${whoMade(x)} · ${ai(x)}</option>`).join("")}</select>` : `<b>${whoMade(v)}</b>`;
+      const busy = transBusy || transAll || sumBusy || figBusy ? "disabled" : "";
+      const act = up ? `<span class="src-up"><span>${T("내 AI({0})가 더 상위 버전이에요.", escapeHtml(modelName(myModel())))}</span><button class="btn-pill primary" ${busy} onclick="updateWithMine('${escapeAttr(k)}')">${T("내 버전으로 업데이트")}</button></span>`
+        : fig ? "" : `<button class="btn-pill" ${busy} onclick="openPaste('${k === SUM ? "sum" : "page"}', true, ${Number(k) || 0})">${T("다른 AI로 업데이트")}</button>`;
+      return `<div class="src-line">${who}<span class="ai-badge" title="${T("해석한 AI")}">${ai(v)}</span>${act}</div>`;
+    }
+    // 내 해석으로 새로 저장한다. 남의 해석은 지우거나 바꾸지 않는다
+    function updateWithMine(key) {
+      const p = readyPaper(); if (!p || transBusy || transAll || sumBusy || figBusy) return;
+      if (key === SUM) makeSummary(); else if (key.startsWith("f:")) explainFigure(key.slice(2)); else translatePage(p, pdfDoc, Number(key));
+    }
+    const olderPages = (id, l = lang) => aiReady() ? Array.from({ length: pageTotal() }, (_, i) => i + 1).filter(n => { const v = seen(id, n, l); return v?.cards && isBetter(myModel(), v.model); }) : [];
+    async function updateAll() {
+      const p = readyPaper(), n = p ? olderPages(p.id).length : 0; if (!n || transBusy || transAll) return;
+      if (confirm(T("{0}쪽을 {1}로 다시 해석할까요? AI 사용량이 들어요.", n, modelName(myModel())))) await runAll(p, pdfDoc, lang, true);
     }
     // 해석 글자 크기. 고른 크기를 이 기기에 기억한다
     let readSize = 100;
@@ -1355,7 +1409,7 @@
         try {
           const doc = await pdfjsLib.getDocument(p.pdf_url).promise; holdDoc(doc);
           await loadShared(p.id, t.l);
-          (t.kind === "all" ? runAll(p, doc, t.l) : t.kind === "page" ? translatePage(p, doc, t.page, t.l) : t.kind === "sum" ? makeSummary(p, doc, t.l) : explainFigure(t.name, p, doc, t.l)).catch(() => {}).then(() => freeDoc(doc));
+          (t.kind === "all" ? runAll(p, doc, t.l, t.better) : t.kind === "page" ? translatePage(p, doc, t.page, t.l) : t.kind === "sum" ? makeSummary(p, doc, t.l) : explainFigure(t.name, p, doc, t.l)).catch(() => {}).then(() => freeDoc(doc));
         } catch (e) {}
       }
       keepJobs();
@@ -1648,13 +1702,13 @@ ${source}`;
       const p = readyPaper(); if (!p || transBusy) return;
       await runAll(p, pdfDoc);
     }
-    async function runAll(p, doc, l = lang) {
-      const job = transAll = { stop: false, id: p.id, l, done: 0, total: 1 }; holdDoc(doc);
+    async function runAll(p, doc, l = lang, better = false) {        // better: 내 AI보다 낮은 버전으로 해석된 쪽도 다시 한다
+      const job = transAll = { stop: false, better, id: p.id, l, done: 0, total: 1 }; holdDoc(doc);
       let failed = 0;
       try {
         await loadShared(p.id, l);
-        const list = Array.from({ length: doc.numPages }, (_, i) => i + 1).filter(n => !seen(p.id, n, l)?.cards);        // 남이 공유한 쪽도 건너뛰어 AI 사용량을 아낀다
-        job.total = list.length; todo.all = { kind: "all", id: p.id, l }; keepJobs();
+        const list = Array.from({ length: doc.numPages }, (_, i) => i + 1).filter(n => { const v = seen(p.id, n, l); return better ? v?.cards && isBetter(myModel(), v.model) : !v?.cards; });        // 남이 공유한 쪽도 건너뛰어 AI 사용량을 아낀다
+        job.total = list.length; todo.all = { kind: "all", id: p.id, l, better }; keepJobs();
         for (const n of list) {
           if (job.stop) break;
           if (!await translatePage(p, doc, n, l)) { failed = n; break; }
@@ -1662,7 +1716,7 @@ ${source}`;
         }
       } finally { transAll = null; delete todo.all; endJob("all"); freeDoc(doc); }
       if (editingId) { drawPageBar(); renderParagraphs(); }
-      const text = failed ? T("{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.", failed) : job.stop ? T("해석을 멈췄어요.") : T("끝까지 해석했어요!");
+      const text = failed ? T("{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.", failed) : job.stop ? T("해석을 멈췄어요.") : better ? T("모두 업데이트했어요!") : T("끝까지 해석했어요!");
       if (editingId === p.id) showToast(text); else report(p.id, "page", !failed, text);
     }
 
@@ -1844,28 +1898,34 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
     function changePasteModel() {
       const own = $id("pasteModel").value === "?"; $id("pasteModelOwn").style.display = own ? "" : "none";
       if (own && document.activeElement === $id("pasteModel")) $id("pasteModelOwn").focus();
-      pasteModels[pasteAi] = pasteModelName(); localStorage.setItem("cr4p_paste_models", JSON.stringify(pasteModels));
+      pasteModels[pasteAi] = pasteModelName(); localStorage.setItem("cr4p_paste_models", JSON.stringify(pasteModels)); comparePaste();
     }
     const pasteModelName = () => $id("pasteModel").value !== "?" ? $id("pasteModel").value : $id("pasteModelOwn").value.trim().slice(0, 60) || PASTE_MODELS[pasteAi][0][0];
     const paperCode = p => String(p.id).replace(/\W/g, "").slice(-6).toLowerCase();
     const pasteGroups = () => Array.from({ length: Math.ceil(paste.doc.numPages / pasteStep) }, (_, g) => Array.from({ length: pasteStep }, (_, i) => g * pasteStep + i + 1).filter(n => n <= paste.doc.numPages));
-    const isRead = n => Boolean(versions(paste.p.id, n, paste.l).length) || paste.empty.has(n), groupDone = g => g.every(isRead);
+    const isRead = n => (paste.redo ? paste.fresh.has(n) : Boolean(versions(paste.p.id, n, paste.l).length)) || paste.empty.has(n), groupDone = g => g.every(isRead);
     const span2 = g => g.length > 1 ? T("{0}~{1}쪽", g[0], g.at(-1)) : T("{0}쪽", g[0]);
-    async function openPaste(kind) {
+    async function openPaste(kind, redo = false, page = 0) {        // redo: 이미 해석된 쪽을 내 AI로 다시 한다
       const p = readyPaper(); if (!p) return;
-      paste = { kind, p, doc: pdfDoc, l: lang, empty: new Set(), prompt: "" };
+      paste = { kind, redo, fresh: new Set(), p, doc: pdfDoc, l: lang, empty: new Set(), prompt: "" };
       fillPasteModels();
       $id("pasteText").value = ""; sayPaste(""); $id("pasteModal").classList.add("open");
       if (kind === "sum") { preparePaste(); return; }
-      const all = pasteGroups(), here = Math.floor((curPage - 1) / pasteStep), next = all.findIndex(g => !groupDone(g));
+      const all = pasteGroups(), here = Math.floor(((page || curPage) - 1) / pasteStep), next = all.findIndex(g => !groupDone(g));
       pickGroup(!groupDone(all[here]) || next < 0 ? here : next);
     }
     function closePaste() { pasteNo++; paste = null; $id("pasteModal").classList.remove("open"); }
     function pickGroup(i) { paste.group = i; preparePaste(); }
     function sayPaste(text, bad) { const el = $id("pasteSay"); el.textContent = text; el.style.display = text ? "" : "none"; el.style.color = bad ? "var(--danger)" : "var(--text)"; }
+    function comparePaste() {        // 업데이트할 때: 지금 해석과 고른 모델을 비교해 알려준다
+      const el = $id("pasteCompare"), v = paste?.redo ? seen(paste.p.id, paste.kind === "sum" ? SUM : pasteGroups()[paste.group]?.find(n => seen(paste.p.id, n, paste.l)?.cards), paste.l) : null;
+      el.style.display = v?.cards ? "" : "none"; if (!v?.cards) return;
+      const mine = pasteModelName(), tip = isBetter(mine, v.model) ? T("고른 모델이 더 상위 버전이에요.") : isBetter(v.model, mine) ? T("지금 해석이 더 상위 버전이에요.") : mine && modelName(mine) === modelName(v.model) ? T("같은 버전이에요.") : T("어느 쪽이 더 좋은지 바로 비교하기 어려워요.");
+      el.innerHTML = `<div><b>${T("지금 해석")}</b> ${whoMade(v)} · ${escapeHtml(modelName(v.model)) || T("AI 버전 정보 없음")}</div><div>${tip} ${T("새 답은 내 해석으로 저장되고, 다른 사람 해석은 그대로 남아요.")}</div>`;
+    }
     function drawPaste() {
       const all = paste.kind === "page" ? pasteGroups() : [];
-      $id("pasteTitle").textContent = paste.kind === "sum" ? T("키 없이 내 AI로 한장요약") : T("키 없이 내 AI로 해석");
+      comparePaste(); $id("pasteTitle").textContent = paste.redo ? (paste.kind === "sum" ? T("내 AI로 한장요약 업데이트") : T("내 AI로 해석 업데이트")) : paste.kind === "sum" ? T("키 없이 내 AI로 한장요약") : T("키 없이 내 AI로 해석");
       $id("pasteAis").innerHTML = Object.entries(PASTE_AI).map(([k, [n]]) => `<button class="chip ${k === pasteAi ? "active" : ""}" aria-pressed="${k === pasteAi}" onclick="pickAi('${k}')">${T(n)}</button>`).join("");
       const ai = PASTE_AI[pasteAi], pages = paste.parts?.length ? span2(paste.parts.map(x => x.n)) : "";
       $id("pasteGroups").style.display = all.length ? "" : "none"; $id("pasteStepRow").style.display = paste.kind === "page" && paste.doc.numPages > 3 ? "" : "none"; $id("pasteStep").value = pasteStep; $id("pasteStepHint").style.display = pasteStep > 3 ? "" : "none";
@@ -1925,7 +1985,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
           if (n < 1 || n > me.doc.numPages) continue;
           const cards = parseParagraphs(answers[n], me.parts.find(x => x.n === n)?.lines || await pageLines(me.doc, n)); if (!cards.length) continue;
           if (nums.length > 1 && n === nums.at(-1) && !cards.at(-1).easy) continue;        // 답이 이 쪽 중간에서 끊겼다
-          await keepCards(me.p, me.l, n, { cards, model }); got.push(n);
+          await keepCards(me.p, me.l, n, { cards, model }); got.push(n); me.fresh.add(n);
         }
         if (!got.length) throw new Error(T("답을 읽지 못했어요. AI의 답을 처음부터 끝까지 복사해 주세요."));
         const missing = me.parts.map(x => x.n).filter(n => !got.includes(n)); box.value = "";
@@ -1984,7 +2044,7 @@ ${text.slice(0, 160000)}`;
       const know = (t, tag = "ul") => t ? `<${tag}>${rows(t).map(pair).map(([n, d]) => `<li>${n ? `<b>${escapeHtml(n)}</b><br>` : ""}${link(d)}</li>`).join("")}</${tag}>` : "";
       if (!c) { $id("sumPane").innerHTML = `<div class="sum-sheet"><h2>${escapeHtml(p.title)}</h2><div class="hint">${p.pdf_url ? T("논문 전체를 AI가 읽고 배경지식, 문제, 핵심 아이디어, 방법, 결과를 한 장으로 정리해요.") : T("PDF가 있는 논문만 요약할 수 있어요.")}</div>${note}<div>${btn}</div></div>`; return; }
       const [figRaw, why] = pair(c.figure), m = figRaw.match(/(table|표)?[^\dIVXLA-Z]*((?:\d+|[IVXL]+))\s*$/i), hit = m && figures.find(f => f.name === (/^(table|tab|표)/i.test(figRaw) ? "Table " : "Fig ") + m[2].toUpperCase());
-      $id("sumPane").innerHTML = `<article class="sum-sheet"><div class="sum-top">${sourceLine(editingId, SUM)}${btn}</div>${note}
+      $id("sumPane").innerHTML = `<article class="sum-sheet"><div class="sum-top">${sourceLine(editingId, SUM)}<div>${btn}</div></div><div class="share-line" style="margin-top:0;">${shareHtml(editingId)}</div>${note}
         <div><h2>${escapeHtml(p.title)}</h2><div class="hint">${authorLabel(p.authors)}</div></div>
         <p class="sum-one">${link(c.one)}</p>
         ${c.background || c.prior ? `<div class="hint">${T("처음 보는 분야라면 여기부터 읽어보세요. AI가 원래 알던 지식도 들어 있어서 틀릴 수 있어요.")}</div>` : v.by === "me" ? `<div class="hint">${T("이 요약에는 배경지식이 없어요. 다시 요약하면 함께 나와요.")}</div>` : ""}
@@ -2040,11 +2100,12 @@ ${text.slice(0, 160000)}`;
       all.style.display = transAll || left ? "" : "none";
       const other = (transAll || transBusy) && (transAll || transBusy).id !== editingId;
       all.disabled = Boolean(transAll ? transAll.stop || other : transBusy);
-      all.textContent = transAll && !other ? (transAll.stop ? T("이 쪽까지만 하고 멈춰요") : T("멈추기 ({0}쪽 남음)", left)) : T("끝까지 해석");
+      all.textContent = transAll && !other ? (transAll.stop ? T("이 쪽까지만 하고 멈춰요") : T("멈추기 ({0}쪽 남음)", transAll.better ? transAll.total - transAll.done : left)) : T("끝까지 해석");
       btn.textContent = here ? T("해석 중...") : other ? T("다른 논문 해석 중...") : transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? (r.by === "me" ? T("다시 해석") : T("내 AI로 다시 해석")) : T("이 페이지 해석");
       nums.innerHTML = $id("pdfHl").innerHTML = "";
       if (outlined && figOpen[editingId + figKey(outlined)]) outlineFigure(outlined);
-      $id("shareLine").style.display = currentUser ? "" : "none"; $id("shareBox").checked = sharing[editingId] !== false;
+      const older = transAll || transBusy ? 0 : olderPages(editingId).length; $id("updateAllBtn").style.display = older > 1 ? "" : "none"; $id("updateAllBtn").textContent = T("내 버전으로 모두 업데이트 ({0}쪽)", older);
+      $id("shareLine").innerHTML = shareHtml(editingId);
       const only = viewMode === "review" && Boolean(papers.find(x => x.id === editingId)?.pdf_url);
       $id("transPageLabel").textContent = only ? T("전체") : T("{0}쪽", curPage);
       if (only) {
