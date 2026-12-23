@@ -1917,7 +1917,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     async function signInWith(provider) {
       const btns = document.querySelectorAll(".login-btn"); btns.forEach(b => b.disabled = true);
       localStorage.setItem("cr4p_status_back", localStorage.getItem("cr4p_status_back") || "online");
-      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin + window.location.pathname, ...(provider === "google" ? { queryParams: { prompt: "select_account" } } : {}) } });
+      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: "select_account" } } });        // 늘 계정을 고르게 한다
       if (error) showToast(T("로그인 오류: {0}", error.message));
       setTimeout(() => btns.forEach(b => b.disabled = false), error ? 0 : 4000);
     }
