@@ -180,6 +180,7 @@
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; width: 680px; max-width: 100%; max-height: 92vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
     .modal.small { width: 460px; }
+    .login-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font: 600 15px var(--font); cursor: pointer; } .login-btn.google { background: #fff; color: #1f1f1f; border-color: #747775; } .login-btn svg { width: 20px; height: 20px; flex-shrink: 0; } .login-btn:disabled { opacity: 0.6; cursor: default; }
     .modal.split-modal { width: 1320px; height: 92vh; padding: 16px; overflow: hidden; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .modal-head h3 { font-size: 16px; }
@@ -323,7 +324,7 @@
       <button class="btn-pill primary" id="addPdfBtn" onclick="triggerAddPaper()">PDF 넣기</button>
       <button class="btn-pill" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="btn-icon" onclick="toggleTheme()" title="다크/라이트 모드" aria-label="다크/라이트 모드" id="themeBtn"></button>
-      <button class="btn-pill accent" id="loginBtn" onclick="signInWithGitHub()">GitHub 로그인</button>
+      <button class="btn-pill accent" id="loginBtn" onclick="openLogin()">로그인</button>
       <button class="profile-chip" id="profileChip" style="display:none;" onclick="openProfile(currentUser?.id)" title="내 프로필">
         <span class="avatar-wrap">
           <span id="headerAvatar"></span>
@@ -531,6 +532,16 @@
   </div>
 
   <!-- 프로필 상태 & AI 설정 모달 -->
+  <div class="modal-backdrop" id="loginModal" onclick="if(event.target===this) closeLogin()">
+    <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <div class="modal-head"><h3 id="loginTitle">CR4P 로그인</h3><button class="btn-icon" onclick="closeLogin()" aria-label="닫기"><i data-ic="x"></i></button></div>
+      <div id="loginWhy" style="font-size:14px;"></div>
+      <button class="login-btn google" id="googleBtn" style="display:none;" onclick="signInWith('google')"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Google로 계속하기</span></button>
+      <button class="login-btn" onclick="signInWith('github')"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub로 계속하기</span></button>
+      <div class="hint" id="loginHint"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal small">
       <div class="modal-head">
@@ -545,7 +556,7 @@
           </span>
           <div>
             <div id="modalUserName" style="font-weight:700;">-</div>
-            <div id="modalUserEmail" style="font-size:11px; color:var(--muted);">GitHub 연동됨</div>
+            <div id="modalUserEmail" style="font-size:11px; color:var(--muted);"></div>
           </div>
         </div>
         <button class="btn-pill danger" style="padding:5px 10px; font-size:11px;" onclick="signOut()">로그아웃</button>
@@ -554,10 +565,10 @@
       <div class="field">
         <label>프로필 사진</label>
         <div class="edit-avatar"><span id="editAvatar"></span>
-          <div style="display:flex; flex-wrap:wrap; gap:8px;"><button class="btn-pill" onclick="document.getElementById('avatarInput').click()">사진 바꾸기</button><button class="btn-pill" onclick="useGitHubPhoto()">GitHub 사진으로</button></div></div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;"><button class="btn-pill" onclick="document.getElementById('avatarInput').click()">사진 바꾸기</button><button class="btn-pill" id="accountPhotoBtn" onclick="useAccountPhoto()">로그인 계정 사진으로</button></div></div>
         <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="pickAvatar(this)" />
       </div>
-      <div class="field"><label for="editNick">별명 (다른 사람들에게 보이는 이름)</label><input type="text" id="editNick" maxlength="40" autocomplete="off" /></div>
+      <div class="field"><label for="editNick">별명 (다른 사람들에게 보이는 이름)</label><input type="text" id="editNick" maxlength="40" autocomplete="off" /><div class="hint" id="nickHint" style="display:none; margin-top:6px;">반가워요! 구글에 등록된 이름은 공개하지 않았어요. 여기서 쓸 별명을 정하고 저장해 주세요.</div></div>
 
       <div class="field">
         <label>활동 상태 (다른 친구들에게 표시됩니다)</label>
@@ -607,6 +618,9 @@
   <script>
     const SUPABASE_URL = "https://qhdinmmjzhwrahnjdwpd.supabase.co";
     const SUPABASE_KEY = "sb_publishable_sec733Iv5g8ZYSS4-HZimA_nAIWADso";
+    // 로그인 화면에서 취소하거나 실패하고 돌아오면 주소에 오류가 붙어 온다
+    const loginFailed = [location.hash.slice(1), location.search.slice(1)].some(x => new URLSearchParams(x).get("error_description") || new URLSearchParams(x).get("error_code"));
+    if (loginFailed) history.replaceState(null, "", location.pathname);
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     if (window.pdfjsLib) {
@@ -645,6 +659,16 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "로그인": "Sign in",
+      "CR4P 로그인": "Sign in to CR4P",
+      "Google로 계속하기": "Continue with Google",
+      "GitHub로 계속하기": "Continue with GitHub",
+      "로그인 계정 사진으로": "Use my account photo",
+      "논문을 올리려면 먼저 로그인해 주세요!": "Sign in to upload a paper!",
+      "로그인을 마치지 못했어요. 다시 눌러주세요.": "Sign-in didn't finish. Please try again.",
+      "지금 앱 안의 브라우저로 보고 있어요. 구글 로그인이 막히면 Safari나 Chrome에서 열어주세요.": "You're in an app's built-in browser. If Google sign-in is blocked, open this page in Safari or Chrome.",
+      "이메일은 다른 사람에게 보이지 않아요. 별명과 사진은 언제든 바꿀 수 있어요.": "Other people can't see your email. You can change your nickname and photo anytime.",
+      "반가워요! 구글에 등록된 이름은 공개하지 않았어요. 여기서 쓸 별명을 정하고 저장해 주세요.": "Welcome! We kept your Google name private. Pick a nickname to use here, then save.",
       "약 {0}초": "about {0} sec",
       "약 {0}분": "about {0} min",
       "약 {0}분 {1}초": "about {0} min {1} sec",
@@ -736,7 +760,6 @@
       "해석을 계정에 저장하지 못했어요. 이 기기에는 남아 있고, 다음에 열 때 다시 저장해요.": "Couldn't save the explanation to your account. It's still on this device and will be saved next time you open the paper.",
       "프로필 사진": "Profile photo",
       "사진 바꾸기": "Change photo",
-      "GitHub 사진으로": "Use GitHub photo",
       "별명 (다른 사람들에게 보이는 이름)": "Nickname (the name others see)",
       "활성화": "Online",
       "자리비움": "Away",
@@ -762,14 +785,11 @@
       "API Key (내 브라우저에만 임시 저장)": "API key (kept temporarily in this browser only)",
       "API 키 입력": "Enter your API key",
       "API 키가 삭제되었습니다.": "API key deleted.",
-      "CR4P에 GitHub 로그인한 친구들이 여기에 자동으로 나타납니다.": "Friends who sign in to CR4P with GitHub appear here automatically.",
+      "CR4P에 로그인한 친구들이 여기에 자동으로 나타납니다.": "Friends who sign in to CR4P appear here automatically.",
       "DB에 저장": "Save",
       "DB에 저장되었습니다!": "Saved!",
       "Gemini 모델 목록 보기": "Show Gemini models",
       "Gemini를 고르고 API 키를 먼저 넣어주세요.": "Choose Gemini and enter your API key first.",
-      "GitHub 로그인": "Sign in with GitHub",
-      "GitHub 연동됨": "Connected to GitHub",
-      "GitHub 유저": "GitHub user",
       "Google (Gemini - 무료 티어 있음)": "Google (Gemini, free tier available)",
       "Local (API 키 없이 기본 응답)": "Local (basic replies, no API key)",
       "Local (데모)": "Local (demo)",
@@ -818,7 +838,6 @@
       "논문 원문 · 해석": "Paper · Explanation",
       "논문 저자 (실제 저자)": "Paper authors",
       "논문 제목": "Paper title",
-      "논문을 올리려면 먼저 GitHub 로그인을 해주세요!": "Sign in with GitHub to upload a paper!",
       "닉네임으로 친구 찾기": "Find friends by nickname",
       "다시 해석": "Redo",
       "다음 쪽": "Next page",
@@ -1330,7 +1349,7 @@
     const keepMarks = id => { try { localStorage.setItem(markKey(id), JSON.stringify(pageMarks(id))); } catch (e) {} };
     function setTool(t) {
       if (t === "pen" && (tool === "pen" || tool === "erase")) t = ""; else if (t && t === tool) t = "";
-      if ((t === "pen" || t === "erase") && !currentUser) { showToast(T("로그인하면 형광펜을 쓸 수 있어요. 칠한 내용은 계정에 저장돼요.")); t = ""; }
+      if ((t === "pen" || t === "erase") && !currentUser) { openLogin(T("로그인하면 형광펜을 쓸 수 있어요. 칠한 내용은 계정에 저장돼요.")); t = ""; }
       tool = t; stroke = null; $id("figDrag").style.display = "none";
       $id("pdfSheet").className = "pdf-sheet" + (t ? " t-" + t : "");
       const pen = t === "pen" || t === "erase";
@@ -1866,7 +1885,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
 
     const STATUS = { online: "활성화", away: "자리비움", dnd: "알림 끔", offline: "비활성화" };
     const statusLabel = st => `<i class="st-dot ${STATUS[st] ? st : "online"}"></i>${T(STATUS[st] || STATUS.online)}`;
-    let pickedStatus = "online", newAvatar = null;        // newAvatar: null 그대로, "github" 또는 새 사진 파일
+    let pickedStatus = "online", newAvatar = null;        // newAvatar: null 그대로, "account" 또는 새 사진 파일
     function pickStatus(st) {
       pickedStatus = st; document.getElementById("modalStatusDot").className = "status-dot lg " + st;
       document.getElementById("statusPick").innerHTML = Object.keys(STATUS).map(k => `<button class="${k === st ? "on" : ""}" aria-pressed="${k === st}" onclick="pickStatus('${k}')">${statusLabel(k)}${k === st ? ic("check") : ""}</button>`).join("");
@@ -1878,13 +1897,31 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       try { newAvatar = await shrinkPhoto(file, 400); } catch (e) { showToast(T("이 사진은 열 수 없어요. 다른 사진을 골라주세요.")); return; }
       const r = new FileReader(); r.onload = () => showEditAvatar(r.result); r.readAsDataURL(newAvatar);
     }
-    function useGitHubPhoto() { newAvatar = "github"; showEditAvatar(gitHubUser().avatar); }
+    function useAccountPhoto() { newAvatar = "account"; showEditAvatar(accountUser().photo); }
 
-    async function signInWithGitHub() {
-      localStorage.setItem("cr4p_status_back", localStorage.getItem("cr4p_status_back") || "online");
-      const { error } = await sb.auth.signInWithOAuth({ provider: "github", options: { redirectTo: window.location.origin + window.location.pathname } });
-      if (error) showToast(T("로그인 오류: {0}", error.message));
+    // 구글 버튼은 Supabase에서 구글 로그인을 켠 뒤에만 보인다
+    let googleOn = null;
+    async function checkGoogle() {
+      if (googleOn === null) try { const r = await fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_KEY } }); if (r.ok) googleOn = Boolean((await r.json()).external?.google); } catch (e) {}
+      $id("googleBtn").style.display = googleOn ? "" : "none";
     }
+    // 카카오톡 같은 앱 안의 브라우저에서는 구글이 로그인을 막는다
+    const inApp = () => /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(navigator.userAgent);
+    function openLogin(why = "") {
+      $id("loginWhy").textContent = why; $id("loginWhy").style.display = why ? "" : "none";
+      $id("loginHint").textContent = inApp() ? T("지금 앱 안의 브라우저로 보고 있어요. 구글 로그인이 막히면 Safari나 Chrome에서 열어주세요.") : T("이메일은 다른 사람에게 보이지 않아요. 별명과 사진은 언제든 바꿀 수 있어요.");
+      $id("loginModal").classList.add("open"); checkGoogle();
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeLogin(); });
+    function closeLogin() { $id("loginModal").classList.remove("open"); }
+    async function signInWith(provider) {
+      const btns = document.querySelectorAll(".login-btn"); btns.forEach(b => b.disabled = true);
+      localStorage.setItem("cr4p_status_back", localStorage.getItem("cr4p_status_back") || "online");
+      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin + window.location.pathname, ...(provider === "google" ? { queryParams: { prompt: "select_account" } } : {}) } });
+      if (error) showToast(T("로그인 오류: {0}", error.message));
+      setTimeout(() => btns.forEach(b => b.disabled = false), error ? 0 : 4000);
+    }
+    addEventListener("pageshow", () => document.querySelectorAll(".login-btn").forEach(b => b.disabled = false));
     async function signOut() {
       if (currentUser) localStorage.setItem("cr4p_status_back", myStatus);        // 다시 로그인하면 이 상태로 돌아온다
       if (currentUser) await sb.from("profiles").update({ status: "offline", updated_at: new Date().toISOString() }).eq("id", currentUser.id);
@@ -1892,19 +1929,26 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       currentUser = null; myFollowingIds = [];
       closeSettings(); switchTab("papers"); updateAuthUI(); renderGrid(); renderPeople(); showToast(T("로그아웃되었습니다."));
     }
-    function gitHubUser() {
-      const m = currentUser?.user_metadata || {};
-      return { name: String(m.user_name || m.full_name || m.name || T("GitHub 유저")).slice(0, 40), avatar: safeUrl(m.avatar_url) };
+    // 구글은 본명을 넘겨주므로 공개되지 않게 임시 별명을 쓴다. 사진도 직접 고를 때만 쓴다
+    const tempNick = id => "reader-" + String(id || "").replace(/-/g, "").slice(0, 6);
+    function accountUser() {
+      const m = currentUser?.user_metadata || {}, github = Boolean(m.user_name);
+      return { name: github ? String(m.user_name).slice(0, 40) : tempNick(currentUser?.id), avatar: github ? safeUrl(m.avatar_url) : "", photo: safeUrl(m.avatar_url || m.picture) };
+    }
+    // 임시 별명이면 처음 한 번 별명을 정하게 한다
+    function askNick() {
+      const id = currentUser?.id, key = "cr4p_hello_" + id; if (!id || localStorage.getItem(key) || profileOf(id)?.username !== tempNick(id)) return;
+      localStorage.setItem(key, "1"); openSettings(); $id("nickHint").style.display = ""; $id("editNick").select();
     }
     function getUserDisplay() {
       if (!currentUser) return { name: T("익명"), avatar: "" };
       const u = profileOf(currentUser.id);
-      return u ? { name: u.username || gitHubUser().name, avatar: u.avatar_url || "" } : gitHubUser();
+      return u ? { name: u.username || accountUser().name, avatar: u.avatar_url || "" } : accountUser();
     }
-    // 처음 로그인할 때만 GitHub 이름과 사진을 가져온다. 그 뒤로는 직접 정한 별명과 사진을 지킨다
+    // 처음 로그인할 때만 계정 이름과 사진을 가져온다. 그 뒤로는 직접 정한 별명과 사진을 지킨다
     async function syncMyProfile() {
       if (!currentUser) return;
-      const g = gitHubUser(), id = currentUser.id, back = localStorage.getItem("cr4p_status_back");
+      const g = accountUser(), id = currentUser.id, back = localStorage.getItem("cr4p_status_back");
       await sb.from("profiles").upsert({ id, username: g.name, avatar_url: g.avatar, status: "online" }, { onConflict: "id", ignoreDuplicates: true });
       if (back) { localStorage.removeItem("cr4p_status_back"); await sb.from("profiles").update({ status: STATUS[back] ? back : "online" }).eq("id", id).eq("status", "offline"); }
     }
@@ -1954,7 +1998,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     }
 
     async function toggleFollow(targetId) {
-      if (!currentUser) { showToast(T("로그인 후 팔로우할 수 있어요!")); return; }
+      if (!currentUser) { openLogin(T("로그인 후 팔로우할 수 있어요!")); return; }
       const me = currentUser.id, mine = f => f.follower_id === me && f.following_id === targetId;
       if (follows.some(mine)) {
         const { error } = await sb.from("follows").delete().eq("follower_id", me).eq("following_id", targetId);
@@ -2178,7 +2222,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       renderDM();
     }
     function openDM(id) {
-      if (!currentUser) { showToast(T("로그인 후 메시지를 보낼 수 있어요!")); return; }
+      if (!currentUser) { openLogin(T("로그인 후 메시지를 보낼 수 있어요!")); return; }
       if (!canDM(id) && !messages.some(m => partnerOf(m) === id)) { showToast(T("팔로우하면 메시지를 보낼 수 있어요!")); return; }
       if (dmWith !== id) document.getElementById("dmInput").value = "";
       dmWith = id; switchTab("dm"); markRead(id);
@@ -2224,7 +2268,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       const q = (document.getElementById("peopleSearch")?.value || "").trim().toLowerCase();
       let list = profiles.filter(u => (u.username || "").toLowerCase().includes(q));
       if (!list.length) {
-        grid.innerHTML = `<div class="empty-state"><div style="font-weight:700; color:var(--text);">${T("아직 표시할 사용자가 없습니다")}</div><div class="hint">${T("CR4P에 GitHub 로그인한 친구들이 여기에 자동으로 나타납니다.")}</div></div>`;
+        grid.innerHTML = `<div class="empty-state"><div style="font-weight:700; color:var(--text);">${T("아직 표시할 사용자가 없습니다")}</div><div class="hint">${T("CR4P에 로그인한 친구들이 여기에 자동으로 나타납니다.")}</div></div>`;
         return;
       }
       grid.innerHTML = list.map(u => personCard(u)).join("");
@@ -2233,7 +2277,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     function setScope(scope, btn) { scopeFilter = scope; document.querySelectorAll(".chip-group .chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); renderGrid(); }
     function filterByTag(tag) { tagFilter = tag; document.getElementById("activeTagLabel").textContent = "#" + tag; document.getElementById("activeTagBar").classList.add("show"); switchTab("papers"); renderGrid(); }
     function clearTagFilter() { tagFilter = ""; document.getElementById("activeTagBar").classList.remove("show"); renderGrid(); }
-    function triggerAddPaper() { if (!currentUser) { showToast(T("논문을 올리려면 먼저 GitHub 로그인을 해주세요!")); return; } document.getElementById("pdfInput").click(); }
+    function triggerAddPaper() { if (!currentUser) { openLogin(T("논문을 올리려면 먼저 로그인해 주세요!")); return; } document.getElementById("pdfInput").click(); }
 
     async function renderPdfThumbnail(file) {
       if (!window.pdfjsLib) return { thumbUrl: "", numPages: 1 };
@@ -2371,7 +2415,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     let fixingInfo = false;
     async function fixMyPapers() {
       if (!currentUser || fixingInfo || !window.pdfjsLib) return;
-      const uid = currentUser.id, mine = new Set(["", getUserDisplay().name, gitHubUser().name, nameOf(uid)].map(plain)), tried = p => "cr4p_info_" + p.id;
+      const uid = currentUser.id, mine = new Set(["", getUserDisplay().name, accountUser().name, nameOf(uid)].map(plain)), tried = p => "cr4p_info_" + p.id;
       const list = papers.filter(p => p.user_id === uid && p.pdf_url && mine.has(plain(p.authors)) && !sessionStorage.getItem(tried(p)));
       if (!list.length) return;
       fixingInfo = true; let fixed = 0;
@@ -2434,7 +2478,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     }
 
     async function bumpPaper(id, kind, field) {
-      if (!currentUser) { showToast(T("로그인 후 누를 수 있어요!")); return; }
+      if (!currentUser) { openLogin(T("로그인 후 누를 수 있어요!")); return; }
       const p = papers.find(x => x.id === id); if (!p) return;
       const { error } = await sb.rpc("bump_paper", { p_id: id, p_kind: kind });
       if (error) { showToast(T("오류: {0}", error.message)); return; }
@@ -2444,7 +2488,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     const repostCount = id => reposts.filter(r => r.paper_id === id).length;
     const repostedByMe = id => Boolean(currentUser) && reposts.some(r => r.paper_id === id && r.user_id === currentUser.id);
     async function toggleRepost(id) {
-      if (!currentUser) { showToast(T("로그인 후 누를 수 있어요!")); return; }
+      if (!currentUser) { openLogin(T("로그인 후 누를 수 있어요!")); return; }
       const me = currentUser.id, undo = repostedByMe(id);
       const { error } = undo ? await sb.from("reposts").delete().eq("user_id", me).eq("paper_id", id) : await sb.from("reposts").insert({ paper_id: id });
       if (error && error.code !== "23505") { showToast(T("오류: {0}", error.message)); return; }
@@ -2465,7 +2509,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       }).join("");
     }
     async function submitComment() {
-      if (!currentUser) { showToast(T("로그인 후 댓글을 작성할 수 있어요!")); return; }
+      if (!currentUser) { openLogin(T("로그인 후 댓글을 작성할 수 있어요!")); return; }
       const input = document.getElementById("commentInput"), text = input.value.trim(); if (!text || !commentingId) return;
       const u = getUserDisplay();
       const { error } = await sb.from("comments").insert({ paper_id: commentingId, user_id: currentUser.id, author_name: u.name, author_avatar: u.avatar, content: text });
@@ -2656,7 +2700,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       const u = getUserDisplay();
       document.getElementById("modalAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img lg" />` : ic("user");
       document.getElementById("modalUserName").textContent = u.name;
-      document.getElementById("modalUserEmail").textContent = currentUser?.email || T("GitHub 연동됨");
+      document.getElementById("modalUserEmail").textContent = currentUser?.email || ""; $id("nickHint").style.display = "none"; $id("accountPhotoBtn").style.display = accountUser().photo ? "" : "none";
       pickStatus(myStatus); newAvatar = null; showEditAvatar(u.avatar); document.getElementById("editNick").value = u.name;
       document.getElementById("accountPrivate").checked = Boolean(profileOf(currentUser?.id)?.is_private);
       document.getElementById("modelChoices").innerHTML = "";
@@ -2688,7 +2732,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
         const change = { username: nick, status: pickedStatus, is_private: document.getElementById("accountPrivate").checked, updated_at: new Date().toISOString() };
         let path = null; btn.disabled = true;
         try {
-          if (newAvatar === "github") change.avatar_url = gitHubUser().avatar;
+          if (newAvatar === "account") change.avatar_url = accountUser().photo;
           else if (newAvatar) {
             const to = `${id}/${crypto.randomUUID()}.jpg`, { error } = await store.upload(to, newAvatar, { contentType: "image/jpeg" });
             if (error) throw error;
@@ -2716,13 +2760,14 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       sb.auth.onAuthStateChange(async (_event, session) => {
         if (currentUser?.id !== session?.user?.id) for (const o of [sharedRows, sharedLoad, sharing, pickedBy]) for (const k in o) delete o[k];
         if (currentUser && currentUser.id !== session?.user?.id) { if (transAll) transAll.stop = true; endEditPost(); clearPhoto(); document.getElementById("postText").value = ""; }
-        currentUser = session?.user || null;
+        currentUser = session?.user || null; if (currentUser) closeLogin();
         if (currentUser) await syncMyProfile();
-        await fetchAll(); resumeJobs();
+        await fetchAll(); resumeJobs(); askNick();
       });
     }
     fillPickers(NONE, "");
     init();
+    if (loginFailed) setTimeout(() => showToast(T("로그인을 마치지 못했어요. 다시 눌러주세요.")), 600);
   </script>
 </body>
 </html>
