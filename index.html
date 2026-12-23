@@ -151,6 +151,10 @@
     .ic { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     .btn-icon .ic, .page-arrow .ic { width: 18px; height: 18px; margin: 0; } .social-btn .ic { width: 17px; height: 17px; margin: 0 1px 0 0; } .social-btn.bookmarked .ic { fill: currentColor; } .no-avatar .ic { width: 55%; height: 55%; margin: 0; } #headerAvatar .ic, #modalAvatar .ic { width: 18px; height: 18px; margin: 0; vertical-align: middle; }
     .src-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); } .field .src-line select { width: auto; max-width: 100%; padding: 4px 8px; font-size: 12px; border-radius: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); } .src-line b { color: var(--text); font-weight: 600; }
+    .up-file { display: flex; gap: 10px; justify-content: space-between; font-size: 14px; } .up-file b { overflow-wrap: anywhere; } .up-file span { color: var(--muted); white-space: nowrap; }
+    .up-bad { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--danger); }
+    .up-who { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; } .up-who:has(input:checked) { border-color: var(--text); } .up-who input { width: auto; margin: 3px 0 0; } .up-who b, .up-who small { display: block; } .up-who b { font-size: 14px; color: var(--text); } .up-who small { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+    .up-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .share-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); } .share-line:empty { display: none; } .share-line .btn-pill, .src-line .btn-pill { padding: 5px 11px; font-size: 12px; }
     .share-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; margin-right: 6px; } .share-dot.on { background: var(--online); }
     .ai-badge { padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 600; } .src-up { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -561,6 +565,19 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+      <div class="modal-head"><h3 id="upTitle">PDF 올리기</h3><button class="btn-icon" onclick="closeUpload()" aria-label="닫기"><i data-ic="x"></i></button></div>
+      <div class="up-file"><b id="upName"></b><span id="upSize"></span></div>
+      <div class="up-bad" id="upBad" role="alert" style="display:none;"></div>
+      <div id="upChoice">
+        <label class="up-who"><input type="radio" name="upWho" value="all" checked /><span><b>모두에게 공개</b><small>누구나 이 PDF를 열고 내려받을 수 있어요.</small></span></label>
+        <label class="up-who"><input type="radio" name="upWho" value="me" /><span><b>나만 보기</b><small>논문과 PDF를 나만 열 수 있어요. 나중에 바꿀 수 있어요.</small></span></label>
+        <div class="security-box">회사 문서나 심사 중인 논문처럼 밖으로 나가면 안 되는 파일은 올리지 마세요. 나만 보기로 해도 사이트 운영자는 기술적으로 파일을 볼 수 있어요.</div>
+      </div>
+      <div class="up-foot"><button class="btn-pill" id="upCancel" onclick="closeUpload()">취소</button><button class="btn-pill primary" id="upOther" onclick="triggerAddPaper()">다른 파일 고르기</button><button class="btn-pill primary" id="upGo" onclick="uploadPdf()">올리기</button></div>
+    </div>
+  </div>
   <div class="modal-backdrop" id="pasteModal">
     <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
       <div class="modal-head"><h3 id="pasteTitle"></h3><button class="btn-icon" onclick="closePaste()" aria-label="닫기"><i data-ic="x"></i></button></div>
@@ -701,6 +718,19 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "PDF 올리기": "Upload PDF",
+      "모두에게 공개": "Public",
+      "누구나 이 PDF를 열고 내려받을 수 있어요.": "Anyone can open and download this PDF.",
+      "논문과 PDF를 나만 열 수 있어요. 나중에 바꿀 수 있어요.": "Only you can open the paper and its PDF. You can change this later.",
+      "회사 문서나 심사 중인 논문처럼 밖으로 나가면 안 되는 파일은 올리지 마세요. 나만 보기로 해도 사이트 운영자는 기술적으로 파일을 볼 수 있어요.": "Don't upload confidential files such as company documents or papers under review. Even with Only me, the site operator could technically access the file.",
+      "다른 파일 고르기": "Choose another file",
+      "파일이 너무 커요. PDF 하나는 50MB까지 올릴 수 있어요. 용량을 줄인 뒤 다시 골라주세요.": "This file is too big. Each PDF can be up to 50 MB. Make it smaller and try again.",
+      "PDF 파일이 아니거나 파일이 깨졌어요. 다른 파일을 골라주세요.": "This isn't a PDF, or the file is damaged. Choose another file.",
+      "0.1MB 미만": "Under 0.1MB",
+      "올리지 못했어요: {0}": "Upload failed: {0}",
+      "이 논문을 삭제할까요? 논문, PDF 파일, 해석이 모두 지워지고 되돌릴 수 없어요.": "Delete this paper? The paper, its PDF file, and explanations will be deleted. This can't be undone.",
+      "내가 올린 논문만 지울 수 있어요.": "You can only delete papers you uploaded.",
+      "논문은 지웠어요. PDF 파일은 아직 못 지워서 다음에 다시 지울게요.": "Paper deleted. The PDF file couldn't be deleted yet, so we'll try again next time.",
       "내 해석 공유 중": "Sharing my explanations",
       "내 해석은 나만 보는 중": "Only I can see my explanations",
       "해석하면 다른 사람도 볼 수 있어요": "Others will be able to see your explanations",
@@ -868,7 +898,6 @@
       "논문을 불러오지 못했어요. 지워진 게 아니니 잠시 뒤 새로고침해 주세요.": "Couldn't load papers. Nothing was deleted. Please refresh in a moment.",
       "논문을 불러오지 못했어요": "Couldn't load papers",
       "논문은 안전하게 저장되어 있어요. 인터넷 연결을 확인하고 새로고침해 주세요.": "Your papers are safely stored. Check your connection and refresh.",
-      "이 논문을 삭제할까요? 논문과 해석이 모두 지워지고 되돌릴 수 없어요.": "Delete this paper? The paper and all its explanations will be removed for good.",
       "해석을 계정에 저장하지 못했어요. 이 기기에는 남아 있고, 다음에 열 때 다시 저장해요.": "Couldn't save the explanation to your account. It's still on this device and will be saved next time you open the paper.",
       "프로필 사진": "Profile photo",
       "사진 바꾸기": "Change photo",
@@ -1407,7 +1436,7 @@
       for (const t of list) {
         const p = papers.find(x => x.id === t.id); if (!p?.pdf_url || (t.kind === "all" || t.kind === "page") && (transAll || transBusy)) continue;
         try {
-          const doc = await pdfjsLib.getDocument(p.pdf_url).promise; holdDoc(doc);
+          const doc = await pdfjsLib.getDocument(await pdfLink(p)).promise; holdDoc(doc);
           await loadShared(p.id, t.l);
           (t.kind === "all" ? runAll(p, doc, t.l, t.better) : t.kind === "page" ? translatePage(p, doc, t.page, t.l) : t.kind === "sum" ? makeSummary(p, doc, t.l) : explainFigure(t.name, p, doc, t.l)).catch(() => {}).then(() => freeDoc(doc));
         } catch (e) {}
@@ -1416,23 +1445,39 @@
     }
     addEventListener("beforeunload", e => { if (Object.keys(running).length || transAll) e.preventDefault(); });
 
+    // PDF는 1시간짜리 임시 주소로 연다. 비공개 논문은 올린 사람만 주소를 받을 수 있다
+    const pdfPath = p => decodeURIComponent((String(p?.pdf_url || "").match(/\/papers-pdf\/([^?#]+)/) || [])[1] || "");
+    const pdfLinks = {};
+    async function pdfLink(p) {
+      const path = pdfPath(p), k = (currentUser?.id || "") + "|" + path; if (!path) return p.pdf_url;
+      if (pdfLinks[k] && Date.now() - pdfLinks[k].at < 45 * 60000) return pdfLinks[k].url;
+      const { data, error } = await sb.storage.from("papers-pdf").createSignedUrl(path, 3600).catch(error => ({ error }));
+      if (error || !data?.signedUrl) return p.pdf_url;
+      pdfLinks[k] = { url: data.signedUrl, at: Date.now() }; return data.signedUrl;
+    }
+    async function freshLink() {        // 새 창 / 다운로드 버튼의 주소가 끊기지 않게
+      const p = papers.find(x => x.id === editingId); if (!p?.pdf_url) return;
+      const url = await pdfLink(p); if (editingId === p.id) $id("pdfDownloadLink").href = url;
+    }
+    setInterval(freshLink, 10 * 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) freshLink(); });
+    let pdfTurn = 0;
     async function loadPdf(p) {
-      closePdf();
+      closePdf(); const turn = pdfTurn;
       $id("pdfEmpty").style.display = "none"; $id("pdfScroll").style.display = $id("pdfTools").style.display = "";
-      const task = pdfTask = pdfjsLib.getDocument(p.pdf_url);
       try {
-        const doc = await task.promise;
-        if (task !== pdfTask) return;
+        const url = await pdfLink(p); if (turn !== pdfTurn) return;
+        const doc = await (pdfTask = pdfjsLib.getDocument(url)).promise;
+        if (turn !== pdfTurn) return;
         pdfDoc = doc; goPage(curPage);
         figuresOf(doc).then(f => { if (doc === pdfDoc) { figures = f; renderParagraphs(); } }, () => {});
       } catch (e) {
-        if (task !== pdfTask) return;
+        if (turn !== pdfTurn) return;
         $id("pdfScroll").style.display = $id("pdfTools").style.display = "none";
         $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = T("PDF를 불러오지 못했습니다: {0}", e.message);
       }
     }
     function closePdf() {
-      drawNo++; drawTask?.cancel(); drawTask = null;
+      pdfTurn++; drawNo++; drawTask?.cancel(); drawTask = null;
       if (!held.has(pdfDoc)) pdfTask?.destroy(); pdfTask = pdfDoc = null; figures = []; figOpen = {}; outlined = ""; setTool(""); clearSheet();
       const cv = $id("pdfCanvas"); cv.width = cv.height = 0;
     }
@@ -2236,7 +2281,7 @@ ${text.slice(0, 160000)}`;
       $id("loginHint").textContent = inApp() ? T("지금 앱 안의 브라우저로 보고 있어요. 구글 로그인이 막히면 Safari나 Chrome에서 열어주세요.") : T("이메일은 다른 사람에게 보이지 않아요. 별명과 사진은 언제든 바꿀 수 있어요.");
       $id("loginModal").classList.add("open"); checkGoogle();
     }
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeLogin(); if (paste) closePaste(); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeLogin(); if (paste) closePaste(); closeUpload(); } });
     function closeLogin() { $id("loginModal").classList.remove("open"); }
     async function signInWith(provider) {
       const btns = document.querySelectorAll(".login-btn"); btns.forEach(b => b.disabled = true);
@@ -2317,7 +2362,7 @@ ${text.slice(0, 160000)}`;
       myFollowingIds = currentUser ? followingOf(currentUser.id) : [];
       const me = currentUser && profiles.find(x => x.id === currentUser.id); if (me) myStatus = me.status;
       await signPhotos();
-      updateAuthUI(); renderGrid(); renderPeople(); backUpExplanations(); fixMyPapers();
+      updateAuthUI(); renderGrid(); renderPeople(); backUpExplanations(); fixMyPapers(); dropFiles();
       await fetchMessages();
     }
 
@@ -2746,7 +2791,7 @@ ${text.slice(0, 160000)}`;
       try {
         for (const p of list) {
           sessionStorage.setItem(tried(p), "1");
-          const task = pdfjsLib.getDocument(p.pdf_url);
+          const task = pdfjsLib.getDocument(await pdfLink(p));
           try {
             const info = await readPaperInfo(await task.promise);
             if (!info.sure || !info.title || !info.authors || currentUser?.id !== uid) continue;
@@ -2770,35 +2815,53 @@ ${text.slice(0, 160000)}`;
       return !list.length ? T("저자: 미입력") : list.length > 1 ? T("제1저자: {0} 외 {1}명", escapeHtml(list[0]), list.length - 1) : T("저자: {0}", escapeHtml(list[0]));
     }
 
+    const MAX_PDF = 50 * 1024 * 1024;        // Supabase 무료 요금제의 파일 하나 한도
+    let upFile = null, uploading = false;
     async function handlePdfPicked(input) {
-      const file = input.files?.[0]; if (!file || !currentUser) return;
-      const btn = document.getElementById("addPdfBtn");
-      btn.textContent = T("업로드 중..."); btn.disabled = true;
-
+      const file = input.files?.[0]; input.value = ""; if (!file || !currentUser || uploading) return;
+      const head = await file.slice(0, 1024).text().catch(() => "");
+      const bad = file.size > MAX_PDF ? T("파일이 너무 커요. PDF 하나는 50MB까지 올릴 수 있어요. 용량을 줄인 뒤 다시 골라주세요.") : !head.includes("%PDF-") ? T("PDF 파일이 아니거나 파일이 깨졌어요. 다른 파일을 골라주세요.") : "";
+      upFile = bad ? null : file;
+      const mb = file.size / 1048576;
+      $id("upName").textContent = file.name; $id("upSize").textContent = mb < 0.1 ? T("0.1MB 미만") : `${mb.toFixed(1)}MB`;
+      $id("upGo").textContent = T("올리기"); $id("upBad").textContent = bad; $id("upBad").style.display = bad ? "" : "none";
+      $id("upChoice").style.display = $id("upGo").style.display = bad ? "none" : ""; $id("upOther").style.display = bad ? "" : "none";
+      document.querySelector('[name="upWho"][value="all"]').checked = true;
+      $id("uploadModal").classList.add("open"); (bad ? $id("upOther") : $id("upGo")).focus();
+    }
+    function closeUpload() { if (uploading) return; upFile = null; $id("uploadModal").classList.remove("open"); }
+    async function uploadPdf() {
+      const file = upFile, hide = document.querySelector('[name="upWho"]:checked').value === "me"; if (!file || !currentUser || uploading) return;
+      const btn = document.getElementById("addPdfBtn"), go = $id("upGo"), fail = m => { $id("upBad").textContent = m; $id("upBad").style.display = ""; };
+      uploading = true; $id("upBad").style.display = "none"; btn.textContent = go.textContent = T("업로드 중..."); btn.disabled = go.disabled = $id("upCancel").disabled = true;
+      let done = false;
+      try { done = await savePdf(file, hide, fail); } catch (e) { fail(T("올리지 못했어요: {0}", e.message)); }
+      finally { uploading = false; btn.textContent = T("PDF 넣기"); go.textContent = T("올리기"); btn.disabled = go.disabled = $id("upCancel").disabled = false; }
+      if (done) closeUpload();
+    }
+    async function savePdf(file, hide, fail) {
       let thumbUrl = "", totalPages = 1, info = null;
       try { const res = await renderPdfThumbnail(file); thumbUrl = res.thumbUrl; totalPages = res.numPages; info = res.info; } catch (e) {}
 
-      const id = "p-" + Date.now(); let pdfUrl = "";
-      try {
-        const safeName = `${currentUser.id}/${id}.pdf`;
-        const { error: upErr } = await sb.storage.from("papers-pdf").upload(safeName, file, { contentType: "application/pdf", upsert: true });
-        if (!upErr) { const { data: pub } = sb.storage.from("papers-pdf").getPublicUrl(safeName); pdfUrl = pub?.publicUrl || ""; }
-      } catch (e) {}
+      const id = "p-" + Date.now(), safeName = `${currentUser.id}/${id}.pdf`, store = sb.storage.from("papers-pdf");
+      const { error: upErr } = await store.upload(safeName, file, { contentType: "application/pdf" });
+      if (upErr) { fail(T("올리지 못했어요: {0}", upErr.message)); return false; }        // PDF 없이 논문만 등록되지 않게
+      const pdfUrl = store.getPublicUrl(safeName).data?.publicUrl || "";
 
       const u = getUserDisplay();
       const newPaper = {
         id, user_id: currentUser.id, author_name: u.name, author_avatar: u.avatar,
         title: info?.title || file.name.replace(/\.pdf$/i, ""), authors: info?.authors || "",
         current_page: 1, total_pages: totalPages, reviewed_pages: 0,
-        category: info?.category || NONE, ...(info?.type && papers.some(x => "paper_type" in x) ? { paper_type: info.type } : {}), tags: [], core: "", notes: "", is_private: false,
+        category: info?.category || NONE, ...(info?.type && papers.some(x => "paper_type" in x) ? { paper_type: info.type } : {}), tags: [], core: "", notes: "", is_private: hide,
         model_badge: settings.model || settings.provider || "local", thumb_url: thumbUrl, pdf_url: pdfUrl, likes: 0, reposts: 0
       };
       const { error } = await sb.from("papers").insert(newPaper);
-      input.value = ""; btn.textContent = T("PDF 넣기"); btn.disabled = false;
-      if (error) { showToast(T("저장 오류: {0}", error.message)); return; }
+      if (error) { await dropFile(safeName); fail(T("저장 오류: {0}", error.message)); return false; }
       await fetchAll(); openReview(newPaper.id);
       const box = document.getElementById("kindBox"); setSide("info"); box.classList.add("glow"); setTimeout(() => box.classList.remove("glow"), 6000); setTimeout(() => box.scrollIntoView({ block: "center" }), 300);        // 올린 사람이 바로 고르게
       showToast(info?.sure ? T("등록했어요! 제목과 저자를 채웠으니, 분야와 태그를 골라주세요.") : T("등록했어요! 제목과 저자를 확인하고, 분야와 태그를 골라주세요."));
+      return true;
     }
 
     async function bumpPaper(id, kind, field) {
@@ -2884,7 +2947,26 @@ ${text.slice(0, 160000)}`;
         </article>`;
     }
 
-    async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요? 논문과 해석이 모두 지워지고 되돌릴 수 없어요."))) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast(T("삭제 오류: {0}", error.message)); return; } if (transAll?.id === id) transAll.stop = true; for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); delete sharedRows[transKey(id, l)]; delete sharedLoad[transKey(id, l)]; } await fetchAll(); showToast(T("삭제되었습니다.")); }
+    // 논문을 지우면 PDF 파일도 지운다. 실패하면 적어 두고 다음에 열 때 다시 지운다
+    const dropKey = () => "cr4p_drop_" + currentUser?.id, dropList = () => { try { return JSON.parse(localStorage.getItem(dropKey())) || []; } catch (e) { return []; } };
+    const keepDrop = l => l.length ? localStorage.setItem(dropKey(), JSON.stringify(l)) : localStorage.removeItem(dropKey());
+    let dropping = false;
+    async function dropFile(path) {
+      if (path && currentUser && path.startsWith(currentUser.id + "/") && !dropList().some(x => x.path === path)) keepDrop([...dropList(), { path, n: 0 }]);
+      return dropFiles(path);
+    }
+    async function dropFiles(path) {
+      if (!currentUser || dropping || loadFailed) return false;
+      const used = new Set(papers.map(pdfPath)), uid = currentUser.id, list = dropList().filter(x => !used.has(x.path) || x.path === path); if (!list.length) return true;
+      dropping = true;
+      try {
+        const { data } = await sb.storage.from("papers-pdf").remove(list.map(x => x.path)).catch(() => ({}));
+        const gone = new Set((data || []).map(x => x.name)); if (currentUser?.id !== uid) return false;
+        keepDrop(dropList().filter(x => !gone.has(x.path)).map(x => ({ ...x, n: x.n + 1 })).filter(x => x.n < 30));
+        return !path || gone.has(path);
+      } finally { dropping = false; }
+    }
+    async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요? 논문, PDF 파일, 해석이 모두 지워지고 되돌릴 수 없어요."))) return; const path = pdfPath(papers.find(x => x.id === id)); const { data: rows, error } = await sb.from("papers").delete().eq("id", id).select("id"); if (error || rows && !rows.length) { showToast(T("삭제 오류: {0}", error?.message || T("내가 올린 논문만 지울 수 있어요."))); return; } const clean = !path || await dropFile(path); if (transAll?.id === id) transAll.stop = true; for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); delete sharedRows[transKey(id, l)]; delete sharedLoad[transKey(id, l)]; } await fetchAll(); showToast(clean ? T("삭제되었습니다.") : T("논문은 지웠어요. PDF 파일은 아직 못 지워서 다음에 다시 지울게요.")); }
 
     function openReview(id) {
       const p = papers.find(x => x.id === id); if (!p) return;
@@ -2895,7 +2977,7 @@ ${text.slice(0, 160000)}`;
       $id("splitBody").classList.toggle("has-pdf", Boolean(p.pdf_url));
       curPage = Math.max(1, p.current_page || 1); setZoom(100);
       if (p.pdf_url) {
-        dlLink.style.display = "inline-flex"; dlLink.href = p.pdf_url;
+        dlLink.style.display = "inline-flex"; dlLink.removeAttribute("href"); freshLink();
         setSplitMode("split"); loadPdf(p);
       } else {
         dlLink.style.display = "none"; closePdf();
