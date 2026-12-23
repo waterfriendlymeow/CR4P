@@ -140,6 +140,12 @@
     .composer textarea { width: 100%; padding: 6px; border: none; background: none; color: var(--text); font: 15px/1.5 var(--font); resize: vertical; }
     .composer-bar { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .composer-bar .hint { margin-left: auto; } .btn-pill:disabled { opacity: 0.45; cursor: default; }
     .post-preview { position: relative; display: inline-block; } .post-preview img { display: block; max-width: 100%; max-height: 220px; border-radius: 12px; } .post-preview button { position: absolute; top: 6px; right: 6px; }
+    .job-prog { display: flex; flex-direction: column; gap: 5px; padding: 10px 0 4px; } .job-track { display: block; height: 5px; border-radius: 9px; background: var(--border); overflow: hidden; } .job-track i { display: block; height: 100%; width: 0; border-radius: 9px; background: var(--comment); transition: width 1s linear; } .job-time { font-size: 13px; font-weight: 700; color: var(--text); } .job-tip { font-size: 12px; min-height: 2.9em; }
+    .job-bar { position: fixed; left: 16px; bottom: 16px; z-index: 150; display: flex; flex-direction: column; gap: 8px; width: min(340px, calc(100vw - 32px)); } .job-bar:empty { display: none; }
+    .job-item { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; align-items: center; padding: 10px 14px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3); font: 12px var(--font); text-align: left; cursor: pointer; } .job-item > span:not(.job-title) { grid-column: 1 / -1; } .job-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+    .job-item.done { grid-template-columns: 1fr auto; } .job-item.done button { display: grid; grid-template-columns: auto 1fr; gap: 3px 6px; align-items: center; min-width: 0; min-height: 32px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .job-item.done button > span:last-child { grid-column: 1 / -1; font-weight: 600; } .job-item .ic { margin: 0; }
+    .pick-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .pick-chips .chip { height: 32px; padding: 0 11px; } .pick-chips .chip .ic { width: 11px; height: 11px; margin: 0; } .pick-add { display: flex; gap: 6px; margin-top: 7px; } .pick-add input { flex: 1; min-width: 0; } .pick-add .btn-pill { flex-shrink: 0; }
+    .glow { border-radius: 12px; box-shadow: 0 0 0 6px var(--bg), 0 0 0 8px var(--comment); }
     .edit-head { padding: 0 6px 4px; font-size: 12px; font-weight: 700; color: var(--muted); } .news-item .composer { margin: 8px 0 0; background: var(--bg); } .post-actions { display: flex; flex-shrink: 0; gap: 12px; } .composer-bar .post-actions { align-items: center; gap: 8px; margin-left: auto; }
     .post-text { white-space: pre-wrap; margin-top: 2px; } .post-photo { display: block; max-width: 100%; max-height: 460px; margin-top: 8px; border-radius: 12px; }
     .ic { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em; margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -296,6 +302,7 @@
       .person-card { padding: 12px; }
     }
     @media (max-width: 560px) { .sum-two { grid-template-columns: 1fr; } .split-modal .segmented button { padding: 7px 7px; } .pdf-tools .tool { min-height: 38px; } .pen-bar .dot { width: 32px; height: 32px; } }
+    @media (max-width: 720px) { .job-bar { left: 10px; right: 10px; width: auto; bottom: calc(74px + env(safe-area-inset-bottom)); } body:has(#reviewModal.open) .job-bar { bottom: calc(10px + env(safe-area-inset-bottom)); } }
     @media (hover: none) { .thumb:hover { transform: none; box-shadow: none; } }
   </style>
 </head>
@@ -478,6 +485,7 @@
               </div>
             </div>
             <label class="share-line" id="shareLine"><input type="checkbox" id="shareBox" onchange="setSharing(this.checked)" /><span>내 해석을 다른 사람도 읽을 수 있게 공유</span></label>
+            <div class="job-prog" id="jobHere" data-kind="page" style="display:none;"><div class="job-track"><i></i></div><div class="job-time"></div><div class="hint job-tip"></div></div>
             <div id="paraResultList" class="para-list">
             </div>
           </div>
@@ -488,14 +496,14 @@
             <div class="field"><label>읽은 쪽</label><input type="number" id="editCurrent" min="0" /></div>
             <div class="field"><label>전체 쪽</label><input type="number" id="editTotal" min="1" /></div>
           </div>
+          <div class="field" id="kindBox"><label>분야 (3개까지)</label><input type="hidden" id="editCategory" /><div class="pick-chips" id="fieldChips"></div>
+            <div class="pick-add"><input type="text" id="fieldNew" maxlength="30" placeholder="목록에 없으면 직접 추가" onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229) addField();" /><button class="btn-pill" onclick="addField()">추가</button></div></div>
+          <div class="field"><label>태그</label><input type="hidden" id="editTags" /><div class="pick-chips" id="tagChips"></div>
+            <div class="pick-add"><input type="text" id="tagNew" maxlength="60" placeholder="예: 로봇 기억, VLA" onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229) addTags();" /><button class="btn-pill" onclick="addTags()">추가</button></div></div>
           <div class="field-row-2">
-            <div class="field"><label>분야</label><select id="editCategory"></select></div>
             <div class="field"><label>논문 종류</label><select id="editType"></select></div>
-          </div>
-          <div class="field-row-2">
             <div class="field"><label>해석한 쪽</label><input type="number" id="editReviewed" min="0" /></div>
           </div>
-          <div class="field"><label>해시태그 (쉼표로 구분)</label><input type="text" id="editTags" placeholder="LLM, Systems" /></div>
           <div class="field" style="display:flex; align-items:center; gap:8px; margin-top:2px;">
             <input type="checkbox" id="editPrivate" style="width:auto;" />
             <label for="editPrivate" style="margin:0; cursor:pointer; color:var(--text);"><i data-ic="lock"></i>나만 보기 (비공개)</label>
@@ -593,6 +601,7 @@
     </div>
   </div>
 
+  <div class="job-bar" id="jobBar"></div>
   <div class="toast" id="toast">저장되었습니다!</div>
 
   <script>
@@ -636,6 +645,40 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "약 {0}초": "about {0} sec",
+      "약 {0}분": "about {0} min",
+      "약 {0}분 {1}초": "about {0} min {1} sec",
+      "{0} / {1}쪽 해석 중": "Explaining page {0} of {1}",
+      "거의 다 됐어요. {0}초째 하고 있어요": "Almost there. {0} sec so far",
+      "{0} 남았어요": "{0} left",
+      "처음이라 대략적인 시간이에요. 한 번 하고 나면 더 정확해져요.": "This is a rough guess the first time. It gets more accurate after one run.",
+      "해석": "Explanation",
+      "{0}쪽 해석이 끝났어요": "Page {0} is explained",
+      "그림을 찾지 못했어요.": "Figure not found.",
+      "그림 설명이 끝났어요": "Figure explained",
+      "한장요약이 끝났어요": "One-page summary is ready",
+      "논문 전체를 읽고 한 장으로 정리하는 중이에요...": "Reading the whole paper and putting it on one page...",
+      "다른 논문 해석 중...": "Explaining another paper...",
+      "인터넷 연결이 끊겼어요. 연결을 확인하고 다시 눌러주세요.": "The connection was lost. Check your internet and try again.",
+      "분야 (3개까지)": "Fields (up to 3)",
+      "목록에 없으면 직접 추가": "Not listed? Add your own",
+      "추가": "Add",
+      "태그": "Tags",
+      "예: 로봇 기억, VLA": "e.g. robot memory, VLA",
+      "분야는 3개까지 고를 수 있어요. 더 자세한 건 태그로 달아주세요.": "You can pick up to 3 fields. Use tags for anything more specific.",
+      "태그 {0} 빼기": "Remove tag {0}",
+      "추천": "Suggested",
+      "등록했어요! 제목과 저자를 채웠으니, 분야와 태그를 골라주세요.": "Uploaded! Title and authors are filled in. Now pick fields and tags.",
+      "등록했어요! 제목과 저자를 확인하고, 분야와 태그를 골라주세요.": "Uploaded! Check the title and authors, then pick fields and tags.",
+      "기다리는 동안 논문을 닫거나 다른 논문을 봐도 괜찮아요. 계속하고 있을게요.": "Close the paper or read another one while you wait. This keeps going.",
+      "논문은 제목 → 초록 → 그림 → 결론 순서로 먼저 훑으면 이해가 빨라요.": "Skim the title, abstract, figures, and conclusion first. The rest gets easier.",
+      "결과 표에서는 굵은 숫자부터 보세요. 보통 가장 좋은 성적이에요.": "In result tables, look at the bold numbers first. They usually mark the best score.",
+      "초록의 마지막 문장에 핵심 결과가 있는 경우가 많아요.": "The last sentence of an abstract often holds the key result.",
+      "모르는 단어가 많아도 괜찮아요. 처음 읽을 때는 흐름만 잡아도 충분해요.": "It's fine not to know every word. On a first read, just follow the flow.",
+      "형광펜으로 문제는 분홍, 결과는 노랑처럼 색을 정해두면 다시 찾기 쉬워요.": "Give each highlighter color a meaning, like pink for problems and yellow for results.",
+      "그림 설명을 누르고 궁금한 그림을 끌면 그 부분만 설명해 줘요.": "Choose Explain figure and drag over a figure to get just that part explained.",
+      "서론의 마지막 단락에는 이 논문이 한 일이 정리되어 있는 경우가 많아요.": "The last paragraph of an introduction often lists what the paper did.",
+      "한계를 적은 부분을 읽으면 다음 연구 아이디어가 보여요.": "Read the limitations to find ideas for what to study next.",
       "형광펜": "Highlighter",
       "그림 설명": "Explain figure",
       "한장요약": "One page",
@@ -750,7 +793,7 @@
       "{0}쪽 해석": "Explain page {0}",
       "{0}쪽 해석 중...": "Explaining page {0}...",
       "{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.": "Stopped at page {0}. Press again to continue.",
-      "{0}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.": "Explaining page {0} paragraph by paragraph... Feel free to look at other pages.",
+      "{0}쪽을 단락별로 해석하는 중... 논문을 닫아도 계속해요.": "Explaining page {0} paragraph by paragraph... Feel free to look at other pages.",
       "리포스트했어요! 내 프로필에서 볼 수 있어요.": "Reposted! You can find it on your profile.",
       "{0}님의 새 메시지": "New message from {0}",
       "새 창 / 다운로드": "Open / download",
@@ -1153,6 +1196,68 @@
     let transAll = null;                  // T("끝까지 해석") 진행 중이면 { stop }
     const pageTotal = () => pdfDoc?.numPages || Math.max(1, Number(papers.find(x => x.id === editingId)?.total_pages) || 1);
 
+    /* ---------- 진행 중인 AI 작업: 논문을 닫아도 계속하고, 남은 시간을 보여준다 ---------- */
+    const held = new Map();                // 작업이 쓰고 있는 PDF. 다 쓸 때까지 닫지 않는다
+    const holdDoc = doc => held.set(doc, (held.get(doc) || 0) + 1);
+    function freeDoc(doc) { const n = held.get(doc) - 1; if (n > 0) held.set(doc, n); else { held.delete(doc); if (doc !== pdfDoc) doc.destroy(); } }
+    const figureJobs = new WeakMap(), figuresOf = doc => { if (!figureJobs.has(doc)) figureJobs.set(doc, findFigures(doc)); return figureJobs.get(doc); };
+    const running = {};                    // page, fig, sum → { kind, id, start, eta, sure }
+    let doneJobs = [], tickTimer = null, tipAt = 0;
+    const TIPS = ["기다리는 동안 논문을 닫거나 다른 논문을 봐도 괜찮아요. 계속하고 있을게요.", "논문은 제목 → 초록 → 그림 → 결론 순서로 먼저 훑으면 이해가 빨라요.", "결과 표에서는 굵은 숫자부터 보세요. 보통 가장 좋은 성적이에요.", "초록의 마지막 문장에 핵심 결과가 있는 경우가 많아요.", "모르는 단어가 많아도 괜찮아요. 처음 읽을 때는 흐름만 잡아도 충분해요.", "형광펜으로 문제는 분홍, 결과는 노랑처럼 색을 정해두면 다시 찾기 쉬워요.", "그림 설명을 누르고 궁금한 그림을 끌면 그 부분만 설명해 줘요.", "서론의 마지막 단락에는 이 논문이 한 일이 정리되어 있는 경우가 많아요.", "한계를 적은 부분을 읽으면 다음 연구 아이디어가 보여요."];
+    const times = () => { try { return JSON.parse(localStorage.getItem("cr4p_times")) || {}; } catch (e) { return {}; } };
+    function startJob(kind, id) {          // 이 AI로 전에 걸린 시간을 바탕으로 남은 시간을 어림한다
+      const known = times()[kind + "|" + myModel()];
+      running[kind] = { kind, id, model: myModel(), start: Date.now(), eta: known || { page: 30000, fig: 20000, sum: 45000 }[kind], sure: Boolean(known) };
+      tipAt = Math.floor(Math.random() * TIPS.length); tickTimer ||= setInterval(tick, 1000); keepJobs(); tick();
+    }
+    function endJob(kind, ok) {
+      const j = running[kind]; delete running[kind];
+      if (ok && j) { const t = times(), k = kind + "|" + j.model, ms = Math.min(300000, Date.now() - j.start); t[k] = Math.round(t[k] ? t[k] * 0.6 + ms * 0.4 : ms); try { localStorage.setItem("cr4p_times", JSON.stringify(t)); } catch (e) {} }
+      if (!Object.keys(running).length && !transAll) { clearInterval(tickTimer); tickTimer = null; }
+      keepJobs(); tick();
+    }
+    // 새로고침해도 이어서 하도록 이 탭에 적어 둔다
+    const todo = {};
+    function keepJobs() { try { sessionStorage.setItem("cr4p_jobs", JSON.stringify(Object.values(todo))); } catch (e) {} }
+    const span = ms => { const s = Math.max(5, Math.ceil(ms / 5000) * 5); if (s < 60) return T("약 {0}초", s); if (s < 180) { const h = Math.round(s / 30) * 30; return h % 60 ? T("약 {0}분 {1}초", Math.floor(h / 60), h % 60) : T("약 {0}분", h / 60); } return T("약 {0}분", Math.round(s / 60)); };
+    function progress(kind) {
+      const j = running[kind], a = kind === "page" ? transAll : null; if (!j && !a) return null;
+      const past = j ? Date.now() - j.start : 0, eta = j?.eta || 30000, part = j ? (past < eta ? past / eta * 0.9 : 0.9 + 0.08 * (1 - eta / past)) : 0;
+      const rest = Math.max(0, eta - past) + (a && !a.stop ? Math.max(0, a.total - a.done - 1) * eta : 0), late = j && past >= eta && rest === 0;
+      return { id: (j || a).id, pct: Math.round((a ? (a.done + part) / Math.max(1, a.total) : part) * 100), text: (a ? T("{0} / {1}쪽 해석 중", Math.min(a.total, a.done + 1), a.total) + " · " : "") + (late ? T("거의 다 됐어요. {0}초째 하고 있어요", Math.round(past / 1000)) : T("{0} 남았어요", span(rest))), note: j && !j.sure ? T("처음이라 대략적인 시간이에요. 한 번 하고 나면 더 정확해져요.") : "" };
+    }
+    const progHtml = kind => `<div class="job-prog" data-kind="${kind}"><div class="job-track"><i></i></div><div class="job-time"></div><div class="hint job-tip"></div></div>`;
+    function tick() {
+      const at = Math.floor(Date.now() / 8000);
+      document.querySelectorAll(".job-prog").forEach(el => {
+        const p = progress(el.dataset.kind); if (!p || p.id !== editingId) { if (el.id) el.style.display = "none"; return; }
+        el.style.display = ""; el.querySelector("i").style.width = p.pct + "%"; el.querySelector(".job-time").textContent = p.text; el.querySelector(".job-tip").textContent = (at + tipAt) % 3 === 0 && p.note ? p.note : T(TIPS[(at + tipAt) % TIPS.length]);
+      });
+      const away = ["page", "sum", "fig"].map(k => ({ k, p: progress(k) })).filter(x => x.p && x.p.id !== editingId), title = id => escapeHtml(papers.find(p => p.id === id)?.title || T("논문"));
+      const NAMES = { page: T("해석"), sum: T("한장요약"), fig: T("그림 설명") };
+      const html = away.map(({ k, p }) => `<button class="job-item" onclick="openJob('${p.id}', '${k}')"><b>${NAMES[k]}</b><span class="job-title">${title(p.id)}</span><span>${p.text}</span><span class="job-track"><i style="width:${p.pct}%"></i></span></button>`).join("") + doneJobs.map((d, i) => `<div class="job-item done"><button onclick="openJob('${d.id}', '${d.k}')">${ic(d.ok ? "check" : "x")}<span class="job-title">${title(d.id)}</span><span>${escapeHtml(d.text)}</span></button><button aria-label="${T("닫기")}" onclick="doneJobs.splice(${i}, 1); tick()">${ic("x")}</button></div>`).join("");
+      if ($id("jobBar").dataset.h !== html) { $id("jobBar").innerHTML = html; $id("jobBar").dataset.h = html; }
+    }
+    function openJob(id, kind) { doneJobs = doneJobs.filter(d => d.id !== id); if (editingId !== id) openReview(id); if (kind === "sum") setSplitMode("sum"); tick(); }
+    // 다른 화면을 보는 동안 끝나면 알림을 남긴다
+    function report(id, k, ok, text) { if (editingId === id) return; doneJobs = [...doneJobs.filter(d => d.id !== id || d.k !== k), { id, k, ok, text }].slice(-3); tick(); }
+    let resumed = false;
+    async function resumeJobs() {
+      if (resumed) return; resumed = true;
+      let list = []; try { list = JSON.parse(sessionStorage.getItem("cr4p_jobs")) || []; } catch (e) {}
+      if (!list.length || !aiReady()) { keepJobs(); return; }
+      for (const t of list) {
+        const p = papers.find(x => x.id === t.id); if (!p?.pdf_url || (t.kind === "all" || t.kind === "page") && (transAll || transBusy)) continue;
+        try {
+          const doc = await pdfjsLib.getDocument(p.pdf_url).promise; holdDoc(doc);
+          await loadShared(p.id, t.l);
+          (t.kind === "all" ? runAll(p, doc, t.l) : t.kind === "page" ? translatePage(p, doc, t.page, t.l) : t.kind === "sum" ? makeSummary(p, doc, t.l) : explainFigure(t.name, p, doc, t.l)).catch(() => {}).then(() => freeDoc(doc));
+        } catch (e) {}
+      }
+      keepJobs();
+    }
+    addEventListener("beforeunload", e => { if (Object.keys(running).length || transAll) e.preventDefault(); });
+
     async function loadPdf(p) {
       closePdf();
       $id("pdfEmpty").style.display = "none"; $id("pdfScroll").style.display = $id("pdfTools").style.display = "";
@@ -1160,7 +1265,8 @@
       try {
         const doc = await task.promise;
         if (task !== pdfTask) return;
-        pdfDoc = doc; goPage(curPage); findFigures(doc).catch(() => {});
+        pdfDoc = doc; goPage(curPage);
+        figuresOf(doc).then(f => { if (doc === pdfDoc) { figures = f; renderParagraphs(); } }, () => {});
       } catch (e) {
         if (task !== pdfTask) return;
         $id("pdfScroll").style.display = $id("pdfTools").style.display = "none";
@@ -1169,7 +1275,7 @@
     }
     function closePdf() {
       drawNo++; drawTask?.cancel(); drawTask = null;
-      pdfTask?.destroy(); pdfTask = pdfDoc = null; figures = []; figOpen = {}; outlined = ""; setTool(""); clearSheet();
+      if (!held.has(pdfDoc)) pdfTask?.destroy(); pdfTask = pdfDoc = null; figures = []; figOpen = {}; outlined = ""; setTool(""); clearSheet();
       const cv = $id("pdfCanvas"); cv.width = cv.height = 0;
     }
     function clearSheet() { for (const id of ["pdfText", "pdfHl", "pdfNums", "pdfMarks"]) $id(id).innerHTML = ""; words = []; stroke = null; $id("figDrag").style.display = "none"; }
@@ -1352,9 +1458,10 @@
       return lines.map(l => ({ text: l.text.trim(), size: l.size, x: l.x / view.width, y: l.y / view.height, w: (l.r - l.x) / view.width, h: (l.b - l.y) / view.height }));
     }
 
-    async function translatePage(p, doc, page) {
-      const l = lang, cache = pageCache(p.id, l);
-      transBusy = { id: p.id, page }; drawPageBar(); renderParagraphs();
+    async function translatePage(p, doc, page, l = lang) {
+      const cache = pageCache(p.id, l); let ok = false;
+      holdDoc(doc); transBusy = { id: p.id, page }; if (!transAll) todo.page = { kind: "page", id: p.id, page, l };
+      startJob("page", p.id); if (editingId) { drawPageBar(); renderParagraphs(); }
       try {
         if (!aiReady()) throw new Error(T("프로필 · 설정에서 AI를 고르고 API 키를 넣으면 해석할 수 있어요."));
         const model = myModel(), lines = await pageLines(doc, page);
@@ -1400,12 +1507,15 @@ ${source}`;
         cache[page] = cards.length ? { cards, model, at: new Date().toISOString(), by: currentUser?.id } : { raw: text };
         saveTrans(p.id, l);
         if (cards.length) { if (pickedBy[p.id] !== "me") delete pickedBy[p.id]; await saveShared(p.id, l, String(page)); }
+        ok = true;
       } catch (e) {
-        if (doc === pdfDoc && !seen(p.id, page, l)?.cards) cache[page] = { error: e.message };
-        else if (doc === pdfDoc) showToast(T("오류: {0}", e.message));
+        if (!seen(p.id, page, l)?.cards) cache[page] = { error: e.message };
+        else if (editingId === p.id) showToast(T("오류: {0}", e.message));
+        if (!transAll) report(p.id, "page", false, T("오류: {0}", e.message));
         return false;
       } finally {
-        transBusy = null;
+        transBusy = null; delete todo.page; endJob("page", ok); freeDoc(doc);
+        if (ok && !transAll) report(p.id, "page", true, T("{0}쪽 해석이 끝났어요", page));
         if (editingId) { drawPageBar(); renderParagraphs(); }
       }
       return Boolean(cache[page].cards);
@@ -1423,20 +1533,26 @@ ${source}`;
     }
     // 아직 해석하지 않은 쪽을 앞에서부터 차례로 해석한다. 오류가 나면 멈추고, 다시 누르면 이어서 한다
     async function translateAll() {
-      if (transAll) { transAll.stop = true; renderParagraphs(); return; }
+      if (transAll) { if (transAll.id === editingId) { transAll.stop = true; renderParagraphs(); } return; }
       const p = readyPaper(); if (!p || transBusy) return;
-      const doc = pdfDoc, job = transAll = { stop: false };
-      await loadShared(p.id);
+      await runAll(p, pdfDoc);
+    }
+    async function runAll(p, doc, l = lang) {
+      const job = transAll = { stop: false, id: p.id, l, done: 0, total: 1 }; holdDoc(doc);
       let failed = 0;
-      for (let n = 1; n <= doc.numPages && !job.stop && doc === pdfDoc; n++) {
-        if (seen(p.id, n)?.cards) continue;        // 남이 공유한 쪽도 건너뛰어 AI 사용량을 아낀다
-        if (!await translatePage(p, doc, n)) { failed = n; break; }
-      }
-      transAll = null;
-      if (!editingId) return;
-      drawPageBar(); renderParagraphs();
-      if (doc !== pdfDoc) return;
-      showToast(failed ? T("{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.", failed) : job.stop ? T("해석을 멈췄어요.") : T("끝까지 해석했어요!"));
+      try {
+        await loadShared(p.id, l);
+        const list = Array.from({ length: doc.numPages }, (_, i) => i + 1).filter(n => !seen(p.id, n, l)?.cards);        // 남이 공유한 쪽도 건너뛰어 AI 사용량을 아낀다
+        job.total = list.length; todo.all = { kind: "all", id: p.id, l }; keepJobs();
+        for (const n of list) {
+          if (job.stop) break;
+          if (!await translatePage(p, doc, n, l)) { failed = n; break; }
+          job.done++;
+        }
+      } finally { transAll = null; delete todo.all; endJob("all"); freeDoc(doc); }
+      if (editingId) { drawPageBar(); renderParagraphs(); }
+      const text = failed ? T("{0}쪽에서 멈췄어요. 다시 누르면 이어서 해석해요.", failed) : job.stop ? T("해석을 멈췄어요.") : T("끝까지 해석했어요!");
+      if (editingId === p.id) showToast(text); else report(p.id, "page", !failed, text);
     }
 
     /* ---------- 그림·표 설명: 캡션과, 논문 곳곳에서 그 그림을 말하는 문장을 모아 그림과 함께 AI에게 보낸다 ---------- */
@@ -1446,7 +1562,7 @@ ${source}`;
     async function findFigures(doc) {
       const pages = [], found = {};
       for (let n = 1; n <= doc.numPages; n++) {
-        if (doc !== pdfDoc) return;
+        if (doc !== pdfDoc && !held.has(doc)) throw new Error("closed");
         const lines = await pageLines(doc, n); pages.push(lines);
         lines.forEach((l, i) => {
           const m = l.text.match(new RegExp(`^(fig(?:ure|\\.)?|table|tab\\.|그림|표)\\s*(${ROMAN})\\s*(?:[.:|]\\s*(.*)|)$`, "i")); if (!m || m[3] === undefined && !/^(table|표)/i.test(m[1])) return;
@@ -1460,16 +1576,15 @@ ${source}`;
           if (!old || size < old.size * 0.97) found[name] = { name, page: n, size, caption: cap.map(c => c.text).join(" ").slice(0, 1500), boxes: cap.map(({ x, y, w, h }) => ({ x, y, w, h })) };
         });
       }
-      if (doc !== pdfDoc) return;
-      figures = Object.values(found).sort((a, b) => a.page - b.page || a.boxes[0].y - b.boxes[0].y); figures.pages = pages;
-      renderParagraphs();
+      const list = Object.values(found).sort((a, b) => a.page - b.page || a.boxes[0].y - b.boxes[0].y); list.pages = pages;
+      return list;
     }
     // 논문 전체에서 이 그림을 말하는 문장과 앞뒤 문장을 쪽 번호와 함께 모은다
-    function figureMentions(f) {
+    function figureMentions(f, figs = figures) {
       const [kind, no] = f.name.split(" "), word = kind === "Table" ? "(?:tables?|tab\\.|표)" : "(?:fig(?:ure)?s?\\.?|그림)", num = no.replace(/\./g, "\\.");
       const re = new RegExp(`${word}\\s*(?:${ROMAN}\\s*(?:,|and|&|-|–)\\s*)*${num}(?![\\d])`, "i"), out = [];
       let left = 7000;
-      figures.pages.forEach((lines, i) => {
+      figs.pages.forEach((lines, i) => {
         const text = lines.map(l => l.text).join("\n").replace(/-\n(?=[a-z])/g, "").replace(/\s+/g, " ");
         const parts = text.replace(/\b(Figs?|Tab|Eq|Sec|al|vs|cf|e\.g|i\.e)\. /g, "$1.\u0001").split(/(?<=[.?!])\s+(?=[A-Z가-힣(])/).map(x => x.replace(/\u0001/g, " ")), keep = new Set();
         parts.forEach((x, k) => { if (re.test(x) && !(i + 1 === f.page && plain(f.caption).startsWith(plain(x).slice(0, 40)))) [k - 1, k, k + 1].forEach(y => parts[y] && keep.add(y)); });
@@ -1482,7 +1597,7 @@ ${source}`;
       const page = await doc.getPage(n), base = page.getViewport({ scale: 1 }), scale = Math.min(1500 / (base.width * r.w), 2200 / (base.height * r.h), 6), full = page.getViewport({ scale }), cv = document.createElement("canvas");
       const vp = page.getViewport({ scale, offsetX: -r.x * full.width, offsetY: -r.y * full.height });
       cv.width = Math.max(1, Math.round(full.width * r.w)); cv.height = Math.max(1, Math.round(full.height * r.h));
-      await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      await page.render({ canvasContext: cv.getContext("2d"), viewport: vp, intent: "print" }).promise;        // print: 탭이 뒤에 있어도 멈추지 않는다
       return cv.toDataURL("image/jpeg", 0.85).split(",")[1];
     }
     function parseLabels(text, keys) {
@@ -1494,9 +1609,9 @@ ${source}`;
     const figureOf = name => regionOf(name) || figures.find(x => x.name === name);
     const figureBoxes = f => f.region ? [f.region] : f.boxes;
     // 고른 부분에 겹치거나 바로 붙어 있는 그림·표 제목을 찾는다
-    function captionFor(f) {
+    function captionFor(f, figs = figures) {
       const r = f.region; let best = null, near = 0.09;
-      for (const g of figures) {
+      for (const g of figs) {
         if (g.page !== f.page) continue;
         const x = Math.min(...g.boxes.map(b => b.x)), e = Math.max(...g.boxes.map(b => b.x + b.w)), y = g.boxes[0].y, z = g.boxes.at(-1).y + g.boxes.at(-1).h;
         if (Math.min(e, r.x + r.w) - Math.max(x, r.x) <= 0.02) continue;
@@ -1533,16 +1648,16 @@ ${source}`;
       if (curPage !== f.page) goPage(f.page); figOpen[editingId + figKey(name)] = true; outlined = name; renderParagraphs();
       const y = Math.min(...figureBoxes(f).map(b => b.y)); $id("pdfScroll").scrollTo({ top: Math.max(0, y * $id("pdfSheet").clientHeight - 60), behavior: "smooth" });
     }
-    async function explainFigure(name) {
-      const p = readyPaper(), f = figureOf(name), l = lang; if (!p || !f || figBusy) return;
-      const doc = pdfDoc, key = figKey(name);
-      figBusy = p.id + key; figOpen[p.id + key] = true; delete figErr[p.id + key]; renderParagraphs();
+    async function explainFigure(name, p = readyPaper(), doc = pdfDoc, l = lang) {
+      if (!p || !doc || figBusy) return;
+      const key = figKey(name); let ok = false;
+      holdDoc(doc); todo.fig = { kind: "fig", id: p.id, name, l }; startJob("fig", p.id);
+      figBusy = p.id + key; figOpen[p.id + key] = true; delete figErr[p.id + key]; if (editingId) renderParagraphs();
       try {
         if (!aiReady()) throw new Error(T("프로필 · 설정에서 AI를 고르고 API 키를 넣으면 해석할 수 있어요."));
-        for (let i = 0; i < 60 && !figures.pages && doc === pdfDoc; i++) await new Promise(r => setTimeout(r, 200));        // 논문 전체 글자를 읽을 때까지
-        if (doc !== pdfDoc || !figures.pages) throw new Error(T("PDF를 아직 불러오는 중이에요."));
-        const model = myModel(), about = f.region ? captionFor(f) : f, said = about ? figureMentions(about) : "", image = await pageImage(doc, f.page, f.region);
-        const lines = figures.pages[f.page - 1] || [], r = f.region, shown = r ? lines.filter(b => b.x + b.w / 2 >= r.x && b.x + b.w / 2 <= r.x + r.w && b.y + b.h / 2 >= r.y && b.y + b.h / 2 <= r.y + r.h).map(b => b.text).join("\n").slice(0, 3000) : "";
+        const figs = await figuresOf(doc), f = regionOf(name) || figs.find(x => x.name === name); if (!f) throw new Error(T("그림을 찾지 못했어요."));
+        const model = myModel(), about = f.region ? captionFor(f, figs) : f, said = about ? figureMentions(about, figs) : "", image = await pageImage(doc, f.page, f.region);
+        const lines = figs.pages[f.page - 1] || [], r = f.region, shown = r ? lines.filter(b => b.x + b.w / 2 >= r.x && b.x + b.w / 2 <= r.x + r.w && b.y + b.h / 2 >= r.y && b.y + b.h / 2 <= r.y + r.h).map(b => b.text).join("\n").slice(0, 3000) : "";
         const text = await callAI(`You explain figures and tables in research papers to a beginner.
 Paper: "${p.title}". ${r ? `The attached image is a part the reader selected on page ${f.page}${about ? `, in or next to ${about.name.replace("Fig", "Figure")}` : ""}. Explain only what is in the image.
 
@@ -1565,9 +1680,9 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
         if (!card.core && !card.what && !card.paper) throw new Error(T("AI 답변을 읽지 못했어요. 다시 눌러주세요."));
         pageCache(p.id, l)[key] = { cards: [card], model, at: new Date().toISOString(), by: currentUser?.id, page: f.page };
         if (pickedBy[p.id] !== "me") delete pickedBy[p.id];
-        saveTrans(p.id, l); await saveShared(p.id, l, key);
+        saveTrans(p.id, l); await saveShared(p.id, l, key); ok = true;
       } catch (e) { figErr[p.id + key] = e.message; }
-      finally { figBusy = ""; if (editingId) renderParagraphs(); }
+      finally { figBusy = ""; delete todo.fig; endJob("fig", ok); freeDoc(doc); report(p.id, "fig", ok, ok ? T("그림 설명이 끝났어요") : T("오류: {0}", figErr[p.id + key])); if (editingId) renderParagraphs(); }
     }
     function openFigure(name) {
       const k = editingId + figKey(name), f = figureOf(name); if (!f) return;
@@ -1582,19 +1697,19 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       return `<div class="fig-box"><div class="fig-row"><span>${T("그림·표 설명")}</span>${here.map(f => `<button class="chip ${figOpen[editingId + figKey(f.name)] ? "active" : seen(editingId, figKey(f.name))?.cards ? "done" : ""}" aria-expanded="${Boolean(figOpen[editingId + figKey(f.name)])}" onclick="openFigure('${f.name}')">${figLabel(f)}</button>`).join("")}</div>${here.map(f => {
         const k = editingId + figKey(f.name); if (!figOpen[k]) return "";
         const c = seen(editingId, figKey(f.name))?.cards?.[0], busy = figBusy === k, part = (h, t) => t ? `<div><dt>${h}</dt><dd>${pageLinks(t)}</dd></div>` : "";
-        return `<div class="para-card fig-card"><div class="para-head"><span class="para-kind k-그림">${figLabel(f)}</span><button class="page-ref" onclick="showFigure('${f.name}')">${T("원문에서 보기")}</button>${f.region && !busy && pageCache(editingId)[figKey(f.name)]?.cards ? `<button class="name-link hint" style="margin-left:auto;" onclick="deleteRegion('${f.name}')">${T("삭제")}</button>` : `<span style="margin-left:auto;"></span>`}<button class="btn-pill" style=" padding:4px 10px; font-size:11px;" ${figBusy ? "disabled" : ""} onclick="explainFigure('${f.name}')">${busy ? T("설명하는 중...") : c ? T("다시 설명") : T("설명하기")}</button></div>${busy ? `<div class="hint">${T("그림과 논문 속 관련 문장을 함께 읽고 있어요...")}</div>` : ""}${figErr[k] ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(figErr[k]))}</div>` : ""}${c ? `${sourceLine(editingId, figKey(f.name))}<dl>${part(T("한마디로"), c.core)}${part(T("무엇을 보여주나요"), c.what)}${part(T("보는 법"), c.read)}${part(T("눈여겨볼 곳"), c.look)}${part(T("논문이 하려는 말"), c.paper)}</dl>` : ""}</div>`;
+        return `<div class="para-card fig-card"><div class="para-head"><span class="para-kind k-그림">${figLabel(f)}</span><button class="page-ref" onclick="showFigure('${f.name}')">${T("원문에서 보기")}</button>${f.region && !busy && pageCache(editingId)[figKey(f.name)]?.cards ? `<button class="name-link hint" style="margin-left:auto;" onclick="deleteRegion('${f.name}')">${T("삭제")}</button>` : `<span style="margin-left:auto;"></span>`}<button class="btn-pill" style=" padding:4px 10px; font-size:11px;" ${figBusy ? "disabled" : ""} onclick="explainFigure('${f.name}')">${busy ? T("설명하는 중...") : c ? T("다시 설명") : T("설명하기")}</button></div>${busy ? `<div class="hint">${T("그림과 논문 속 관련 문장을 함께 읽고 있어요...")}</div>${progHtml("fig")}` : ""}${figErr[k] ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(figErr[k]))}</div>` : ""}${c ? `${sourceLine(editingId, figKey(f.name))}<dl>${part(T("한마디로"), c.core)}${part(T("무엇을 보여주나요"), c.what)}${part(T("보는 법"), c.read)}${part(T("눈여겨볼 곳"), c.look)}${part(T("논문이 하려는 말"), c.paper)}</dl>` : ""}</div>`;
       }).join("")}</div>`;
     }
 
     /* ---------- 한장요약: 논문 전체를 AI에게 보내 한 장으로 정리한다. 해석처럼 저장하고 공유한다 ---------- */
     const SUM = "f:SUMMARY"; let sumBusy = ""; const sumErr = {};
-    async function makeSummary() {
-      const p = readyPaper(), l = lang, doc = pdfDoc; if (!p || sumBusy) return;
+    async function makeSummary(p = readyPaper(), doc = pdfDoc, l = lang) {
+      if (!p || !doc || sumBusy) return;
+      let ok = false; holdDoc(doc); todo.sum = { kind: "sum", id: p.id, l }; startJob("sum", p.id);
       sumBusy = p.id; delete sumErr[p.id]; renderSummary();
       try {
         if (!aiReady()) throw new Error(T("프로필 · 설정에서 AI를 고르고 API 키를 넣으면 요약할 수 있어요."));
-        const model = myModel(), pages = [];
-        for (let n = 1; n <= doc.numPages; n++) { if (doc !== pdfDoc) return; pages.push(`[p.${n}]\n` + (figures.pages?.[n - 1] || await pageLines(doc, n)).map(x => x.text).join("\n")); }
+        const model = myModel(), pages = (await figuresOf(doc)).pages.map((lines, i) => `[p.${i + 1}]\n` + lines.map(x => x.text).join("\n"));
         let text = pages.join("\n\n"); const refs = text.search(/\n\s*(?:\d+\.?\s*)?(?:REFERENCES|References|참고\s?문헌)\s*\n/);
         if (refs > text.length * 0.4) text = text.slice(0, refs);        // 참고문헌은 뺀다
         if (text.replace(/\[p\.\d+\]|\s/g, "").length < 200) throw new Error(T("이 PDF에서 글자를 찾지 못했어요."));
@@ -1616,15 +1731,15 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
         if (!card.one || !card.problem && !card.idea) throw new Error(T("AI 답변을 읽지 못했어요. 다시 눌러주세요."));
         pageCache(p.id, l)[SUM] = { cards: [card], model, at: new Date().toISOString(), by: currentUser?.id, page: 1 };
         if (pickedBy[p.id] !== "me") delete pickedBy[p.id];
-        saveTrans(p.id, l); await saveShared(p.id, l, SUM);
+        saveTrans(p.id, l); await saveShared(p.id, l, SUM); ok = true;
       } catch (e) { sumErr[p.id] = e.message; }
-      finally { sumBusy = ""; renderParagraphs(); }
+      finally { sumBusy = ""; delete todo.sum; endJob("sum", ok); freeDoc(doc); report(p.id, "sum", ok, ok ? T("한장요약이 끝났어요") : T("오류: {0}", sumErr[p.id])); if (editingId) renderParagraphs(); }
     }
     function renderSummary() {
       if (viewMode !== "sum" || !editingId) return;
       const p = papers.find(x => x.id === editingId), v = seen(editingId, SUM), c = v?.cards?.[0], busy = sumBusy === editingId, err = sumErr[editingId]; if (!p) return;
       const btn = p.pdf_url ? `<button class="btn-pill primary" ${sumBusy ? "disabled" : ""} onclick="makeSummary()">${busy ? T("요약하는 중...") : !c ? T("한장요약 만들기") : v.by === "me" ? T("다시 요약") : T("내 AI로 다시 요약")}</button>` : "";
-      const note = (busy ? `<div class="hint">${T("논문 전체를 읽고 있어요. 1분쯤 걸릴 수 있어요...")}</div>` : "") + (err ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(err))}</div>` : "");
+      const note = (busy ? `<div class="hint">${T("논문 전체를 읽고 한 장으로 정리하는 중이에요...")}</div>${progHtml("sum")}` : "") + (err ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(err))}</div>` : "");
       const link = t => pageLinks(t, "setSplitMode('split'); "), rows = t => t.split("\n").map(x => x.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").trim()).filter(Boolean), pair = x => { const i = x.indexOf("|"); return i < 0 ? ["", x] : [x.slice(0, i).trim(), x.slice(i + 1).trim()]; };
       const box = (k, h, body) => body ? `<section class="sum-box k-${k}"><h4>${h}</h4>${body}</section>` : "", list = (t, tag) => t ? `<${tag}>${rows(t).map(x => `<li>${link(x)}</li>`).join("")}</${tag}>` : "";
       if (!c) { $id("sumPane").innerHTML = `<div class="sum-sheet"><h2>${escapeHtml(p.title)}</h2><div class="hint">${p.pdf_url ? T("논문 전체를 AI가 읽고 문제, 핵심 아이디어, 방법, 결과를 한 장으로 정리해요.") : T("PDF가 있는 논문만 요약할 수 있어요.")}</div>${note}<div>${btn}</div></div>`; return; }
@@ -1674,22 +1789,23 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     }
 
     function renderParagraphs() {
-      renderSummary();
+      renderSummary(); setTimeout(tick);
       const box = $id("paraResultList"), btn = $id("translatePageBtn"), nums = $id("pdfNums");
       const r = seen(editingId, curPage), here = transBusy && transBusy.id === editingId && transBusy.page === curPage;
       const all = $id("translateAllBtn"), left = Array.from({ length: pageTotal() }, (_, i) => i + 1).filter(n => !seen(editingId, n)?.cards).length;
       btn.disabled = Boolean(transBusy || transAll);
       all.style.display = transAll || left ? "" : "none";
-      all.disabled = Boolean(transAll ? transAll.stop : transBusy);
-      all.textContent = transAll ? (transAll.stop ? T("이 쪽까지만 하고 멈춰요") : T("멈추기 ({0}쪽 남음)", left)) : T("끝까지 해석");
-      btn.textContent = here ? T("해석 중...") : transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? (r.by === "me" ? T("다시 해석") : T("내 AI로 다시 해석")) : T("이 페이지 해석");
+      const other = (transAll || transBusy) && (transAll || transBusy).id !== editingId;
+      all.disabled = Boolean(transAll ? transAll.stop || other : transBusy);
+      all.textContent = transAll && !other ? (transAll.stop ? T("이 쪽까지만 하고 멈춰요") : T("멈추기 ({0}쪽 남음)", left)) : T("끝까지 해석");
+      btn.textContent = here ? T("해석 중...") : other ? T("다른 논문 해석 중...") : transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? (r.by === "me" ? T("다시 해석") : T("내 AI로 다시 해석")) : T("이 페이지 해석");
       nums.innerHTML = $id("pdfHl").innerHTML = "";
       if (outlined && figOpen[editingId + figKey(outlined)]) outlineFigure(outlined);
       $id("shareLine").style.display = currentUser ? "" : "none"; $id("shareBox").checked = sharing[editingId] !== false;
       const only = viewMode === "review" && Boolean(papers.find(x => x.id === editingId)?.pdf_url);
       $id("transPageLabel").textContent = only ? T("전체") : T("{0}쪽", curPage);
       if (only) {
-        btn.textContent = transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? T("{0}쪽 다시 해석", curPage) : T("{0}쪽 해석", curPage);
+        btn.textContent = other ? T("다른 논문 해석 중...") : transBusy ? T("{0}쪽 해석 중...", transBusy.page) : r?.cards ? T("{0}쪽 다시 해석", curPage) : T("{0}쪽 해석", curPage);
         box.innerHTML = Array.from({ length: pageTotal() }, (_, i) => i + 1).map(n => {
           const d = seen(editingId, n), busy = transBusy?.id === editingId && transBusy.page === n;
           const inner = busy ? `<div class="hint">${T("해석하는 중...")}</div>`
@@ -1700,7 +1816,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
         }).join("");
         return;
       }
-      if (here) { box.innerHTML = figHtml(curPage) + `<div class="hint">${T("{0}쪽을 단락별로 해석하는 중... 다른 쪽을 보고 와도 괜찮아요.", curPage)}</div>`; return; }
+      if (here) { box.innerHTML = figHtml(curPage) + `<div class="hint">${T("{0}쪽을 단락별로 해석하는 중... 논문을 닫아도 계속해요.", curPage)}</div>`; return; }
       if (!r) { box.innerHTML = figHtml(curPage) + paraHint(); return; }
       if (r.error) { box.innerHTML = figHtml(curPage) + `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(r.error))}</div>`; return; }
       if (r.raw) { box.innerHTML = figHtml(curPage) + `<div class="para-card"><div class="para-body">${escapeHtml(r.raw)}</div></div>`; return; }
@@ -2188,19 +2304,44 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     const FIELDS = { LLM: "LLM · 언어", Vision: "비전", Multimodal: "멀티모달", Robotics: "로보틱스", Audio: "음성 · 오디오", RL: "강화학습", ML: "머신러닝 일반", Systems: "시스템", Data: "데이터 · 검색", HCI: "사람과 컴퓨터 (HCI)", Security: "보안", Science: "과학 · 의료", Math: "수학 · 이론", Other: "기타" };
     const TYPES = { method: "새 방법", survey: "서베이", benchmark: "벤치마크 · 데이터셋", analysis: "실험 · 분석", system: "시스템 · 도구", theory: "이론", position: "의견 · 제언" };
     const fieldName = c => !c || c === NONE ? T("분야 없음") : FIELDS[c] ? T(FIELDS[c]) : escapeHtml(c), typeName = t => TYPES[t] ? T(TYPES[t]) : escapeHtml(t);
+    // 분야는 3개까지 고를 수 있고 "Robotics, LLM"처럼 쉼표로 이어 저장한다
+    const catList = c => [...new Set(String(c || "").split(",").map(x => x.trim()).filter(x => x && x !== NONE))];
+    const fieldNames = c => catList(c).map(fieldName).join(", ") || T("분야 없음");
+    function drawFields() {
+      const on = catList($id("editCategory").value), all = [...new Set([...Object.keys(FIELDS), ...papers.flatMap(p => catList(p.category)), ...on])];
+      $id("fieldChips").innerHTML = all.map(v => `<button type="button" class="chip ${on.includes(v) ? "active" : ""}" aria-pressed="${on.includes(v)}" data-v="${escapeAttr(v)}" onclick="toggleField(this.dataset.v)">${fieldName(v)}</button>`).join("");
+    }
+    function toggleField(v) {
+      const on = catList($id("editCategory").value), has = on.includes(v);
+      if (!has && on.length >= 3) { showToast(T("분야는 3개까지 고를 수 있어요. 더 자세한 건 태그로 달아주세요.")); return false; }
+      $id("editCategory").value = (has ? on.filter(x => x !== v) : [...on, v]).join(", ") || NONE; drawFields(); return true;
+    }
+    function addField() {
+      const box = $id("fieldNew"), v = box.value.replace(/,/g, " ").replace(/\s+/g, " ").trim(); if (!v || v === NONE) { box.value = ""; return; }
+      const same = [...new Set([...Object.keys(FIELDS), ...papers.flatMap(p => catList(p.category))])].find(k => [k, FIELDS[k], fieldName(k)].some(n => plain(n) === plain(v) && plain(v))) || v;        // 이미 있는 이름이면 그걸 고른다
+      if (catList($id("editCategory").value).includes(same) || toggleField(same)) box.value = "";
+    }
+    const tagList = t => { const seenTag = new Set(); return String(t || "").split(/[,#\n]/).map(x => x.trim().slice(0, 30)).filter(x => x && !seenTag.has(x.toLowerCase()) && seenTag.add(x.toLowerCase())).slice(0, 10); };
+    function drawTags() {
+      const on = tagList($id("editTags").value), low = on.map(x => x.toLowerCase()), count = {};
+      for (const t of papers.flatMap(p => p.tags || [])) if (!low.includes(t.toLowerCase())) count[t] = (count[t] || 0) + 1;
+      const more = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 6);        // 다른 논문에 많이 달린 태그를 추천한다
+      $id("tagChips").innerHTML = on.map(t => `<button type="button" class="chip active" data-v="${escapeAttr(t)}" onclick="setTags(tagList($id('editTags').value).filter(x => x !== this.dataset.v))" aria-label="${escapeAttr(T("태그 {0} 빼기", t))}">#${escapeHtml(t)} ${ic("x")}</button>`).join("") + (more.length ? `<span class="hint">${T("추천")}</span>` : "") + more.map(t => `<button type="button" class="chip" data-v="${escapeAttr(t)}" onclick="setTags([...tagList($id('editTags').value), this.dataset.v])">+ ${escapeHtml(t)}</button>`).join("");
+    }
+    function setTags(list) { $id("editTags").value = tagList(list.join(",")).join(", "); drawTags(); }
+    function addTags() { setTags([...tagList($id("editTags").value), $id("tagNew").value]); $id("tagNew").value = ""; }
     function options(el, list, value) { el.innerHTML = list.map(([v, label]) => `<option value="${escapeAttr(v)}">${label}</option>`).join(""); el.value = value; }
     function fillPickers(category = document.getElementById("editCategory").value, type = document.getElementById("editType").value) {
       category ||= NONE; type ||= "";
-      const f = [NONE, ...Object.keys(FIELDS)], t = ["", ...Object.keys(TYPES)];
-      if (!f.includes(category)) f.push(category);        // 예전에 쓰던 이름도 그대로 남긴다
+      const t = ["", ...Object.keys(TYPES)];
       if (!t.includes(type)) t.push(type);
-      options(document.getElementById("editCategory"), f.map(v => [v, fieldName(v)]), category);
+      document.getElementById("editCategory").value = category; drawFields(); drawTags();
       options(document.getElementById("editType"), t.map(v => [v, v ? typeName(v) : T("종류 없음")]), type);
     }
     // 올라온 논문이 있는 분야만 고를 수 있게 한다
     function fillFilters() {
-      const f = document.getElementById("fieldFilter"), t = document.getElementById("typeFilter"), count = (k, v) => papers.filter(p => p[k] === v).length;
-      const list = (k, names) => [...Object.keys(names), ...new Set(papers.map(p => p[k]).filter(v => v && v !== NONE && !names[v]))].filter(v => count(k, v));
+      const f = document.getElementById("fieldFilter"), t = document.getElementById("typeFilter"), of = (p, k) => k === "category" ? catList(p.category) : [p[k]].filter(Boolean), count = (k, v) => papers.filter(p => of(p, k).includes(v)).length;
+      const list = (k, names) => [...Object.keys(names), ...new Set(papers.flatMap(p => of(p, k)).filter(v => !names[v]))].filter(v => count(k, v));
       const fl = list("category", FIELDS), tl = list("paper_type", TYPES);
       options(f, [["", T("모든 분야")], ...fl.map(v => [v, `${fieldName(v)} (${count("category", v)})`])], fl.includes(f.value) ? f.value : "");
       options(t, [["", T("모든 종류")], ...tl.map(v => [v, `${typeName(v)} (${count("paper_type", v)})`])], tl.includes(t.value) ? t.value : "");
@@ -2288,7 +2429,8 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       input.value = ""; btn.textContent = T("PDF 넣기"); btn.disabled = false;
       if (error) { showToast(T("저장 오류: {0}", error.message)); return; }
       await fetchAll(); openReview(newPaper.id);
-      showToast(info?.sure ? T("등록했어요! 제목과 저자를 공식 정보로 채웠어요.") : T("등록했어요! 제목과 저자가 맞는지 확인해 주세요."));
+      const box = document.getElementById("kindBox"); box.classList.add("glow"); setTimeout(() => box.classList.remove("glow"), 6000); setTimeout(() => box.scrollIntoView({ block: "center" }), 300);        // 올린 사람이 바로 고르게
+      showToast(info?.sure ? T("등록했어요! 제목과 저자를 채웠으니, 분야와 태그를 골라주세요.") : T("등록했어요! 제목과 저자를 확인하고, 분야와 태그를 골라주세요."));
     }
 
     async function bumpPaper(id, kind, field) {
@@ -2339,9 +2481,9 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
         if (scopeFilter === "mine" && (!currentUser || p.user_id !== currentUser.id)) return false;
         if (scopeFilter === "following" && !myFollowingIds.includes(p.user_id)) return false;
         if (scopeFilter === "bookmarked" && !bookmarkedIds.includes(p.id)) return false;
-        if (field && p.category !== field || type && p.paper_type !== type) return false;
+        if (field && !catList(p.category).includes(field) || type && p.paper_type !== type) return false;
         if (tagFilter && !(p.tags || []).some(t => t.toLowerCase() === tagFilter.toLowerCase())) return false;
-        return (p.title + " " + (p.category || "") + " " + fieldName(p.category) + " " + typeName(p.paper_type || "") + " " + (p.authors || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q);
+        return (p.title + " " + (p.category || "") + " " + fieldNames(p.category) + " " + typeName(p.paper_type || "") + " " + (p.authors || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q);
       });
       if (!list.length && loadFailed) { grid.innerHTML = emptyBox(T("논문을 불러오지 못했어요"), T("논문은 안전하게 저장되어 있어요. 인터넷 연결을 확인하고 새로고침해 주세요.")); return; }
       if (!list.length) {
@@ -2359,14 +2501,14 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
         const pct = Math.min(100, Math.round(((p.current_page || 0) / (p.total_pages || 1)) * 100));
         const isMine = currentUser && p.user_id === currentUser.id, isBm = bookmarkedIds.includes(p.id), cCount = (commentsMap[p.id] || []).length;
         const prof = profiles.find(x => x.id === p.user_id), st = prof?.status || "online";
-        const tagsHtml = (p.tags || []).length ? `<div class="tag-row">${p.tags.map(t => `<button class="tag-pill" data-tag="${escapeAttr(t)}" onclick="event.stopPropagation(); filterByTag(this.dataset.tag)">#${escapeHtml(t)}</button>`).join("")}</div>` : "";
+        const tagsHtml = (p.tags || []).length ? `<div class="tag-row">${p.tags.slice(0, 3).map(t => `<button class="tag-pill" data-tag="${escapeAttr(t)}" onclick="event.stopPropagation(); filterByTag(this.dataset.tag)">#${escapeHtml(t)}</button>`).join("")}${p.tags.length > 3 ? `<span class="hint" title="${escapeAttr(p.tags.slice(3).map(t => "#" + t).join(" "))}">+${p.tags.length - 3}</span>` : ""}</div>` : "";
         const thumbContent = p.thumb_url ? `<img class="thumb-img" src="${p.thumb_url}" alt="${escapeAttr(p.title)}" />` : `<div><div class="thumb-paper-title">${escapeHtml(p.title)}</div><div class="thumb-paper-meta">${escapeHtml(p.authors || T("저자 미입력"))}</div></div>`;
         return `<article class="card">
           <div class="thumb ${p.thumb_url ? "has-img" : ""}" onclick="openReview('${p.id}')"><span class="thumb-model-badge">${escapeHtml(p.model_badge || "CR4P")}</span>${thumbContent}</div>
           <div class="card-title" onclick="openReview('${p.id}')">${p.is_private ? ic("lock") : ""}${escapeHtml(p.title)}</div>
           <div class="card-authors" title="${escapeAttr(p.authors)}">${authorLabel(p.authors)}</div>
           <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : ic("user")}<span class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><button class="name-link" onclick="openProfile('${p.user_id}')">${T("올린 사람:")} ${escapeHtml(p.author_name || T("익명"))}</button></div>
-          <div class="card-meta">${T("{0} / {1}쪽", p.current_page || 0, p.total_pages || 1)} · ${fieldName(p.category)}${p.paper_type ? " · " + typeName(p.paper_type) : ""}</div>
+          <div class="card-meta">${T("{0} / {1}쪽", p.current_page || 0, p.total_pages || 1)} · ${fieldNames(p.category)}${p.paper_type ? " · " + typeName(p.paper_type) : ""}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           ${tagsHtml}
           <div class="social-bar"><div class="social-left"><button class="social-btn" onclick="toggleLike('${p.id}')" aria-label="${T("좋아요")}">${ic("heart")}<span>${p.likes || 0}</span></button><button class="social-btn" ${repostedByMe(p.id) ? 'style="color:var(--repost);" aria-pressed="true"' : ""} onclick="toggleRepost('${p.id}')" title="${T("리포스트")}" aria-label="${T("리포스트")}">${ic("repeat")}<span>${repostCount(p.id)}</span></button><button class="social-btn" onclick="openComments('${p.id}')" title="${T("댓글")}" aria-label="${T("댓글")}">${ic("comment")}<span>${cCount}</span></button>${p.pdf_url ? `<a class="social-btn" href="${escapeAttr(p.pdf_url)}" target="_blank" download title="${T("PDF 다운로드")}" aria-label="${T("PDF 다운로드")}">${ic("download")}</a>` : ""}</div><button class="social-btn ${isBm ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')" aria-pressed="${isBm}" title="${T("북마크")}" aria-label="${T("북마크")}">${ic("bookmark")}</button></div>
@@ -2374,7 +2516,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
         </article>`;
     }
 
-    async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요? 논문과 해석이 모두 지워지고 되돌릴 수 없어요."))) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast(T("삭제 오류: {0}", error.message)); return; } for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); delete sharedRows[transKey(id, l)]; delete sharedLoad[transKey(id, l)]; } await fetchAll(); showToast(T("삭제되었습니다.")); }
+    async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요? 논문과 해석이 모두 지워지고 되돌릴 수 없어요."))) return; const { error } = await sb.from("papers").delete().eq("id", id); if (error) { showToast(T("삭제 오류: {0}", error.message)); return; } if (transAll?.id === id) transAll.stop = true; for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); delete sharedRows[transKey(id, l)]; delete sharedLoad[transKey(id, l)]; } await fetchAll(); showToast(T("삭제되었습니다.")); }
 
     function openReview(id) {
       const p = papers.find(x => x.id === id); if (!p) return;
@@ -2401,7 +2543,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       document.getElementById("editTotal").value = p.total_pages || 1;
       document.getElementById("editReviewed").value = p.reviewed_pages || 0;
       fillPickers(p.category || NONE, p.paper_type || "");
-      document.getElementById("editTags").value = (p.tags || []).join(", ");
+      document.getElementById("fieldNew").value = document.getElementById("tagNew").value = ""; setTags(p.tags || []);
       document.getElementById("editPrivate").checked = Boolean(p.is_private);
       document.getElementById("editCore").value = p.core || "";
       document.getElementById("editNotes").value = p.notes || "";
@@ -2409,9 +2551,10 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       document.getElementById("autofillBtn").style.display = p.pdf_url && currentUser && p.user_id === currentUser.id ? "" : "none";
       document.getElementById("saveReviewBtn").style.display = (currentUser && p.user_id === currentUser.id) ? "inline-block" : "none";
     }
-    function closeReview() { delete sharedLoad[transKey(editingId)]; document.getElementById("reviewModal").classList.remove("open"); closePdf(); editingId = null; }
+    function closeReview() { delete sharedLoad[transKey(editingId)]; document.getElementById("reviewModal").classList.remove("open"); closePdf(); editingId = null; tick(); }
     async function saveReview() {
       const p = papers.find(x => x.id === editingId); if (!p) return;
+      if (document.getElementById("fieldNew").value.trim()) addField(); if (document.getElementById("tagNew").value.trim()) addTags();        // 추가를 누르지 않고 저장해도 넣는다
       const updates = {
         title: document.getElementById("editTitle").value.trim() || p.title,
         authors: document.getElementById("editAuthors").value.trim(),
@@ -2419,7 +2562,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
         total_pages: Math.max(1, Number(document.getElementById("editTotal").value) || 1),
         reviewed_pages: Math.max(0, Number(document.getElementById("editReviewed").value) || 0),
         category: document.getElementById("editCategory").value, ...("paper_type" in p ? { paper_type: document.getElementById("editType").value || null } : {}),
-        tags: document.getElementById("editTags").value.split(",").map(s => s.trim().replace(/^#/, "")).filter(Boolean),
+        tags: tagList(document.getElementById("editTags").value),
         is_private: document.getElementById("editPrivate").checked,
         core: document.getElementById("editCore").value, notes: document.getElementById("editNotes").value
       };
@@ -2436,7 +2579,12 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     // 서버 혼잡(5xx)이면 약 1초, 2초, 4초 간격으로 최대 3번 재시도
     async function fetchWithRetry(url, options, retries = 3) {
       for (let i = 0; ; i++) {
-        const res = await fetch(url, options);
+        let res;
+        try { res = await fetch(url, options); } catch (e) {        // 휴대폰에서 다른 앱을 보다 오면 연결이 끊긴다. 돌아오면 다시 보낸다
+          if (i >= retries) throw new Error(T("인터넷 연결이 끊겼어요. 연결을 확인하고 다시 눌러주세요."));
+          if (document.hidden) await new Promise(r => document.addEventListener("visibilitychange", r, { once: true }));
+          await new Promise(r => setTimeout(r, 1500 * (i + 1))); continue;
+        }
         if (res.ok) return res;
         const temporary = [500, 502, 503, 504, 529].includes(res.status);
         if (temporary && i < retries) {
@@ -2567,10 +2715,10 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       await fetchAll();
       sb.auth.onAuthStateChange(async (_event, session) => {
         if (currentUser?.id !== session?.user?.id) for (const o of [sharedRows, sharedLoad, sharing, pickedBy]) for (const k in o) delete o[k];
-        if (currentUser && currentUser.id !== session?.user?.id) { endEditPost(); clearPhoto(); document.getElementById("postText").value = ""; }
+        if (currentUser && currentUser.id !== session?.user?.id) { if (transAll) transAll.stop = true; endEditPost(); clearPhoto(); document.getElementById("postText").value = ""; }
         currentUser = session?.user || null;
         if (currentUser) await syncMyProfile();
-        await fetchAll();
+        await fetchAll(); resumeJobs();
       });
     }
     fillPickers(NONE, "");
