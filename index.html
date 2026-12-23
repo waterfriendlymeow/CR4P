@@ -183,7 +183,19 @@
     .paste-step { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; } .paste-step > b { flex: 0 0 24px; height: 24px; border-radius: 50%; background: var(--surface-hover); display: grid; place-items: center; font-size: 12px; } .paste-step > div { flex: 1; min-width: 0; } .paste-step .btn-pill { white-space: normal; min-height: 40px; }
     .paste-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); } .paste-foot .btn-pill { margin-left: auto; } .pick-chips:empty { display: none; } #pasteModelRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; } .own-model { width: 150px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: 13px var(--font); } #pasteGroups { max-height: 120px; overflow-y: auto; }
     .login-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font: 600 15px var(--font); cursor: pointer; } .login-btn.google { background: #fff; color: #1f1f1f; border-color: #747775; } .login-btn svg { width: 20px; height: 20px; flex-shrink: 0; } .login-btn:disabled { opacity: 0.6; cursor: default; }
-    .modal.split-modal { width: 1320px; height: 92vh; padding: 16px; overflow: hidden; }
+    .modal-backdrop:has(> .split-modal) { padding: 0; }
+    .modal.split-modal { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: none; border-radius: 0; padding: 10px 14px 12px; gap: 8px; overflow: hidden; }
+    .side-grip { display: none; }
+    @media (min-width: 901px) {
+      .split-body { grid-template-columns: minmax(0, 1fr) 14px clamp(320px, var(--side, 440px), 60vw) !important; gap: 0 !important; }
+      .split-body.mode-pdf, .split-body.mode-review, .split-body.mode-sum { grid-template-columns: minmax(0, 1fr) !important; }
+      .split-body:not(.mode-pdf):not(.mode-review):not(.mode-sum) .side-grip { display: grid; place-items: center; cursor: col-resize; touch-action: none; border: none; background: none; padding: 0; }
+      .side-grip::before { content: ""; width: 4px; height: 44px; border-radius: 4px; background: var(--border); } .side-grip:hover::before, .side-grip:focus-visible::before, .side-grip.drag::before { background: var(--comment); height: 80px; } .side-grip:focus-visible { outline: none; }
+    }
+    .side-tabs { position: sticky; top: 0; z-index: 3; flex-shrink: 0; background: var(--surface); } .side-tabs button { flex: 1; white-space: nowrap; } .split-body.mode-review.has-pdf .side-tabs { display: none; } .split-body:not(.has-pdf) #sideRead { display: none; }
+    .review-pane[data-tab="read"] > [data-side]:not([data-side~="read"]), .review-pane[data-tab="ask"] > [data-side]:not([data-side~="ask"]), .review-pane[data-tab="info"] > [data-side]:not([data-side~="info"]) { display: none !important; }
+    .modal.settings-modal { width: 680px; } .settings-modal[data-tab="profile"] > [data-side="ai"], .settings-modal[data-tab="ai"] > [data-side="profile"] { display: none !important; } .settings-modal .hint { font-size: 12px; } .set-tabs button { flex: 1; }
+    .set-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; } @media (max-width: 620px) { .set-two { grid-template-columns: 1fr; gap: 12px; } }
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .modal-head h3 { font-size: 16px; }
 
@@ -211,7 +223,7 @@
     .pdf-tools button { min-width: 30px; height: 28px; border: none; border-radius: 8px; background: none; color: var(--text); font: 600 12px var(--font); cursor: pointer; }
     .pdf-tools button:hover { background: var(--surface-hover); }
     .pdf-scroll { flex: 1; min-height: 0; overflow: auto; background: #fff; }
-    .pdf-sheet { position: relative; width: 100%; background: #fff; }
+    .pdf-sheet { position: relative; width: 100%; background: #fff; margin: 0 auto; }
     .pdf-sheet canvas { display: block; width: 100%; }
     .pdf-text, .pdf-hl, .pdf-nums, .pdf-marks { position: absolute; inset: 0; }
     .pdf-hl, .pdf-nums, .pdf-marks { pointer-events: none; }
@@ -276,8 +288,7 @@
     .toast { white-space: normal; text-align: center; border-radius: 18px; }
     #inlineAiQ { min-width: 0; } #inlineAiQ + .btn-pill { flex-shrink: 0; }
     @media (max-width: 900px) {
-      .modal-backdrop:has(> .split-modal) { padding: 0; }
-      .modal.split-modal { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: none; border-radius: 0; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)); }
+      .modal.split-modal { padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom)); }
       .split-modal .modal-head { flex-wrap: nowrap; } .split-modal .modal-head h3 { display: none; } .split-modal .modal-head > div { flex-wrap: nowrap !important; min-width: 0; overflow-x: auto; }
       .split-body, .split-body.mode-pdf, .split-body.mode-review { grid-template-columns: minmax(0, 1fr); overflow: hidden; } .sum-sheet { padding: 16px; border-radius: 12px; }
       .split-body { grid-template-rows: minmax(0, 46fr) minmax(0, 54fr); gap: 8px; }
@@ -476,9 +487,11 @@
 
         <div class="sum-pane" id="sumPane"></div>
 
-        <div class="review-pane">
+        <button class="side-grip" id="sideGrip" role="separator" aria-orientation="vertical" aria-label="해석 칸 너비 조절" title="끌어서 너비 조절, 두 번 누르면 원래대로"></button>
+        <div class="review-pane" id="reviewPane" data-tab="read">
+          <div class="segmented side-tabs" id="sideTabs"><button id="sideRead" onclick="setSide('read')">해석</button><button id="sideAsk" onclick="setSide('ask')">메모 · 질문</button><button id="sideInfo" onclick="setSide('info')">논문 정보</button></div>
           <!-- 번호별 AI 단락 해석 섹션 -->
-          <div class="field" id="transBox" style="background:var(--surface-hover); padding:12px; border-radius:12px; border:1px solid var(--border);">
+          <div class="field" id="transBox" data-side="read" style="background:var(--surface-hover); padding:12px; border-radius:12px; border:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <label style="margin:0; color:var(--text);"><span>단락별 AI 해석</span> (<span id="transPageLabel"></span>)</label>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -494,27 +507,27 @@
             </div>
           </div>
 
-          <div class="field"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;"><label style="margin:0;">논문 제목</label><button class="btn-pill" id="autofillBtn" style="padding:4px 10px; font-size:11px;" onclick="autofillInfo()">논문 정보 자동으로 채우기</button></div><input type="text" id="editTitle" /></div>
-          <div class="field-row">
+          <div data-side="info" class="field"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;"><label style="margin:0;">논문 제목</label><button class="btn-pill" id="autofillBtn" style="padding:4px 10px; font-size:11px;" onclick="autofillInfo()">논문 정보 자동으로 채우기</button></div><input type="text" id="editTitle" /></div>
+          <div data-side="info" class="field-row">
             <div class="field"><label>논문 저자 (실제 저자)</label><input type="text" id="editAuthors" placeholder="예: Vaswani et al." /></div>
             <div class="field"><label>읽은 쪽</label><input type="number" id="editCurrent" min="0" /></div>
             <div class="field"><label>전체 쪽</label><input type="number" id="editTotal" min="1" /></div>
           </div>
-          <div class="field" id="kindBox"><label>분야 (3개까지)</label><input type="hidden" id="editCategory" /><div class="pick-chips" id="fieldChips"></div>
+          <div data-side="info" class="field" id="kindBox"><label>분야 (3개까지)</label><input type="hidden" id="editCategory" /><div class="pick-chips" id="fieldChips"></div>
             <div class="pick-add"><input type="text" id="fieldNew" maxlength="30" placeholder="목록에 없으면 직접 추가" onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229) addField();" /><button class="btn-pill" onclick="addField()">추가</button></div></div>
-          <div class="field"><label>태그</label><input type="hidden" id="editTags" /><div class="pick-chips" id="tagChips"></div>
+          <div data-side="info" class="field"><label>태그</label><input type="hidden" id="editTags" /><div class="pick-chips" id="tagChips"></div>
             <div class="pick-add"><input type="text" id="tagNew" maxlength="60" placeholder="예: 로봇 기억, VLA" onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229) addTags();" /><button class="btn-pill" onclick="addTags()">추가</button></div></div>
-          <div class="field-row-2">
+          <div data-side="info" class="field-row-2">
             <div class="field"><label>논문 종류</label><select id="editType"></select></div>
             <div class="field"><label>해석한 쪽</label><input type="number" id="editReviewed" min="0" /></div>
           </div>
-          <div class="field" style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+          <div data-side="info" class="field" style="display:flex; align-items:center; gap:8px; margin-top:2px;">
             <input type="checkbox" id="editPrivate" style="width:auto;" />
             <label for="editPrivate" style="margin:0; cursor:pointer; color:var(--text);"><i data-ic="lock"></i>나만 보기 (비공개)</label>
           </div>
-          <div class="field"><label>핵심 요약 (Core)</label><textarea rows="3" id="editCore"></textarea></div>
-          <div class="field"><label>자유 메모 / 질문</label><textarea rows="3" id="editNotes"></textarea></div>
-          <div class="field">
+          <div data-side="ask" class="field"><label>핵심 요약 (Core)</label><textarea rows="3" id="editCore"></textarea></div>
+          <div data-side="ask" class="field"><label>자유 메모 / 질문</label><textarea rows="3" id="editNotes"></textarea></div>
+          <div data-side="ask" class="field">
             <label>이 논문으로 AI에게 바로 질문하기 (나만 보임)</label>
             <div style="display:flex; gap:6px;">
               <input type="text" id="inlineAiQ" placeholder="예: 핵심 기여 3줄 요약해줘" onkeydown="if(event.key==='Enter') askInlineAI();" />
@@ -522,7 +535,7 @@
             </div>
             <div id="inlineAiAns" class="hint" style="margin-top:6px; white-space:pre-wrap; color:var(--text);"></div>
           </div>
-          <div class="modal-actions">
+          <div data-side="info ask" class="modal-actions">
             <button class="btn-pill" onclick="copyMarkdown()"><i data-ic="copy"></i>요약 복사</button>
             <div style="display:flex; gap:8px;">
               <button class="btn-pill" onclick="closeReview()">닫기</button>
@@ -550,6 +563,8 @@
       <div class="modal-head"><h3 id="pasteTitle"></h3><button class="btn-icon" onclick="closePaste()" aria-label="닫기"><i data-ic="x"></i></button></div>
       <div class="hint">평소 쓰는 AI를 고르세요. 내 계정으로 열리고, API 키는 필요 없어요.</div>
       <div class="pick-chips" id="pasteAis"></div>
+      <div id="pasteStepRow"><div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted);"><label for="pasteStep">한 번에</label><select id="pasteStep" class="sort-select" onchange="setPasteStep(this.value)"><option value="3">3쪽씩</option><option value="6">6쪽씩</option><option value="999">논문 전체</option></select></div>
+        <div class="hint" id="pasteStepHint" style="margin-top:6px;">많이 넣을수록 편하지만, 답이 짧아지거나 중간에 끊길 수 있어요. 빠진 쪽은 다시 물어보게 알려드려요.</div></div>
       <div class="pick-chips" id="pasteGroups"></div>
       <div class="paste-step"><b>1</b><div><button class="btn-pill primary" id="pasteCopy" onclick="copyPaste()"></button></div></div>
       <div class="paste-step"><b>2</b><div>AI에 붙여넣고 보내기. 답이 다 나오면 답 전체를 복사하세요.</div></div>
@@ -560,12 +575,13 @@
   </div>
 
   <div class="modal-backdrop" id="settingsModal">
-    <div class="modal small">
+    <div class="modal settings-modal" id="settingsBox" data-tab="profile">
       <div class="modal-head">
         <h3>프로필 · 설정</h3>
         <button class="btn-icon" onclick="closeSettings()" aria-label="닫기"><i data-ic="x"></i></button>
       </div>
-      <div class="security-box" style="flex-direction:row; align-items:center; justify-content:space-between;">
+      <div class="segmented set-tabs"><button id="setProfile" onclick="setSettingsTab('profile')">프로필</button><button id="setAi" onclick="setSettingsTab('ai')">AI 연결</button></div>
+      <div data-side="profile" class="security-box" style="flex-direction:row; align-items:center; justify-content:space-between;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="avatar-wrap">
             <span id="modalAvatar"></span>
@@ -579,6 +595,7 @@
         <button class="btn-pill danger" style="padding:5px 10px; font-size:11px;" onclick="signOut()">로그아웃</button>
       </div>
 
+      <div data-side="profile" class="set-two">
       <div class="field">
         <label>프로필 사진</label>
         <div class="edit-avatar"><span id="editAvatar"></span>
@@ -586,41 +603,45 @@
         <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="pickAvatar(this)" />
       </div>
       <div class="field"><label for="editNick">별명 (다른 사람들에게 보이는 이름)</label><input type="text" id="editNick" maxlength="40" autocomplete="off" /><div class="hint" id="nickHint" style="display:none; margin-top:6px;">반가워요! 구글에 등록된 이름은 공개하지 않았어요. 여기서 쓸 별명을 정하고 저장해 주세요.</div></div>
+      </div>
 
-      <div class="field">
+      <div data-side="profile" class="field">
         <label>활동 상태 (다른 친구들에게 표시됩니다)</label>
         <div id="statusPick"></div>
         <div class="hint" id="statusHint" style="margin-top:6px;"></div>
       </div>
 
-      <div class="field">
+      <div data-side="profile" class="field">
         <div style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="accountPrivate" style="width:auto;" /><label for="accountPrivate" style="margin:0; cursor:pointer; color:var(--text);"><i data-ic="lock"></i>비공개 계정</label></div>
         <div class="hint" style="margin-top:4px;">켜면 내가 승인한 팔로워만 내 리포스트, 소식, 팔로잉·팔로워 목록을 볼 수 있어요. 올린 논문과 댓글은 그대로 공개되고, 논문은 하나씩 비공개로 바꿀 수 있어요.</div>
       </div>
 
-      <div class="field">
-        <label>내 기본 AI 제공자</label>
-        <select id="aiProvider">
+      <div data-side="ai" class="hint">API 키가 없어도 괜찮아요. 논문을 열고 <b>키 없이 내 AI로</b>를 누르면 평소 쓰는 AI로 해석할 수 있어요.</div>
+      <div data-side="ai" class="field">
+        <label for="aiProvider">내 기본 AI 제공자</label>
+        <select id="aiProvider" onchange="showAiFields()">
           <option value="local">Local (API 키 없이 기본 응답)</option>
           <option value="gemini">Google (Gemini - 무료 티어 있음)</option>
           <option value="openai">OpenAI (GPT)</option>
           <option value="claude">Anthropic (Claude)</option>
         </select>
       </div>
+      <div data-side="ai" class="set-two" id="aiFields">
       <div class="field">
-        <label>모델 이름</label>
+        <label for="aiModel">모델 이름</label>
         <input type="text" id="aiModel" list="modelList" autocomplete="off" placeholder="Gemini는 비워둬도 돼요" />
       </div>
       <div class="field">
         <label>API Key (내 브라우저에만 임시 저장)</label>
         <input type="password" id="aiApiKey" placeholder="API 키 입력" autocomplete="off" />
       </div>
+      </div>
       <datalist id="modelList"></datalist>
-      <div><button class="btn-pill" onclick="loadModels()">Gemini 모델 목록 보기</button>
+      <div data-side="ai" id="geminiBox"><button class="btn-pill" onclick="loadModels()">Gemini 모델 목록 보기</button>
         <div class="hint" id="modelHint" style="margin-top:6px;">무료 한도를 다 썼다면 다른 모델을 골라보세요. 한도는 모델마다 따로예요.</div>
         <div id="modelChoices" class="chip-group" style="margin-top:8px;"></div></div>
       <div class="modal-actions">
-        <button class="btn-pill danger" onclick="deleteApiKeyNow()">키 삭제</button>
+        <button class="btn-pill danger" id="deleteKeyBtn" onclick="deleteApiKeyNow()">키 삭제</button><span></span>
         <div style="display:flex; gap:8px;">
           <button class="btn-pill" onclick="closeSettings()">취소</button>
           <button class="btn-pill primary" id="saveSettingsBtn" onclick="saveSettings()">저장</button>
@@ -676,6 +697,23 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "해석 칸 너비 조절": "Resize the explanation panel",
+      "끌어서 너비 조절, 두 번 누르면 원래대로": "Drag to resize, double-click to reset",
+      "메모 · 질문": "Notes & questions",
+      "논문 정보": "Paper info",
+      "처음 보는 분야라면 여기부터 읽어보세요. AI가 원래 알던 지식도 들어 있어서 틀릴 수 있어요.": "New to this field? Start here. This part also uses the AI's general knowledge, so it can be wrong.",
+      "이 요약에는 배경지식이 없어요. 다시 요약하면 함께 나와요.": "This summary has no background section. Summarize again to add it.",
+      "먼저 알면 좋은 배경": "Background to know first",
+      "지금까지의 연구 흐름": "How the field got here",
+      "한 번에": "At a time",
+      "3쪽씩": "3 pages",
+      "6쪽씩": "6 pages",
+      "논문 전체": "Whole paper",
+      "많이 넣을수록 편하지만, 답이 짧아지거나 중간에 끊길 수 있어요. 빠진 쪽은 다시 물어보게 알려드려요.": "More pages means less work, but the answer may get shorter or be cut off. You'll be told which pages to ask again.",
+      "프로필": "Profile",
+      "AI 연결": "AI connection",
+      "API 키가 없어도 괜찮아요. 논문을 열고": "No API key? No problem. Open a paper and press",
+      "를 누르면 평소 쓰는 AI로 해석할 수 있어요.": " to use the AI you already have.",
       "잘 모르겠어요": "Not sure",
       "직접 입력": "Type it in",
       "AI에서 고른 모델": "Model picked in the AI",
@@ -779,7 +817,7 @@
       "다시 요약": "Summarize again",
       "내 AI로 다시 요약": "Redo with my AI",
       "논문 전체를 읽고 있어요. 1분쯤 걸릴 수 있어요...": "Reading the whole paper. This can take about a minute...",
-      "논문 전체를 AI가 읽고 문제, 핵심 아이디어, 방법, 결과를 한 장으로 정리해요.": "AI reads the whole paper and puts the problem, key idea, method and results on one page.",
+      "논문 전체를 AI가 읽고 배경지식, 문제, 핵심 아이디어, 방법, 결과를 한 장으로 정리해요.": "AI reads the whole paper and puts the background, problem, key idea, method and results on one page.",
       "PDF가 있는 논문만 요약할 수 있어요.": "Only papers with a PDF can be summarized.",
       "무엇이 문제였나": "The problem",
       "핵심 아이디어": "Key idea",
@@ -1151,6 +1189,7 @@
       document.getElementById("modeSplit").classList.toggle("active", mode === "split");
       document.getElementById("modeReview").classList.toggle("active", mode === "review");
       document.getElementById("modeSum").classList.toggle("active", mode === "sum");
+      if (mode === "review" && body.classList.contains("has-pdf")) setSide("read");
       viewMode = mode; if (mode === "review" || mode === "sum") setTool("");
       document.getElementById("pageBar").style.display = mode !== "sum" && papers.find(x => x.id === editingId)?.pdf_url ? "" : "none";
       drawPdfPage(); renderParagraphs();
@@ -1177,7 +1216,7 @@
     const DEFAULT_MODEL = { gemini: "gemini-3.8-flash", openai: "gpt-4o-mini", claude: "claude-sonnet-5-6" };
     const aiReady = () => settings.provider !== "local" && Boolean(getApiKey()), myModel = () => settings.model || DEFAULT_MODEL[settings.provider] || "";
     const sharedRows = {}, sharedLoad = {}, sharing = {}, pickedBy = {};        // transKey별 남의 해석, 불러오는 중, 논문별 공유 여부, 고른 사람
-    const figKey = f => "f:" + f, FIG_KEYS = ["CORE", "WHAT", "READ", "LOOK", "PAPER"], SUM_KEYS = ["ONE", "PROBLEM", "IDEA", "HOW", "RESULTS", "FIGURE", "LIMITS", "TERMS"];
+    const figKey = f => "f:" + f, FIG_KEYS = ["CORE", "WHAT", "READ", "LOOK", "PAPER"], SUM_KEYS = ["ONE", "BACKGROUND", "PRIOR", "PROBLEM", "IDEA", "HOW", "RESULTS", "FIGURE", "LIMITS", "TERMS"];
     // 같은 회사 모델끼리만 비교한다. 버전과 등급이 모두 같거나 높고 하나라도 더 높아야 "상위"다
     function modelParts(m) {
       m = String(m || "").toLowerCase();
@@ -1347,7 +1386,7 @@
 
     function goPage(n) {
       curPage = Math.min(pageTotal(), Math.max(1, Math.round(Number(n)) || 1));
-      clearSheet(); $id("pdfScroll").scrollTop = 0; $id("paraResultList").scrollTop = 0;
+      clearSheet(); $id("pdfScroll").scrollTop = 0; $id("reviewPane").scrollTop = 0;
       drawPageBar(true); drawPdfPage(); renderParagraphs();
       if (viewMode === "review") $id("trans-p" + curPage)?.scrollIntoView({ block: "start" });
     }
@@ -1538,9 +1577,9 @@ TYPE: (exactly one of background, problem, method, result, conclusion, figure, n
 EXPLAIN: (explain the paragraph in clear, natural English, keeping its reasoning and nuance; do not copy it word for word)
 EASY: (1-2 sentences a beginner would understand at a glance)
 
-2. Use one item per body paragraph and do not skip any. Group scattered text inside a figure into one item.
+2. Use one item per body paragraph and do not skip any. Group scattered text inside a figure into one item. Skip the paper title, authors and affiliations, running headers and footers, page numbers and arXiv marks. Do not make an item for a section heading: join it to the paragraph that follows.
 3. Keep technical terms, model names, formulas and abbreviations exactly as written.
-4. TYPE guide. problem: limits of earlier work or the question asked. method: the proposed approach, architecture or experimental setup. result: measurements and comparisons. conclusion: takeaways, limitations, future work. figure: figures, tables and their captions. background: known facts and related work. note: authors, footnotes, references.
+4. TYPE guide. problem: limits of earlier work or the question asked. method: the proposed approach, architecture or experimental setup. result: measurements and comparisons. conclusion: takeaways, limitations, future work. figure: figures, tables and their captions. background: known facts and related work. note: footnotes, acknowledgements, references (all references in one item).
 5. Do not mention line numbers in the explanation. ${code ? `Before the items of each page, output its marker line (such as ${mark(parts[0].n)}) exactly as it appears in the text. Start again from [1] on each page.
 6. Cover every page to the end. Put the whole answer in one code block, with nothing outside it.` : "Start directly with [1], with no greeting."}
 
@@ -1556,9 +1595,9 @@ ${source}` : `너는 AI/CS 논문을 쉽고 정확하게 풀어주는 연구 조
 해석: (자연스러운 한국어로 맥락과 뉘앙스를 살려 설명. 직역 금지)
 쉽게: (초보자도 한눈에 이해되도록 비유나 핵심 요약 1~2문장)
 
-2. 본문 단락은 원문의 단락 하나를 항목 하나로 하고, 빠뜨리지 마. 그림 안의 흩어진 글자는 항목 하나로 묶어.
+2. 본문 단락은 원문의 단락 하나를 항목 하나로 하고, 빠뜨리지 마. 그림 안의 흩어진 글자는 항목 하나로 묶어. 논문 제목, 저자·소속, 쪽 머리말·꼬리말, 쪽 번호, arXiv 표시는 항목으로 만들지 말고 건너뛰어. 섹션 제목은 따로 항목으로 만들지 말고 바로 뒤 단락에 합쳐.
 3. KV cache, PagedAttention, vLLM, throughput, batch size, latency, attention, token, tensor, GPU memory, fragmentation, scheduling 같은 자주 쓰이는 기술 용어·모델명·수식·약어는 절대 번역하지 말고 영어 원문 그대로 유지해.
-4. 종류는 이렇게 골라. 문제: 기존 방식의 한계나 풀려는 질문. 방법: 제안하는 해결 방법·구조·실험 설정. 결과: 실험 수치와 비교. 결론: 의미 정리·한계·앞으로 할 일. 그림: 그림·표와 그 설명. 배경: 기존 지식과 관련 연구. 참고: 저자·각주·참고문헌.
+4. 종류는 이렇게 골라. 문제: 기존 방식의 한계나 풀려는 질문. 방법: 제안하는 해결 방법·구조·실험 설정. 결과: 실험 수치와 비교. 결론: 의미 정리·한계·앞으로 할 일. 그림: 그림·표와 그 설명. 배경: 기존 지식과 관련 연구. 참고: 각주·감사의 글·참고문헌(참고문헌은 전부 항목 하나로).
 5. 해석에는 줄 번호를 쓰지 말고, ${code ? `쪽마다 항목 앞에 원문에 있는 쪽 표시 줄(예: ${mark(parts[0].n)})을 똑같이 한 줄로 써. 번호와 줄 번호는 쪽마다 1부터 다시 시작해.
 6. 모든 쪽을 끝까지 빠짐없이 해석해. 답 전체를 코드 블록 하나 안에 넣고, 밖에는 아무 말도 쓰지 마.` : "군더더기 인사말 없이 바로 [1]부터 시작해."}
 
@@ -1702,7 +1741,7 @@ ${source}`;
       if (viewMode === "pdf") setSplitMode("split");
       if (figBusy) { showToast(T("다른 그림을 설명하고 있어요. 끝나면 다시 골라주세요.")); return; }
       explainFigure(outlined).then(() => document.querySelector(".fig-card")?.scrollIntoView({ block: "nearest" }));
-      document.querySelector(".review-pane").scrollTop = 0;
+      setSide("read"); $id("reviewPane").scrollTop = 0;
     }
     async function deleteRegion(name) {
       const id = editingId, l = lang, key = figKey(name); if (!confirm(T("이 그림 설명을 삭제할까요?"))) return;
@@ -1783,7 +1822,8 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
 
     /* ---------- AI 키 없이: 질문을 복사해 쓰던 AI에 묻고, 답을 붙여넣는다 ---------- */
     let paste = null, pasteNo = 0;        // { kind, p, doc, l, group, parts, prompt }
-    const PASTE_STEP = 3;
+    let pasteStep = [3, 6, 999].includes(Number(localStorage.getItem("cr4p_paste_step"))) ? Number(localStorage.getItem("cr4p_paste_step")) : 3;
+    function setPasteStep(n) { pasteStep = Number(n); localStorage.setItem("cr4p_paste_step", pasteStep); sayPaste(""); const i = pasteGroups().findIndex(g => !groupDone(g)); pickGroup(Math.max(0, i)); }
     // AI마다 고를 수 있는 모델 [저장할 이름, 보이는 이름]. 새 모델이 나오면 여기에 더한다. 목록에 없으면 직접 입력한다
     const PASTE_MODELS = {
       claude: [["claude-opus-5-6", "Claude Opus 5.6"], ["claude-sonnet-5-6", "Claude Sonnet 5.6"], ["claude-haiku-5-5", "Claude Haiku 5.5"]],
@@ -1808,7 +1848,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
     }
     const pasteModelName = () => $id("pasteModel").value !== "?" ? $id("pasteModel").value : $id("pasteModelOwn").value.trim().slice(0, 60) || PASTE_MODELS[pasteAi][0][0];
     const paperCode = p => String(p.id).replace(/\W/g, "").slice(-6).toLowerCase();
-    const pasteGroups = () => Array.from({ length: Math.ceil(paste.doc.numPages / PASTE_STEP) }, (_, g) => Array.from({ length: PASTE_STEP }, (_, i) => g * PASTE_STEP + i + 1).filter(n => n <= paste.doc.numPages));
+    const pasteGroups = () => Array.from({ length: Math.ceil(paste.doc.numPages / pasteStep) }, (_, g) => Array.from({ length: pasteStep }, (_, i) => g * pasteStep + i + 1).filter(n => n <= paste.doc.numPages));
     const isRead = n => Boolean(versions(paste.p.id, n, paste.l).length) || paste.empty.has(n), groupDone = g => g.every(isRead);
     const span2 = g => g.length > 1 ? T("{0}~{1}쪽", g[0], g.at(-1)) : T("{0}쪽", g[0]);
     async function openPaste(kind) {
@@ -1817,7 +1857,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       fillPasteModels();
       $id("pasteText").value = ""; sayPaste(""); $id("pasteModal").classList.add("open");
       if (kind === "sum") { preparePaste(); return; }
-      const all = pasteGroups(), here = Math.floor((curPage - 1) / PASTE_STEP), next = all.findIndex(g => !groupDone(g));
+      const all = pasteGroups(), here = Math.floor((curPage - 1) / pasteStep), next = all.findIndex(g => !groupDone(g));
       pickGroup(!groupDone(all[here]) || next < 0 ? here : next);
     }
     function closePaste() { pasteNo++; paste = null; $id("pasteModal").classList.remove("open"); }
@@ -1828,7 +1868,7 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       $id("pasteTitle").textContent = paste.kind === "sum" ? T("키 없이 내 AI로 한장요약") : T("키 없이 내 AI로 해석");
       $id("pasteAis").innerHTML = Object.entries(PASTE_AI).map(([k, [n]]) => `<button class="chip ${k === pasteAi ? "active" : ""}" aria-pressed="${k === pasteAi}" onclick="pickAi('${k}')">${T(n)}</button>`).join("");
       const ai = PASTE_AI[pasteAi], pages = paste.parts?.length ? span2(paste.parts.map(x => x.n)) : "";
-      $id("pasteGroups").style.display = all.length ? "" : "none";
+      $id("pasteGroups").style.display = all.length ? "" : "none"; $id("pasteStepRow").style.display = paste.kind === "page" && paste.doc.numPages > 3 ? "" : "none"; $id("pasteStep").value = pasteStep; $id("pasteStepHint").style.display = pasteStep > 3 ? "" : "none";
       $id("pasteGroups").innerHTML = all.map((g, i) => `<button class="chip ${i === paste.group ? "active" : ""}" aria-pressed="${i === paste.group}" onclick="pickGroup(${i})">${groupDone(g) ? ic("check") : ""}${span2(g)}</button>`).join("");
       $id("pasteCopy").disabled = !paste.prompt;
       $id("pasteCopy").textContent = !paste.prompt ? T("질문을 준비하고 있어요...") : ((pages ? pages + " " : "") + (ai[1] ? T("질문 복사하고 {0} 열기", ai[0]) : T("질문 복사하기")));
@@ -1880,9 +1920,11 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
         const bits = text.split(/\[\[\s*PAGE\s+(\d+)[^\]]*\]\]/i), answers = {}, got = [];
         for (let i = 1; i < bits.length; i += 2) answers[bits[i]] = (answers[bits[i]] || "") + "\n" + bits[i + 1];
         if (bits.length < 2 && me.parts.length === 1) answers[me.parts[0].n] = text;
-        for (const n of Object.keys(answers).map(Number)) {
+        const nums = Object.keys(answers).map(Number);
+        for (const n of nums) {
           if (n < 1 || n > me.doc.numPages) continue;
           const cards = parseParagraphs(answers[n], me.parts.find(x => x.n === n)?.lines || await pageLines(me.doc, n)); if (!cards.length) continue;
+          if (nums.length > 1 && n === nums.at(-1) && !cards.at(-1).easy) continue;        // 답이 이 쪽 중간에서 끊겼다
           await keepCards(me.p, me.l, n, { cards, model }); got.push(n);
         }
         if (!got.length) throw new Error(T("답을 읽지 못했어요. AI의 답을 처음부터 끝까지 복사해 주세요."));
@@ -1903,8 +1945,10 @@ Do not guess numbers you cannot read clearly in the image or text. No greeting, 
       if (text.replace(/\[p\.\d+\]|\s/g, "").length < 200) throw new Error(T("이 PDF에서 글자를 찾지 못했어요."));
       return `You summarize a research paper on one page for a reader who is new to the field.
 Paper: "${p.title}"
-Answer in ${l === "en" ? "clear, natural English" : "natural, friendly Korean (해요체). Keep technical terms, model names and formulas in English"}. Use only what the paper says. Use exactly these labels in English, each at the start of a line:
+Answer in ${l === "en" ? "clear, natural English" : "natural, friendly Korean (해요체). Keep technical terms, model names and formulas in English"}. Use only what the paper says, except in BACKGROUND and PRIOR, where you may also use general knowledge you are sure of. Never invent paper titles or authors. Use exactly these labels in English, each at the start of a line:
 ONE: the whole paper in one sentence
+BACKGROUND: 3-5 things a reader from a completely different field must know before this paper, easiest first, one line each, as "- topic | what it is and why it matters here, in 2-3 plain sentences, with an everyday comparison if it helps"
+PRIOR: 3-5 steps of how the field got here, oldest first, one line each, as "- earlier approach (works this paper cites) | what it made possible and what was still missing". The last line says what this paper adds
 PROBLEM: what was hard or missing before, in 2-3 sentences
 IDEA: the key idea, in 2-3 sentences, with a simple analogy if it helps
 HOW: 3-5 steps of how it works, one "- " line each
@@ -1937,11 +1981,15 @@ ${text.slice(0, 160000)}`;
       const note = (busy ? `<div class="hint">${T("논문 전체를 읽고 한 장으로 정리하는 중이에요...")}</div>${progHtml("sum")}` : "") + (err ? `<div class="hint" style="color:var(--danger);">${T("오류: {0}", escapeHtml(err))}</div>` : "");
       const link = t => pageLinks(t, "setSplitMode('split'); "), rows = t => t.split("\n").map(x => x.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").trim()).filter(Boolean), pair = x => { const i = x.indexOf("|"); return i < 0 ? ["", x] : [x.slice(0, i).trim(), x.slice(i + 1).trim()]; };
       const box = (k, h, body) => body ? `<section class="sum-box k-${k}"><h4>${h}</h4>${body}</section>` : "", list = (t, tag) => t ? `<${tag}>${rows(t).map(x => `<li>${link(x)}</li>`).join("")}</${tag}>` : "";
-      if (!c) { $id("sumPane").innerHTML = `<div class="sum-sheet"><h2>${escapeHtml(p.title)}</h2><div class="hint">${p.pdf_url ? T("논문 전체를 AI가 읽고 문제, 핵심 아이디어, 방법, 결과를 한 장으로 정리해요.") : T("PDF가 있는 논문만 요약할 수 있어요.")}</div>${note}<div>${btn}</div></div>`; return; }
+      const know = (t, tag = "ul") => t ? `<${tag}>${rows(t).map(pair).map(([n, d]) => `<li>${n ? `<b>${escapeHtml(n)}</b><br>` : ""}${link(d)}</li>`).join("")}</${tag}>` : "";
+      if (!c) { $id("sumPane").innerHTML = `<div class="sum-sheet"><h2>${escapeHtml(p.title)}</h2><div class="hint">${p.pdf_url ? T("논문 전체를 AI가 읽고 배경지식, 문제, 핵심 아이디어, 방법, 결과를 한 장으로 정리해요.") : T("PDF가 있는 논문만 요약할 수 있어요.")}</div>${note}<div>${btn}</div></div>`; return; }
       const [figRaw, why] = pair(c.figure), m = figRaw.match(/(table|표)?[^\dIVXLA-Z]*((?:\d+|[IVXL]+))\s*$/i), hit = m && figures.find(f => f.name === (/^(table|tab|표)/i.test(figRaw) ? "Table " : "Fig ") + m[2].toUpperCase());
       $id("sumPane").innerHTML = `<article class="sum-sheet"><div class="sum-top">${sourceLine(editingId, SUM)}${btn}</div>${note}
         <div><h2>${escapeHtml(p.title)}</h2><div class="hint">${authorLabel(p.authors)}</div></div>
         <p class="sum-one">${link(c.one)}</p>
+        ${c.background || c.prior ? `<div class="hint">${T("처음 보는 분야라면 여기부터 읽어보세요. AI가 원래 알던 지식도 들어 있어서 틀릴 수 있어요.")}</div>` : v.by === "me" ? `<div class="hint">${T("이 요약에는 배경지식이 없어요. 다시 요약하면 함께 나와요.")}</div>` : ""}
+        ${box("배경", T("먼저 알면 좋은 배경"), know(c.background))}
+        ${box("배경", T("지금까지의 연구 흐름"), know(c.prior, "ol"))}
         <div class="sum-two">${box("문제", T("무엇이 문제였나"), c.problem && `<div>${link(c.problem)}</div>`)}${box("방법", T("핵심 아이디어"), c.idea && `<div>${link(c.idea)}</div>`)}</div>
         ${box("방법", T("어떻게 하나"), list(c.how, "ol"))}
         ${box("결과", T("결과"), c.results && `<div class="sum-stats">${rows(c.results).map(pair).map(([n, t]) => `<div>${n ? `<b>${escapeHtml(n)}</b>` : ""}<span>${link(t)}</span></div>`).join("")}</div>`)}
@@ -2027,6 +2075,7 @@ ${text.slice(0, 160000)}`;
     function pickParagraph(i, from) {
       if (from === "card" && !getSelection().isCollapsed) return;   // 해석 글자를 끌어서 복사하는 중
       const c = seen(editingId, curPage)?.cards?.[i]; if (!c) return;
+      if (from === "pdf") setSide("read");
       document.querySelectorAll("#paraResultList .para-card, #pdfNums .pdf-num").forEach(el => el.classList.toggle("on", Number(el.dataset.i) === i));
       $id("pdfHl").className = "pdf-hl k-" + kindOf(c);
       $id("pdfHl").innerHTML = c.boxes.map(b => `<i style="left:${b.x * 100}%; top:${b.y * 100}%; width:${b.w * 100}%; height:${b.h * 100}%;"></i>`).join("");
@@ -2053,6 +2102,26 @@ ${text.slice(0, 160000)}`;
       if (e.key === "ArrowLeft") goPage(curPage - 1);
       if (e.key === "ArrowRight") goPage(curPage + 1);
     });
+    // 해석 칸(사이드바): 탭 세 개, 너비는 끌어서 조절하고 기억한다
+    function setSide(tab) {
+      if (tab === "read" && !$id("splitBody").classList.contains("has-pdf")) tab = "info";
+      const pane = $id("reviewPane"); if (pane.dataset.tab !== tab) pane.scrollTop = 0;
+      pane.dataset.tab = tab; for (const [id, t] of [["sideRead", "read"], ["sideAsk", "ask"], ["sideInfo", "info"]]) { $id(id).classList.toggle("active", t === tab); $id(id).setAttribute("aria-pressed", t === tab); }
+    }
+    const SIDE_WIDTH = 440; let sideWidth = Number(localStorage.getItem("cr4p_side")) || SIDE_WIDTH;
+    function setSideWidth(w, save) {
+      sideWidth = Math.round(Math.min(innerWidth * 0.6, Math.max(320, w))); $id("splitBody").style.setProperty("--side", sideWidth + "px");
+      if (save) localStorage.setItem("cr4p_side", sideWidth);
+    }
+    $id("splitBody").style.setProperty("--side", sideWidth + "px");
+    {
+      const g = $id("sideGrip"), end = () => { if (g.classList.contains("drag")) { g.classList.remove("drag"); setSideWidth(sideWidth, true); } };
+      g.addEventListener("pointerdown", e => { g.setPointerCapture(e.pointerId); g.classList.add("drag"); e.preventDefault(); });
+      g.addEventListener("pointermove", e => { if (g.classList.contains("drag")) setSideWidth($id("splitBody").getBoundingClientRect().right - e.clientX - 7); });
+      g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+      g.addEventListener("dblclick", () => setSideWidth(SIDE_WIDTH, true));
+      g.addEventListener("keydown", e => { const d = { ArrowLeft: 40, ArrowRight: -40 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); setSideWidth(sideWidth + d, true); } });
+    }
     let paneWidth = 0, paneTimer;
     new ResizeObserver(() => {
       const w = $id("pdfScroll").clientWidth; if (Math.abs(w - paneWidth) < 4) return;
@@ -2667,7 +2736,7 @@ ${text.slice(0, 160000)}`;
       input.value = ""; btn.textContent = T("PDF 넣기"); btn.disabled = false;
       if (error) { showToast(T("저장 오류: {0}", error.message)); return; }
       await fetchAll(); openReview(newPaper.id);
-      const box = document.getElementById("kindBox"); box.classList.add("glow"); setTimeout(() => box.classList.remove("glow"), 6000); setTimeout(() => box.scrollIntoView({ block: "center" }), 300);        // 올린 사람이 바로 고르게
+      const box = document.getElementById("kindBox"); setSide("info"); box.classList.add("glow"); setTimeout(() => box.classList.remove("glow"), 6000); setTimeout(() => box.scrollIntoView({ block: "center" }), 300);        // 올린 사람이 바로 고르게
       showToast(info?.sure ? T("등록했어요! 제목과 저자를 채웠으니, 분야와 태그를 골라주세요.") : T("등록했어요! 제목과 저자를 확인하고, 분야와 태그를 골라주세요."));
     }
 
@@ -2773,7 +2842,7 @@ ${text.slice(0, 160000)}`;
         $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = T("저장된 PDF 원본이 없습니다.");
         setSplitMode("review");
       }
-      goPage(curPage); loadShared(id); loadMarks(id);
+      setSide("read"); goPage(curPage); loadShared(id); loadMarks(id);
 
       document.getElementById("editTitle").value = p.title;
       document.getElementById("editAuthors").value = p.authors || "";
@@ -2893,7 +2962,14 @@ ${text.slice(0, 160000)}`;
       catch (e) { pending.textContent = T("오류: {0}", e.message); }
     }
 
-    function openSettings() {
+    function setSettingsTab(tab) {
+      $id("settingsBox").dataset.tab = tab; $id("setProfile").classList.toggle("active", tab === "profile"); $id("setAi").classList.toggle("active", tab === "ai"); showAiFields();
+    }
+    function showAiFields() {        // 고른 AI에 필요한 칸만 보여준다
+      const ai = $id("aiProvider").value; $id("aiFields").style.display = ai === "local" ? "none" : ""; $id("geminiBox").style.display = ai === "gemini" ? "" : "none";
+      $id("deleteKeyBtn").style.display = $id("settingsBox").dataset.tab === "ai" && ai !== "local" ? "" : "none";
+    }
+    function openSettings(tab = "profile") {
       const u = getUserDisplay();
       document.getElementById("modalAvatar").innerHTML = u.avatar ? `<img src="${u.avatar}" class="avatar-img lg" />` : ic("user");
       document.getElementById("modalUserName").textContent = u.name;
@@ -2902,8 +2978,8 @@ ${text.slice(0, 160000)}`;
       document.getElementById("accountPrivate").checked = Boolean(profileOf(currentUser?.id)?.is_private);
       document.getElementById("modelChoices").innerHTML = "";
       document.getElementById("aiProvider").value = settings.provider;
-      document.getElementById("aiModel").value = settings.model;
-      document.getElementById("aiApiKey").value = getApiKey();
+      document.getElementById("aiModel").value = settings.model || "";
+      document.getElementById("aiApiKey").value = getApiKey(); setSettingsTab(tab);
       document.getElementById("settingsModal").classList.add("open");
     }
     async function loadModels() {
@@ -2920,7 +2996,7 @@ ${text.slice(0, 160000)}`;
     function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
     async function saveSettings() {
       const nick = document.getElementById("editNick").value.trim();
-      if (currentUser && !nick) { showToast(T("별명을 입력해 주세요.")); return; }
+      if (currentUser && !nick) { setSettingsTab("profile"); showToast(T("별명을 입력해 주세요.")); return; }
       saveApiKey(document.getElementById("aiApiKey").value.trim());
       settings = { provider: document.getElementById("aiProvider").value, model: document.getElementById("aiModel").value.trim() };
       localStorage.setItem("cr4p_ai_settings", JSON.stringify(settings));
