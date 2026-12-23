@@ -115,7 +115,7 @@
     .person-status { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .person-card.link { cursor: pointer; } .person-card.link:hover { background: var(--surface-hover); }
-    .name-link { background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer; } .name-link:hover { text-decoration: underline; }
+    .name-link { background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer; } .name-link:hover { text-decoration: underline; } .uploader-row .name-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; } .uploader-row .avatar-wrap { flex-shrink: 0; }
     .no-avatar { display: grid; place-items: center; border-radius: 50%; background: var(--pill-bg); }
     .profile-view, .dm-view { display: none; } .profile-view.active { display: block; }
     .profile-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
@@ -317,7 +317,7 @@
     <div class="header-right">
       <div class="segmented main-tabs">
         <button id="tabPapers" class="active" onclick="switchTab('papers')">논문</button>
-        <button id="tabPeople" onclick="switchTab('people')">사람들</button>
+        <button id="tabPeople" onclick="switchTab('people')">멤버</button>
         <button id="tabDm" onclick="switchTab('dm')">메시지<span class="badge" id="dmBadge" style="display:none;"></span></button>
         <button id="tabChat" onclick="switchTab('chat')">AI 채팅</button>
       </div>
@@ -659,6 +659,8 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "Claude가 이 내용에는 답하지 않았어요. 다른 모델을 골라보세요.": "Claude declined to answer this. Try another model.",
+      "AI가 빈 답을 보냈어요. 다시 눌러주세요.": "The AI sent an empty answer. Please try again.",
       "로그인": "Sign in",
       "CR4P 로그인": "Sign in to CR4P",
       "Google로 계속하기": "Continue with Google",
@@ -774,8 +776,8 @@
       "+ 팔로우 요청": "+ Request to follow",
       "1분 한도에 걸려서 {0}초 뒤에 이어서 할게요.": "Hit the per-minute limit. Continuing in {0} seconds.",
       "<b>PDF 넣기</b>로 첫 논문을 올려보세요!": "Upload your first paper with <b>Add PDF</b>!",
-      "<b>사람들</b> 탭에서 친구를 찾아보세요!": "Find friends in the <b>People</b> tab!",
-      "<b>사람들</b> 탭에서 친구를 팔로우해 보세요!": "Follow friends in the <b>People</b> tab!",
+      "<b>멤버</b> 탭에서 친구를 찾아보세요!": "Find friends in the <b>Members</b> tab!",
+      "<b>멤버</b> 탭에서 친구를 팔로우해 보세요!": "Follow friends in the <b>Members</b> tab!",
       "<b>이 페이지 해석</b>을 누르면 원문 단락에 번호가 붙고, 같은 번호의 해석과 <b>쉽게:</b> 요약이 여기에 나옵니다. 원문 단락과 해석은 서로 눌러서 오갈 수 있어요.": "Press <b>Explain this page</b> to number the paragraphs. Matching explanations and <b>In short:</b> summaries appear here. Click a paragraph or an explanation to jump between them.",
       "AI 논문 보조 채팅 (나만 보임)": "AI paper assistant (only you can see this)",
       "AI 사용 한도를 넘었어요. 1분쯤 뒤에 다시 하거나, 설정에서 다른 모델을 골라보세요.": "You've reached the AI usage limit. Try again in about a minute, or pick another model in settings.",
@@ -878,7 +880,7 @@
       "배경": "Background",
       "북마크 해제": "Bookmark removed",
       "비공개 계정": "Private account",
-      "사람들": "People",
+      "멤버": "Members",
       "사진 빼기": "Remove photo",
       "사진을 불러오지 못했어요.": "Couldn't load the photo.",
       "삭제": "Delete",
@@ -967,7 +969,7 @@
       "팔로우 요청이 승인되면 리포스트, 소식, 팔로우 목록을 볼 수 있어요.": "Reposts, news and follow lists are visible once your follow request is accepted.",
       "팔로우를 요청했어요. 상대가 승인하면 소식을 볼 수 있어요.": "Follow requested. You'll see their news once they accept.",
       "팔로우를 취소했습니다.": "Unfollowed.",
-      "팔로우하거나 나를 팔로우한 사람과 대화할 수 있어요. <b>사람들</b> 탭에서 친구를 찾아보세요!": "You can message people you follow or who follow you. Find friends in the <b>People</b> tab!",
+      "팔로우하거나 나를 팔로우한 사람과 대화할 수 있어요. <b>멤버</b> 탭에서 친구를 찾아보세요!": "You can message people you follow or who follow you. Find friends in the <b>Members</b> tab!",
       "팔로우하면 메시지를 보낼 수 있어요!": "Follow them to send a message!",
       "팔로우했습니다!": "Followed!",
       "팔로워": "Followers",
@@ -1885,6 +1887,24 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
 
     const STATUS = { online: "활성화", away: "자리비움", dnd: "알림 끔", offline: "비활성화" };
     const statusLabel = st => `<i class="st-dot ${STATUS[st] ? st : "online"}"></i>${T(STATUS[st] || STATUS.online)}`;
+    // 사이트를 보는 동안 2분마다 활동 시각을 남기고, 5분 넘게 소식이 없으면 비활성화로 보여준다
+    const AWAY_AFTER = 5 * 60000; let lastBeat = 0;
+    const liveStatus = u => !u ? "offline" : u.id === currentUser?.id ? u.status : Date.now() - new Date(u.updated_at) < AWAY_AFTER ? u.status : "offline";
+    function refreshDots() {
+      document.querySelectorAll("[data-live]").forEach(el => { const st = liveStatus(profileOf(el.dataset.live)); if (el.classList.contains("status-dot")) el.className = "status-dot " + st; else el.innerHTML = statusLabel(st); });
+    }
+    async function heartbeat() {
+      if (document.hidden || Date.now() - lastBeat < 60000) return; lastBeat = Date.now();
+      const id = currentUser?.id;
+      try {
+        if (id && myStatus !== "offline") await sb.from("profiles").update({ updated_at: new Date().toISOString() }).eq("id", id);        // 직접 비활성화를 고른 사람은 숨은 채로 둔다
+        const { data } = await sb.from("profiles").select("id, status, updated_at");
+        for (const r of data || []) { const u = profileOf(r.id); if (u) { u.updated_at = r.updated_at; if (r.id !== currentUser?.id && STATUS[r.status]) u.status = r.status; } }
+      } catch (e) {}
+      refreshDots();
+    }
+    setInterval(heartbeat, 2 * 60000);
+    document.addEventListener("visibilitychange", heartbeat);
     let pickedStatus = "online", newAvatar = null;        // newAvatar: null 그대로, "account" 또는 새 사진 파일
     function pickStatus(st) {
       pickedStatus = st; document.getElementById("modalStatusDot").className = "status-dot lg " + st;
@@ -2030,7 +2050,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     const canSee = id => !profileOf(id)?.is_private || id === currentUser?.id || myFollowingIds.includes(id);
     function avatarHtml(id, px) {
       const u = profileOf(id), dot = Math.max(8, Math.round(px / 4.5));
-      return `<span class="avatar-wrap">${u?.avatar_url ? `<img src="${u.avatar_url}" class="avatar-img" style="width:${px}px;height:${px}px;" alt="" />` : `<span class="no-avatar" style="width:${px}px;height:${px}px;">${ic("user")}</span>`}<span class="status-dot ${u?.status || "offline"}" style="width:${dot}px;height:${dot}px;"></span></span>`;
+      return `<span class="avatar-wrap">${u?.avatar_url ? `<img src="${u.avatar_url}" class="avatar-img" style="width:${px}px;height:${px}px;" alt="" />` : `<span class="no-avatar" style="width:${px}px;height:${px}px;">${ic("user")}</span>`}<span data-live="${u?.id || ""}" class="status-dot ${liveStatus(u)}" style="width:${dot}px;height:${dot}px;"></span></span>`;
     }
     function timeAgo(t) {
       const m = Math.floor((Date.now() - new Date(t)) / 60000);
@@ -2044,7 +2064,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     }
     function setProfileTab(t) { profileTab = t; renderProfile(); }
     function personCard(u, extra = "") {
-      return `<div class="person-card link" tabindex="0" onclick="openProfile('${u.id}')" onkeydown="if(event.key==='Enter' && event.target===this) openProfile('${u.id}');"><div class="person-left">${avatarHtml(u.id, 44)}<div style="min-width:0;"><div class="person-name">${u.is_private ? ic("lock") : ""}${escapeHtml(u.username || T("익명"))}</div><div class="person-status">${statusLabel(u.status)}</div></div></div>${extra || (currentUser?.id === u.id ? `<span class="hint">${T("나")}</span>` : "")}</div>`;
+      return `<div class="person-card link" tabindex="0" onclick="openProfile('${u.id}')" onkeydown="if(event.key==='Enter' && event.target===this) openProfile('${u.id}');"><div class="person-left">${avatarHtml(u.id, 44)}<div style="min-width:0;"><div class="person-name">${u.is_private ? ic("lock") : ""}${escapeHtml(u.username || T("익명"))}</div><div class="person-status" data-live="${u.id}">${statusLabel(liveStatus(u))}</div></div></div>${extra || (currentUser?.id === u.id ? `<span class="hint">${T("나")}</span>` : "")}</div>`;
     }
     function renderProfile() {
       if (view !== "profile") return;
@@ -2062,9 +2082,9 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       else if (!open) body = emptyBox(ic("lock") + T("비공개 계정이에요"), asked ? T("팔로우 요청을 보냈어요. 승인되면 여기서 볼 수 있어요.") : T("팔로우 요청이 승인되면 리포스트, 소식, 팔로우 목록을 볼 수 있어요."));
       else if (profileTab === "reposts") body = `<div class="grid">${shared.map(paperCard).join("") || emptyBox(T("아직 리포스트한 논문이 없어요"), T("논문 카드의 리포스트 버튼을 누르면 여기에 모여요."))}</div>`;
       else if (profileTab === "news") body = newsHtml(u.id, isMe);
-      else body = `<div class="people-grid">${people[profileTab].map(profileOf).filter(Boolean).map(p => personCard(p, removeBtn(p))).join("") || emptyBox(profileTab === "followers" ? T("아직 팔로워가 없어요") : T("아직 팔로우한 사람이 없어요"), T("<b>사람들</b> 탭에서 친구를 찾아보세요!"))}</div>`;
+      else body = `<div class="people-grid">${people[profileTab].map(profileOf).filter(Boolean).map(p => personCard(p, removeBtn(p))).join("") || emptyBox(profileTab === "followers" ? T("아직 팔로워가 없어요") : T("아직 팔로우한 사람이 없어요"), T("<b>멤버</b> 탭에서 친구를 찾아보세요!"))}</div>`;
       box.innerHTML = `<div class="profile-head">${avatarHtml(u.id, 84)}
-          <div class="profile-info"><h1>${u.is_private ? ic("lock") : ""}${escapeHtml(u.username || T("익명"))}</h1><div class="person-status">${statusLabel(u.status)}</div>
+          <div class="profile-info"><h1>${u.is_private ? ic("lock") : ""}${escapeHtml(u.username || T("익명"))}</h1><div class="person-status" data-live="${u.id}">${statusLabel(liveStatus(u))}</div>
             <div class="profile-counts">${open ? `<button class="name-link" onclick="setProfileTab('following')"><b>${people.following.length}</b> ${T("팔로잉")}</button><button class="name-link" onclick="setProfileTab('followers')"><b>${people.followers.length}</b> ${T("팔로워")}</button>` : T("비공개 계정")}</div></div>
           <div class="profile-actions">${isMe ? `<button class="btn-pill" onclick="openSettings()">${ic("gear")}${T("프로필 · 설정")}</button>`
             : `<button class="btn-pill" onclick="openDM('${u.id}')">${ic("mail")}${T("메시지")}</button><button class="btn-pill ${isFol || asked ? "following" : "primary"}" onclick="toggleFollow('${u.id}')">${isFol ? T("팔로잉") : asked ? T("요청함") : u.is_private ? T("+ 팔로우 요청") : T("+ 팔로우")}</button>`}</div></div>
@@ -2251,7 +2271,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       const last = {}; messages.forEach(m => { last[partnerOf(m)] = m; });
       const ids = [...new Set([...Object.keys(last), ...followingOf(currentUser.id), ...followersOf(currentUser.id)])].filter(id => id !== currentUser.id && profileOf(id));
       ids.sort((a, b) => (last[b]?.id || 0) - (last[a]?.id || 0));
-      list.innerHTML = ids.map(id => { const n = unreadFrom(id), m = last[id]; return `<button class="dm-row ${id === dmWith ? "on" : ""}" onclick="openDM('${id}')">${avatarHtml(id, 40)}<div><strong>${escapeHtml(nameOf(id))}</strong><small>${m ? (m.sender_id === currentUser.id ? T("나:") + " " : "") + escapeHtml(m.content) : T("대화를 시작해 보세요")}</small></div>${n ? `<span class="badge">${n}</span>` : ""}</button>`; }).join("") || `<div class="hint" style="padding:0 16px;">${T("팔로우하거나 나를 팔로우한 사람과 대화할 수 있어요. <b>사람들</b> 탭에서 친구를 찾아보세요!")}</div>`;
+      list.innerHTML = ids.map(id => { const n = unreadFrom(id), m = last[id]; return `<button class="dm-row ${id === dmWith ? "on" : ""}" onclick="openDM('${id}')">${avatarHtml(id, 40)}<div><strong>${escapeHtml(nameOf(id))}</strong><small>${m ? (m.sender_id === currentUser.id ? T("나:") + " " : "") + escapeHtml(m.content) : T("대화를 시작해 보세요")}</small></div>${n ? `<span class="badge">${n}</span>` : ""}</button>`; }).join("") || `<div class="hint" style="padding:0 16px;">${T("팔로우하거나 나를 팔로우한 사람과 대화할 수 있어요. <b>멤버</b> 탭에서 친구를 찾아보세요!")}</div>`;
       head.style.display = dmWith ? "" : "none"; bar.style.display = dmWith && canDM(dmWith) ? "" : "none";
       if (!dmWith) { box.innerHTML = `<div class="hint" style="margin:auto;">${T("대화할 사람을 골라주세요.")}</div>`; return; }
       head.innerHTML = `<button class="btn-icon dm-back" onclick="closeDM()" aria-label="${T("목록으로")}">${ic("left")}</button>${avatarHtml(dmWith, 32)}<button class="name-link" onclick="openProfile('${dmWith}')">${escapeHtml(nameOf(dmWith))}</button>`;
@@ -2531,7 +2551,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
       });
       if (!list.length && loadFailed) { grid.innerHTML = emptyBox(T("논문을 불러오지 못했어요"), T("논문은 안전하게 저장되어 있어요. 인터넷 연결을 확인하고 새로고침해 주세요.")); return; }
       if (!list.length) {
-        grid.innerHTML = `<div class="empty-state"><div style="font-size:15px; font-weight:700; color:var(--text);">${T("표시할 논문이 없습니다")}</div><div class="hint">${scopeFilter === "following" ? T("<b>사람들</b> 탭에서 친구를 팔로우해 보세요!") : T("오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 논문을 공유해 보세요!")}</div></div>`;
+        grid.innerHTML = `<div class="empty-state"><div style="font-size:15px; font-weight:700; color:var(--text);">${T("표시할 논문이 없습니다")}</div><div class="hint">${scopeFilter === "following" ? T("<b>멤버</b> 탭에서 친구를 팔로우해 보세요!") : T("오른쪽 위 <b>PDF 넣기</b> 버튼을 눌러 첫 논문을 공유해 보세요!")}</div></div>`;
         return;
       }
       if (sort === "recent") list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
@@ -2544,14 +2564,14 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
     function paperCard(p) {
         const pct = Math.min(100, Math.round(((p.current_page || 0) / (p.total_pages || 1)) * 100));
         const isMine = currentUser && p.user_id === currentUser.id, isBm = bookmarkedIds.includes(p.id), cCount = (commentsMap[p.id] || []).length;
-        const prof = profiles.find(x => x.id === p.user_id), st = prof?.status || "online";
+        const prof = profiles.find(x => x.id === p.user_id), st = liveStatus(prof);
         const tagsHtml = (p.tags || []).length ? `<div class="tag-row">${p.tags.slice(0, 3).map(t => `<button class="tag-pill" data-tag="${escapeAttr(t)}" onclick="event.stopPropagation(); filterByTag(this.dataset.tag)">#${escapeHtml(t)}</button>`).join("")}${p.tags.length > 3 ? `<span class="hint" title="${escapeAttr(p.tags.slice(3).map(t => "#" + t).join(" "))}">+${p.tags.length - 3}</span>` : ""}</div>` : "";
         const thumbContent = p.thumb_url ? `<img class="thumb-img" src="${p.thumb_url}" alt="${escapeAttr(p.title)}" />` : `<div><div class="thumb-paper-title">${escapeHtml(p.title)}</div><div class="thumb-paper-meta">${escapeHtml(p.authors || T("저자 미입력"))}</div></div>`;
         return `<article class="card">
           <div class="thumb ${p.thumb_url ? "has-img" : ""}" onclick="openReview('${p.id}')"><span class="thumb-model-badge">${escapeHtml(p.model_badge || "CR4P")}</span>${thumbContent}</div>
           <div class="card-title" onclick="openReview('${p.id}')">${p.is_private ? ic("lock") : ""}${escapeHtml(p.title)}</div>
           <div class="card-authors" title="${escapeAttr(p.authors)}">${authorLabel(p.authors)}</div>
-          <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : ic("user")}<span class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><button class="name-link" onclick="openProfile('${p.user_id}')">${T("올린 사람:")} ${escapeHtml(p.author_name || T("익명"))}</button></div>
+          <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : ic("user")}<span data-live="${p.user_id}" class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><button class="name-link" onclick="openProfile('${p.user_id}')">${T("올린 사람:")} ${escapeHtml(p.author_name || T("익명"))}</button></div>
           <div class="card-meta">${T("{0} / {1}쪽", p.current_page || 0, p.total_pages || 1)} · ${fieldNames(p.category)}${p.paper_type ? " · " + typeName(p.paper_type) : ""}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           ${tagsHtml}
@@ -2674,9 +2694,12 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
             "Content-Type": "application/json", "x-api-key": apiKey,
             "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"
           },
-          body: JSON.stringify({ model: myModel(), max_tokens: 8192, messages: [{ role: "user", content: image ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } }, { type: "text", text: prompt }] : prompt }] })
+          body: JSON.stringify({ model: myModel(), max_tokens: 16000, messages: [{ role: "user", content: image ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } }, { type: "text", text: prompt }] : prompt }] })
         });
-        const data = await res.json(); return data.content?.[0]?.text || JSON.stringify(data);
+        const data = await res.json(), text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");        // 최신 Claude는 답 앞에 생각 블록을 보낸다
+        if (data.stop_reason === "refusal") throw new Error(T("Claude가 이 내용에는 답하지 않았어요. 다른 모델을 골라보세요."));
+        if (!text) throw new Error(T("AI가 빈 답을 보냈어요. 다시 눌러주세요."));
+        return text;
       }
       return T("지원되지 않는 제공자입니다.");
     }
@@ -2762,7 +2785,7 @@ ${text.slice(0, 160000)}`), card = parseLabels(answer, SUM_KEYS);
         if (currentUser && currentUser.id !== session?.user?.id) { if (transAll) transAll.stop = true; endEditPost(); clearPhoto(); document.getElementById("postText").value = ""; }
         currentUser = session?.user || null; if (currentUser) closeLogin();
         if (currentUser) await syncMyProfile();
-        await fetchAll(); resumeJobs(); askNick();
+        await fetchAll(); resumeJobs(); askNick(); lastBeat = 0; heartbeat();
       });
     }
     fillPickers(NONE, "");
