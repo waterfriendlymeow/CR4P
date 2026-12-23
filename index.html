@@ -236,8 +236,8 @@
     .pdf-scroll { flex: 1; min-height: 0; overflow: auto; background: #fff; }
     .pdf-sheet { position: relative; width: 100%; background: #fff; margin: 0 auto; }
     .pdf-sheet canvas { display: block; width: 100%; }
-    .pdf-text, .pdf-hl, .pdf-nums, .pdf-marks { position: absolute; inset: 0; }
-    .pdf-hl, .pdf-nums, .pdf-marks { pointer-events: none; }
+    .pdf-text, .pdf-hl, .pdf-nums, .pdf-marks, .pdf-find { position: absolute; inset: 0; }
+    .pdf-hl, .pdf-nums, .pdf-marks, .pdf-find { pointer-events: none; }
     .pdf-marks i { position: absolute; background: var(--m); mix-blend-mode: multiply; border-radius: 2px; } .pdf-marks i.cut { background: #bbb; }
     .m-pink { --m: #ffc2d9; } .m-yellow { --m: #fff3a0; } .m-green { --m: #cdf3b8; } .m-sky { --m: #bfe5ff; } .m-red { --m: #ffb3ab; }
     .pdf-tools .tool { display: inline-flex; align-items: center; padding: 0 9px; } .pdf-tools .tool.on { background: var(--pill-active-bg); color: var(--pill-active-text); }
@@ -258,6 +258,12 @@
     .pdf-text { overflow: hidden; line-height: 1; text-align: initial; }
     .pdf-text span, .pdf-text br { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0; }
     .pdf-text.hit, .pdf-text.hit span { cursor: pointer; }
+    .text-end { position: absolute; inset: 100% 0 0; z-index: -1; cursor: default; -webkit-user-select: none; user-select: none; } .text-end.on { top: 0; }
+    .pdf-find i { position: absolute; background: #ffd24d; opacity: 0.55; mix-blend-mode: multiply; border-radius: 2px; } .pdf-find i.now { background: #ff8a1f; opacity: 0.75; box-shadow: 0 0 0 2px #ff8a1f; }
+    .find-bar { border-bottom: 1px solid var(--border); } .find-row { display: flex; align-items: center; gap: 4px; padding: 6px 8px; } .find-row input { flex: 1; min-width: 0; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 14px var(--font); } .find-row > span { min-width: 58px; text-align: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .find-row button { min-width: 32px; height: 34px; padding: 0 6px; border: none; border-radius: 8px; background: none; color: var(--text); font: 600 12px var(--font); cursor: pointer; } .find-row button:hover { background: var(--surface-hover); } .find-row button:disabled { opacity: 0.35; cursor: default; } .find-row .ic { width: 16px; height: 16px; margin: 0; }
+    .find-list { max-height: min(220px, 30vh); overflow-y: auto; padding: 0 6px 6px; } .find-list button { display: flex; gap: 10px; width: 100%; padding: 8px; border: none; border-radius: 8px; background: none; color: var(--muted); font: 13px/1.45 var(--font); text-align: left; cursor: pointer; } .find-list button:hover, .find-list button.on { background: var(--surface-hover); color: var(--text); } .find-list b { flex: 0 0 38px; color: var(--text); } .find-list span { min-width: 0; overflow-wrap: anywhere; } .find-list mark { background: #ffd24d; color: #111; border-radius: 3px; padding: 0 1px; }
+    @media (max-width: 720px) { .find-row input { font-size: 16px; } .find-row button { min-width: 36px; height: 40px; } .pdf-tools .tool { padding: 0 6px; } }
     .pdf-text ::selection { background: rgba(56, 132, 255, 0.3); }
     .pdf-hl i { position: absolute; background: var(--k, #3884ff); opacity: 0.24; mix-blend-mode: multiply; }
     .pdf-num { position: absolute; transform: translate(-100%, -20%); pointer-events: auto; min-width: 20px; height: 20px; padding: 0 5px; border: none; border-radius: 6px; background: var(--k, #5f6368); color: #fff; font: 800 11px var(--font); cursor: pointer; }
@@ -485,17 +491,24 @@
           <div class="pdf-tools" id="pdfTools">
             <button id="toolPen" class="tool" onclick="setTool('pen')" aria-pressed="false"><i data-ic="pen"></i><span>형광펜</span></button>
             <button id="toolFig" class="tool" onclick="setTool('fig')" aria-pressed="false"><i data-ic="image"></i><span>그림 설명</span></button>
+            <button id="toolFind" class="tool" onclick="find.open ? closeFind() : openFind()" aria-pressed="false" title="논문에서 찾기 (⌘F)"><i data-ic="search"></i><span>찾기</span></button>
             <span style="flex:1;"></span>
             <button onclick="setZoom(pdfZoom - 25)" aria-label="축소">−</button>
             <button id="zoomLabel" onclick="setZoom(100)" title="원래 크기로">100%</button>
             <button onclick="setZoom(pdfZoom + 25)" aria-label="확대">+</button>
           </div>
           <div class="pen-bar" id="penBar" style="display:none;"></div>
+          <div class="find-bar" id="findBar" role="search" style="display:none;">
+            <div class="find-row"><input type="text" id="findText" maxlength="100" placeholder="이 논문에서 찾기" aria-label="이 논문에서 찾기" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" /><span id="findCount" role="status"></span>
+              <button id="findPrev" onclick="goHit(find.at - 1)" aria-label="이전 결과" title="이전 결과 (Shift+Enter)"><i data-ic="left"></i></button><button id="findNext" onclick="goHit(find.at + 1)" aria-label="다음 결과" title="다음 결과 (Enter)"><i data-ic="right"></i></button><button id="findMore" onclick="find.list = !find.list; drawFind()">목록</button><button onclick="closeFind()" aria-label="찾기 닫기"><i data-ic="x"></i></button></div>
+            <div class="find-list" id="findList" style="display:none;"></div>
+          </div>
           <div class="pdf-scroll" id="pdfScroll">
             <div class="pdf-sheet" id="pdfSheet">
               <canvas id="pdfCanvas" role="img"></canvas>
               <div class="pdf-marks" id="pdfMarks"></div>
               <div class="pdf-hl" id="pdfHl"></div>
+              <div class="pdf-find" id="pdfFind"></div>
               <div class="pdf-text" id="pdfText"></div>
               <div class="pdf-nums" id="pdfNums"></div>
               <div class="fig-drag" id="figDrag" style="display:none;"></div>
@@ -528,7 +541,7 @@
                   <div class="share-line" id="shareLine"></div>
                   <button class="btn-pill" id="updateAllBtn" onclick="$id('readMenu').open = false; updateAll()" style="display:none;"></button>
                   <button class="btn-pill" onclick="$id('readMenu').open = false; openPaste('page')">키 없이 내 AI로</button>
-                  <div class="hint key-help"><b>키보드로 읽기</b><br /><kbd>←</kbd> <kbd>→</kbd> <span>쪽 넘기기</span><br /><kbd>↑</kbd> <kbd>↓</kbd> <span>스크롤 (원문을 누르면 원문이 움직여요)</span><br /><kbd>Space</kbd> <span>한 화면 내리기</span><br /><kbd>J</kbd> <kbd>K</kbd> <span>다음, 이전 단락</span><br /><kbd>Enter</kbd> <span>쉽게만 볼 때 펼치기</span></div>
+                  <div class="hint key-help"><b>키보드로 읽기</b><br /><kbd>←</kbd> <kbd>→</kbd> <span>쪽 넘기기</span><br /><kbd>↑</kbd> <kbd>↓</kbd> <span>스크롤 (원문을 누르면 원문이 움직여요)</span><br /><kbd>Space</kbd> <span>한 화면 내리기</span><br /><kbd>J</kbd> <kbd>K</kbd> <span>다음, 이전 단락</span><br /><kbd>Enter</kbd> <span>쉽게만 볼 때 펼치기</span><br /><kbd>⌘F</kbd> <span>논문에서 찾기</span></div>
                 </div>
               </details>
             </div>
@@ -716,6 +729,7 @@
 
     /* ---------- 선 아이콘 ---------- */
     const ICONS = {
+      search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
       pen: '<path d="M14.500 5.500l4 4L9 19H5v-4z"/><path d="M12.500 7.500l4 4M13 20h7"/>', erase: '<path d="M8 19l-4-4a1.400 1.400 0 0 1 0-2l8.500-8.500a1.400 1.400 0 0 1 2 0l5 5a1.400 1.400 0 0 1 0 2L12 19zM8.500 8.500l7 7M8 19h12"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
       sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>',
@@ -746,6 +760,18 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "논문에서 찾기 (⌘F)": "Find in paper (⌘F)",
+      "논문에서 찾기": "Find in paper",
+      "찾기": "Find",
+      "이 논문에서 찾기": "Find in this paper",
+      "이전 결과": "Previous result",
+      "다음 결과": "Next result",
+      "이전 결과 (Shift+Enter)": "Previous result (Shift+Enter)",
+      "다음 결과 (Enter)": "Next result (Enter)",
+      "목록": "List",
+      "찾기 닫기": "Close find",
+      "찾는 중...": "Finding...",
+      "없어요": "None",
       "초록 테두리는 해석이 있는 쪽이에요.": "Pages with a green outline have explanations.",
       "전체 쪽 보기": "Show all pages",
       "해석 보기 방식": "How to show explanations",
@@ -1288,7 +1314,7 @@
       document.getElementById("modeReview").classList.toggle("active", mode === "review");
       document.getElementById("modeSum").classList.toggle("active", mode === "sum");
       if (mode === "review" && body.classList.contains("has-pdf")) setSide("read");
-      viewMode = mode; togglePages(false); if (mode === "review" || mode === "sum") setTool("");
+      viewMode = mode; togglePages(false); if (find.open && (mode === "sum" || mode === "review")) closeFind(); if (mode === "review" || mode === "sum") setTool("");
       document.getElementById("pageBar").style.display = mode !== "sum" && papers.find(x => x.id === editingId)?.pdf_url ? "" : "none";
       drawPdfPage(); renderParagraphs();
     }
@@ -1520,11 +1546,11 @@
       }
     }
     function closePdf() {
-      pdfTurn++; drawNo++; drawTask?.cancel(); drawTask = null;
+      pdfTurn++; drawNo++; drawTask?.cancel(); drawTask = null; if (find.open) closeFind();
       if (!held.has(pdfDoc)) pdfTask?.destroy(); pdfTask = pdfDoc = null; figures = []; figOpen = {}; outlined = ""; setTool(""); clearSheet();
       const cv = $id("pdfCanvas"); cv.width = cv.height = 0;
     }
-    function clearSheet() { for (const id of ["pdfText", "pdfHl", "pdfNums", "pdfMarks"]) $id(id).innerHTML = ""; words = []; stroke = null; $id("figDrag").style.display = "none"; }
+    function clearSheet() { for (const id of ["pdfText", "pdfHl", "pdfNums", "pdfMarks", "pdfFind"]) $id(id).innerHTML = ""; words = []; layerMap = []; stroke = null; $id("figDrag").style.display = "none"; }
 
     function goPage(n) {
       curPage = Math.min(pageTotal(), Math.max(1, Math.round(Number(n)) || 1));
@@ -1567,9 +1593,182 @@
       cv.getContext("2d").drawImage(off, 0, 0); cv.setAttribute("aria-label", T("논문 원문 {0}쪽", n));
       const layer = $id("pdfText"); layer.innerHTML = ""; layer.style.setProperty("--scale-factor", scale);
       renderMarks();
-      try { await pdfjsLib.renderTextLayer({ textContentSource: content, container: layer, viewport: page.getViewport({ scale }) }).promise; } catch (e) { return; }
-      if (no === drawNo) words = findWords(layer);
+      const divs = [];
+      try { await pdfjsLib.renderTextLayer({ textContentSource: content, container: layer, viewport: page.getViewport({ scale }), textDivs: divs }).promise; } catch (e) { return; }
+      if (no !== drawNo) return;
+      const end = document.createElement("div"); end.className = "text-end"; layer.append(end);
+      const items = content.items.filter(it => it.str !== undefined); layerMap = divs.map(d => wholeSpan(d));
+      const ready = () => { words = findWords(layer); snapMarks(); renderMarks(); renderFind(); };
+      ready();
+      const glyphs = await glyphsOf(pdfDoc, page).catch(() => []);
+      while (no === drawNo && (stroke || picking)) await new Promise(r => setTimeout(r, 80));        // 끌고 있는 동안에는 글자를 바꾸지 않는다
+      if (no !== drawNo || !glyphs.length) return;
+      fitLayer(items, divs, glyphs, page.getViewport({ scale: 1 }), scale); ready();
     }
+
+    /* ---------- 투명한 글자를 원문 글자에 딱 맞추기 ----------
+       pdf.js는 비슷한 글꼴로 한 줄 길이만 맞추기 때문에 줄 가운데 글자가 밀린다.
+       PDF에 적힌 글자 하나하나의 자리를 읽어서 단어마다 다시 놓는다. */
+    let layerMap = [], picking = false;        // layerMap[조각 번호] = [{ node, from, len }]
+    const glyphCache = new WeakMap(), letters = t => String(t || "").normalize("NFKD").replace(/\s+/g, "");
+    const wholeSpan = d => d.firstChild?.nodeType === 3 ? [{ node: d.firstChild, from: 0, len: d.firstChild.length }] : [];
+    async function glyphsOf(doc, page) {
+      if (!glyphCache.has(doc)) glyphCache.set(doc, {});
+      return glyphCache.get(doc)[page.pageNumber] ??= readGlyphs(page);
+    }
+    async function readGlyphs(page) {
+      const O = pdfjsLib.OPS, mul = pdfjsLib.Util.transform, { fnArray, argsArray } = await page.getOperatorList(), base = page.getViewport({ scale: 1 }).transform;
+      const out = [], stack = []; let s = { ctm: base, size: 0, unit: 0.001, cs: 0, ws: 0, hs: 1, lead: 0, rise: 0 }, tm = [1, 0, 0, 1, 0, 0], lm = tm, note = 0;
+      const move = (x, y) => { tm = lm = mul(lm, [1, 0, 0, 1, x, y]); };
+      const font = (name, size) => { let f = null; try { f = page.commonObjs.has(name) ? page.commonObjs.get(name) : null; } catch (e) {} s.size = size; s.unit = f?.fontMatrix?.[0] || 0.001; s.vertical = Boolean(f?.vertical); };
+      const show = list => {
+        for (const g of list) {
+          if (typeof g === "number") { tm = mul(tm, [1, 0, 0, 1, -g * s.size / 1000 * s.hs, 0]); continue; }
+          if (!g) continue;
+          const wide = g.width * s.size * s.unit * s.hs, t = letters(g.unicode);
+          if (t && !note && !s.vertical) { const a = mul(mul(s.ctm, tm), [1, 0, 0, 1, 0, s.rise]), b = mul(a, [1, 0, 0, 1, wide, 0]); out.push({ t, x: a[4], y: a[5], r: b[4] }); }
+          tm = mul(tm, [1, 0, 0, 1, wide + (s.cs + (g.isSpace ? s.ws : 0)) * s.hs, 0]);
+        }
+      };
+      fnArray.forEach((fn, i) => {
+        const a = argsArray[i] || [];
+        if (fn === O.save || fn === O.beginGroup) stack.push({ ...s });
+        else if (fn === O.restore || fn === O.endGroup || fn === O.paintFormXObjectEnd) s = stack.pop() || s;
+        else if (fn === O.paintFormXObjectBegin) { stack.push({ ...s }); if (a[0]?.length === 6) s.ctm = mul(s.ctm, a[0]); }
+        else if (fn === O.beginAnnotation) note++; else if (fn === O.endAnnotation) note--;
+        else if (fn === O.transform) s.ctm = mul(s.ctm, a);
+        else if (fn === O.beginText) tm = lm = [1, 0, 0, 1, 0, 0];
+        else if (fn === O.setTextMatrix) tm = lm = a.length === 6 ? a : a[0];
+        else if (fn === O.moveText) move(a[0], a[1]);
+        else if (fn === O.setLeadingMoveText) { s.lead = -a[1]; move(a[0], a[1]); }
+        else if (fn === O.nextLine) move(0, -s.lead);
+        else if (fn === O.setLeading) s.lead = a[0];
+        else if (fn === O.setFont) font(a[0], a[1]);
+        else if (fn === O.setGState) { for (const [k, v] of a[0] || []) if (k === "Font") font(v[0], v[1]); }
+        else if (fn === O.setCharSpacing) s.cs = a[0]; else if (fn === O.setWordSpacing) s.ws = a[0];
+        else if (fn === O.setHScale) s.hs = a[0] / 100; else if (fn === O.setTextRise) s.rise = a[0];
+        else if (fn === O.showText || fn === O.showSpacedText) show(a[0]);
+      });
+      return out;
+    }
+    function fitLayer(items, divs, glyphs, view, scale) {
+      const pen = document.createElement("canvas").getContext("2d"), mul = pdfjsLib.Util.transform; let g = 0;
+      // 글자가 하나도 어긋나지 않고 이어지는 자리만 쓴다. 못 찾으면 원래 조각을 그대로 둔다
+      const run = (from, want) => { let j = 0, k = from; while (j < want.length) { const t = glyphs[k]?.t; if (!t || !want.startsWith(t, j)) return -1; j += t.length; k++; } return k; };
+      items.forEach((it, i) => {
+        const div = divs[i], want = letters(it.str); if (!div?.isConnected || !want) return;
+        const t = mul(view.transform, it.transform), h = Math.hypot(t[2], t[3]); let from = -1, to = -1;
+        for (let k = g; k < Math.min(glyphs.length, g + 600); k++) {
+          if (Math.abs(glyphs[k].x - t[4]) > h || Math.abs(glyphs[k].y - t[5]) > h) continue;
+          const e = run(k, want); if (e > 0) { from = k; to = e; break; }
+        }
+        if (from < 0) return;
+        g = to; if (Math.abs(t[1]) > 0.1 || t[0] <= 0) return;        // 누운 글자는 그대로
+        const px = parseFloat(div.style.fontSize.match(/([\d.]+)px/)?.[1]) * scale; if (!px) return;
+        pen.font = `${px}px ${div.style.fontFamily}`;
+        const parts = [...it.str.matchAll(/\S+/g)], spots = []; let k = from;
+        for (const m of parts) { const need = letters(m[0]).length, a = glyphs[k]; let j = 0; while (j < need && k < to) j += glyphs[k++].t.length; if (!a || j !== need) return; spots.push([a.x, glyphs[k - 1].r]); }
+        const made = [], map = [];
+        parts.forEach((m, n) => {
+          const [x, r] = spots[n], next = spots[n + 1]?.[0] ?? r, stop = parts[n + 1]?.index ?? it.str.length, tail = it.str.slice(m.index + m[0].length, stop);
+          const wide = pen.measureText(m[0]).width, fit = (r - x) * scale / wide; if (!(fit > 0.05 && fit < 20)) return;
+          const el = div.cloneNode(false); el.textContent = m[0] + tail; el.style.left = x / view.width * 100 + "%"; el.style.transform = `scaleX(${fit})`;
+          if (tail && spots[n + 1]) el.style.wordSpacing = ((next - r) * scale / fit - pen.measureText(tail).width) / tail.length + "px";
+          made.push(el); map.push({ node: el.firstChild, from: m.index, len: el.firstChild.length });
+        });
+        if (made.length !== parts.length) return;
+        if (parts[0].index) { const el = div.cloneNode(false); el.textContent = it.str.slice(0, parts[0].index); made.unshift(el); }        // 복사할 때 앞 빈칸이 사라지지 않게
+        div.replaceWith(...made); layerMap[i] = map;
+      });
+    }
+    // 끌다가 줄 사이 빈 곳을 지나도 선택이 엉뚱한 데로 튀지 않게, 빈 곳을 덮어 둔다 (pdf.js 뷰어와 같은 방법)
+    $id("pdfText").addEventListener("pointerdown", e => {
+      if (tool || e.button) return; picking = true;
+      const end = $id("pdfText").querySelector(".text-end"), box = $id("pdfText").getBoundingClientRect();
+      if (end && e.target !== $id("pdfText")) { end.style.top = Math.max(0, (e.clientY - box.top) / box.height * 100) + "%"; end.classList.add("on"); }
+    });
+    for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => { picking = false; const end = $id("pdfText").querySelector(".text-end"); if (end) { end.style.top = ""; end.classList.remove("on"); } });
+
+    /* ---------- 논문 안에서 찾기 ---------- */
+    let find = { open: false, q: "", hits: [], at: -1, no: 0, go: false };
+    const textCache = new WeakMap(), findPlain = c => c.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+    async function pageFindText(doc, n) {        // 찾기용 글과, 글자마다 원래 조각의 자리
+      if (!textCache.has(doc)) textCache.set(doc, {});
+      return textCache.get(doc)[n] ??= (async () => {
+        const items = (await (await doc.getPage(n)).getTextContent()).items.filter(it => it.str !== undefined), at = []; let s = "";
+        items.forEach((it, i) => {
+          let o = 0; for (const c of it.str) { const p = /\s/.test(c) ? " " : findPlain(c); for (const x of p) { s += x; for (let u = 0; u < x.length; u++) at.push([i, o, c.length, at.at(-1)?.[0] === i && at.at(-1)[1] === o ? "" : p === " " ? " " : c]); } o += c.length; }
+          if (it.hasEOL) { s += "\n"; at.push([i, o, 0, "\n"]); }
+        });
+        return { s, at };
+      })();
+    }
+    // 띄어쓰기 수와 줄 끝에서 하이픈으로 나뉜 단어(repre-⏎sentation)는 무시하고 찾는다
+    const findRule = q => new RegExp([...findPlain(q.trim().slice(0, 100)).replace(/\s+/g, " ")].map(c => c === " " ? "\\s+" : c === "-" ? "-\\n?" : c.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")).join("(?:-\\s*\\n)?"), "gu");
+    function openFind() {
+      if (!pdfDoc || viewMode === "sum" || viewMode === "review") return;
+      const picked = String(getSelection()).trim().replace(/\s+/g, " "); find.open = true; $id("findBar").style.display = ""; $id("toolFind").classList.add("on"); $id("toolFind").setAttribute("aria-pressed", "true");
+      if (picked && picked.length <= 60 && $id("pdfText").contains(getSelection().anchorNode)) $id("findText").value = picked;        // 고른 글자로 바로 찾기
+      $id("findText").focus(); $id("findText").select(); if ($id("findText").value.trim()) runFind();
+    }
+    function closeFind() {
+      find = { open: false, q: "", hits: [], at: -1, no: find.no + 1, go: false }; $id("findBar").style.display = "none"; $id("findText").value = ""; $id("toolFind").classList.remove("on"); $id("toolFind").setAttribute("aria-pressed", "false"); drawFind(); renderFind();
+    }
+    let findTimer;
+    async function runFind() {
+      clearTimeout(findTimer);
+      const no = ++find.no, doc = pdfDoc, q = $id("findText").value.trim(); find.q = q; find.hits = []; find.at = -1; find.busy = Boolean(q); find.list = true; drawFind(); renderFind(); if (!q || !doc) return;
+      const rule = findRule(q), hits = [];
+      for (let n = 1; n <= doc.numPages; n++) {
+        let t; try { t = await pageFindText(doc, n); } catch (e) { continue; }
+        if (no !== find.no || doc !== pdfDoc) return;
+        for (const m of t.s.matchAll(rule)) {
+          const a = m.index, b = a + m[0].length, tidy = (x, y) => t.at.slice(Math.max(0, x), y).map(e => e[3]).join("").replace(/-\s*\n/g, "").replace(/\s+/g, " ");
+          if (hits.length < 1000) hits.push({ page: n, a, b, before: tidy(a - 40, a).replace(a > 40 ? /^\S*\s/ : /^/, ""), word: tidy(a, b), after: tidy(b, b + 60).replace(/\s\S*$/, "") });
+        }
+      }
+      find.hits = hits; find.busy = false; if (!hits.length) { drawFind(); renderFind(); return; }
+      const next = hits.findIndex(h => h.page >= curPage); goHit(next < 0 ? 0 : next, innerWidth > 720);        // 휴대폰에서는 원문이 가려지지 않게 목록을 접어 둔다
+    }
+    function goHit(i, list = false) {
+      const n = find.hits.length; if (!n) return;
+      find.at = (i + n) % n; find.go = true; find.list = list; drawFind();
+      if (find.hits[find.at].page !== curPage) goPage(find.hits[find.at].page); else renderFind();
+    }
+    function drawFind() {
+      const n = find.hits.length, list = $id("findList");
+      $id("findCount").textContent = !find.q ? "" : find.busy ? T("찾는 중...") : n ? `${find.at + 1} / ${n}` : T("없어요");
+      $id("findPrev").disabled = $id("findNext").disabled = !n; $id("findMore").disabled = !n; $id("findMore").setAttribute("aria-expanded", Boolean(find.list && n));
+      list.style.display = find.list && n ? "" : "none"; if (!find.list || !n) { list.innerHTML = ""; return; }
+      const from = Math.max(0, Math.min(find.at - 50, n - 200));
+      list.innerHTML = find.hits.slice(from, from + 200).map((h, k) => `<button class="${from + k === find.at ? "on" : ""}" onclick="goHit(${from + k})"><b>${T("{0}쪽", h.page)}</b><span>${escapeHtml(h.before)}<mark>${escapeHtml(h.word)}</mark>${escapeHtml(h.after)}</span></button>`).join("");
+      const on = list.querySelector(".on"); if (on) list.scrollTop = on.offsetTop - list.offsetTop - 40;
+    }
+    async function renderFind() {        // 지금 쪽에서 찾은 자리를 칠한다
+      const box = $id("pdfFind"), doc = pdfDoc, no = find.no, here = find.hits.map((h, i) => ({ ...h, i })).filter(h => h.page === curPage); box.innerHTML = "";
+      if (!here.length || !layerMap.length || !$id("pdfText").childElementCount) return;
+      const turn = drawNo, { at } = await pageFindText(doc, curPage); if (no !== find.no || turn !== drawNo) return;
+      const s = $id("pdfSheet").getBoundingClientRect(), range = document.createRange(), html = [];
+      for (const h of here) {
+        const by = new Map(); for (let k = h.a; k < h.b; k++) { const [i, o, len] = at[k], v = by.get(i); if (!len) continue; if (v) v[1] = Math.max(v[1], o + len); else by.set(i, [o, o + len]); }
+        for (const [i, [from, to]] of by) for (const p of layerMap[i] || []) {
+          const a = Math.max(0, from - p.from), b = Math.min(p.len, to - p.from); if (b <= a || !p.node.isConnected) continue;
+          range.setStart(p.node, a); range.setEnd(p.node, b); const r = range.getBoundingClientRect(); if (!r.width) continue;
+          html.push(`<i class="${h.i === find.at ? "now" : ""}" style="left:${(r.left - s.left) / s.width * 100}%; top:${(r.top - s.top) / s.height * 100}%; width:${r.width / s.width * 100}%; height:${r.height / s.height * 100}%;"></i>`);
+        }
+      }
+      box.innerHTML = html.join("");
+      if (find.go) { const now = box.querySelector(".now"); if (now) { find.go = false; now.scrollIntoView({ block: "center", inline: "nearest", behavior: "auto" }); } }
+    }
+    $id("findText").addEventListener("input", () => { clearTimeout(findTimer); findTimer = setTimeout(runFind, 250); });
+    $id("findText").addEventListener("keydown", e => {
+      if (e.isComposing || e.keyCode === 229) return;        // 한글을 조합하는 중
+      if (e.key === "Escape") { e.stopPropagation(); closeFind(); }
+      if (e.key === "Enter") { e.preventDefault(); if (find.q !== $id("findText").value.trim()) runFind(); else if (!find.busy) goHit(find.at + (e.shiftKey ? -1 : 1)); }
+    });
+    document.addEventListener("keydown", e => {        // ⌘F / Ctrl+F. 해석만, 한장요약에서는 브라우저의 찾기를 그대로 쓴다
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === "KeyF" && editingId && pdfDoc && ["split", "pdf"].includes(viewMode) && !document.querySelector(".modal-backdrop.open:not(#reviewModal)")) { e.preventDefault(); openFind(); }
+    });
 
     /* ---------- 형광펜: 단어 단위로 칠하고 지운다. 나만 볼 수 있고 계정에 저장된다 ---------- */
     const COLORS = { pink: "분홍", yellow: "노랑", green: "연두", sky: "하늘", red: "빨강" };
@@ -1618,6 +1817,14 @@
       words.forEach((w, i) => { const dx = Math.max(w.x - p.x, 0, p.x - w.r), dy = Math.max(w.y - p.y, 0, p.y - w.b) * p.k, d = Math.hypot(dx, dy * 1.5); if (d < near) { near = d; best = i; } });
       return best;
     }
+    // 예전에 밀린 자리로 저장된 형광펜은 같은 단어를 찾아 제자리로 옮긴다
+    function snapMarks() {
+      for (const m of pageMarks(editingId)[curPage]?.marks || []) {
+        const cy = m.b[1] + m.b[3] / 2; let best = null, near = 0.05;
+        for (const w of words) { const d = Math.abs(w.x - m.b[0]); if (d < near && w.t.slice(0, 80) === m.t && cy >= w.y && cy <= w.b) { near = d; best = w; } }
+        if (best) m.b = [best.x, best.y, best.r - best.x, best.b - best.y].map(v => Math.round(v * 1e5) / 1e5);
+      }
+    }
     const inWord = (m, w) => { const x = m.b[0] + m.b[2] / 2, y = m.b[1] + m.b[3] / 2; return x >= w.x && x <= w.r && y >= w.y && y <= w.b; };
     const strokeWords = () => stroke?.to >= 0 ? words.slice(Math.min(stroke.from, stroke.to), Math.max(stroke.from, stroke.to) + 1) : [];
     function markedPage() {        // 저장된 표시에 지금 긋는 중인 것을 더한다
@@ -1633,7 +1840,7 @@
         const a = runs.find(q => q.c === m.c && m.x - q.r < 0.013 && m.x - q.r > -0.01 && Math.min(q.b, m.b) - Math.max(q.y, m.y) > 0.5 * Math.min(q.b - q.y, m.b - m.y));
         if (a) { a.r = Math.max(a.r, m.r); a.y = Math.min(a.y, m.y); a.b = Math.max(a.b, m.b); } else runs.push({ ...m });
       }
-      box.innerHTML = runs.map(m => `<i class="m-${m.c}" style="left:${m.x * 100}%; top:${m.y * 100}%; width:${(m.r - m.x) * 100}%; height:${(m.b - m.y) * 100}%;"></i>`).join("");
+      box.innerHTML = runs.map(m => `<i class="m-${m.c}" style="left:${(m.x - 0.0015) * 100}%; top:${m.y * 100}%; width:${(m.r - m.x + 0.003) * 100}%; height:${(m.b - m.y) * 100}%;"></i>`).join("");
     }
     const cleanMarks = a => (Array.isArray(a) ? a : []).filter(m => COLORS[m?.c] && Array.isArray(m.b) && m.b.length === 4 && m.b.every(Number.isFinite)).map(m => ({ c: m.c, t: String(m.t || ""), b: m.b }));
     async function loadMarks(id) {
@@ -1643,7 +1850,7 @@
       const own = pageMarks(id);
       for (const n of Object.keys(own)) if (!own[n].unsaved && !data.some(r => r.page === Number(n))) delete own[n];        // 다른 기기에서 지운 쪽
       for (const r of data) if (!own[r.page]?.unsaved) own[r.page] = { marks: cleanMarks(r.marks) };
-      keepMarks(id); if (editingId === id) renderMarks();
+      keepMarks(id); if (editingId === id) { if (words.length) snapMarks(); renderMarks(); }
       for (const n of Object.keys(own)) if (own[n].unsaved) saveMarks(id, Number(n));
     }
     let markQueue = Promise.resolve();
