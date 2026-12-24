@@ -228,6 +228,13 @@
     .page-strip button.on { background: var(--pill-active-bg); color: var(--pill-active-text); }
     .page-strip button.busy { border-color: var(--bookmark); border-style: dashed; }
     .page-arrow { background: none; font-size: 20px; } .page-arrow:disabled { opacity: 0.3; cursor: default; }
+    .page-save.on { color: var(--bookmark); } .page-save.on .ribbon { fill: currentColor; } .page-strip button.saved { box-shadow: inset 0 -3px 0 var(--bookmark); }
+    .grid.saved-list { display: flex; flex-direction: column; gap: 0; }
+    .saved-item { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--border); } .saved-item time { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .saved-open { display: flex; align-items: baseline; gap: 12px; min-width: 0; min-height: 40px; padding: 8px; border: none; border-radius: 10px; background: none; color: var(--text); font: 14px/1.45 var(--font); text-align: left; cursor: pointer; } .saved-open:hover { background: var(--surface-hover); } .saved-open b { flex: 0 0 auto; min-width: 48px; color: var(--bookmark); font-variant-numeric: tabular-nums; } .saved-open span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+    .saved-item input { width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--text); font: 13px var(--font); } .saved-item input:hover, .saved-item input:focus { border-color: var(--border); background: var(--surface); }
+    .saved-x { width: 36px; height: 36px; border: none; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; } .saved-x:hover { background: var(--surface-hover); color: var(--text); } .saved-x .ic { width: 16px; height: 16px; margin: 0; }
+    @media (max-width: 720px) { .saved-item { grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 8px; } .saved-open { grid-column: 1 / -1; } .saved-item input { font-size: 16px; } }
     .page-count { min-width: 64px; height: 34px; padding: 0 8px; border: none; border-radius: 10px; background: none; color: var(--text); font: 600 13px var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; } .page-count:hover { background: var(--surface-hover); }
     .page-strip button:focus-visible, .page-arrow:focus-visible, .page-count:focus-visible, .para-more:focus-visible, .read-menu summary:focus-visible, .pdf-num:focus-visible, .para-card:focus-visible { outline: 2px solid var(--comment); outline-offset: 1px; }
     .pdf-tools { display: flex; justify-content: flex-end; align-items: center; gap: 4px; padding: 5px 8px; border-bottom: 1px solid var(--border); }
@@ -390,6 +397,7 @@
           <button class="chip" data-scope="following" onclick="setScope('following', this)">팔로잉</button>
           <button class="chip" data-scope="mine" onclick="setScope('mine', this)">내가 올린</button>
           <button class="chip" data-scope="bookmarked" onclick="setScope('bookmarked', this)"><i data-ic="bookmark"></i>북마크</button>
+          <button class="chip" data-scope="saved" onclick="setScope('saved', this)"><i data-ic="pagemark"></i>저장한 쪽</button>
         </div>
         <select id="fieldFilter" class="sort-select" onchange="renderGrid()" aria-label="분야"></select>
         <select id="typeFilter" class="sort-select" onchange="renderGrid()" aria-label="논문 종류"></select>
@@ -519,11 +527,12 @@
 
         <div class="sum-pane" id="sumPane"></div>
         <nav class="page-bar" id="pageBar" aria-label="페이지 바로가기">
-          <div class="page-pop" id="pagePop" hidden><div class="page-strip" id="pageStrip"></div><div class="hint">초록 테두리는 해석이 있는 쪽이에요.</div></div>
+          <div class="page-pop" id="pagePop" hidden><div class="page-strip" id="pageStrip"></div><div class="hint">초록 테두리는 해석이 있는 쪽, 노란 밑줄은 저장한 쪽이에요.</div></div>
           <div class="page-pill">
             <button class="page-arrow" id="pagePrev" onclick="goPage(curPage - 1)" aria-label="이전 쪽"><i data-ic="left"></i></button>
             <button class="page-count" id="pageCount" onclick="togglePages()" aria-expanded="false" aria-controls="pagePop" title="전체 쪽 보기"></button>
             <button class="page-arrow" id="pageNext" onclick="goPage(curPage + 1)" aria-label="다음 쪽"><i data-ic="right"></i></button>
+            <button class="page-arrow page-save" id="pageSave" onclick="toggleSaved()" aria-pressed="false" aria-label="이 쪽 저장" title="이 쪽 저장 (B)"><i data-ic="pagemark"></i></button>
           </div>
         </nav>
 
@@ -541,7 +550,7 @@
                   <div class="share-line" id="shareLine"></div>
                   <button class="btn-pill" id="updateAllBtn" onclick="$id('readMenu').open = false; updateAll()" style="display:none;"></button>
                   <button class="btn-pill" onclick="$id('readMenu').open = false; openPaste('page')">키 없이 내 AI로</button>
-                  <div class="hint key-help"><b>키보드로 읽기</b><br /><kbd>←</kbd> <kbd>→</kbd> <span>쪽 넘기기</span><br /><kbd>↑</kbd> <kbd>↓</kbd> <span>스크롤 (원문을 누르면 원문이 움직여요)</span><br /><kbd>Space</kbd> <span>한 화면 내리기</span><br /><kbd>J</kbd> <kbd>K</kbd> <span>다음, 이전 단락</span><br /><kbd>Enter</kbd> <span>쉽게만 볼 때 펼치기</span><br /><kbd>⌘F</kbd> <span>논문에서 찾기</span></div>
+                  <div class="hint key-help"><b>키보드로 읽기</b><br /><kbd>←</kbd> <kbd>→</kbd> <span>쪽 넘기기</span><br /><kbd>↑</kbd> <kbd>↓</kbd> <span>스크롤 (원문을 누르면 원문이 움직여요)</span><br /><kbd>Space</kbd> <span>한 화면 내리기</span><br /><kbd>J</kbd> <kbd>K</kbd> <span>다음, 이전 단락</span><br /><kbd>Enter</kbd> <span>쉽게만 볼 때 펼치기</span><br /><kbd>⌘F</kbd> <span>논문에서 찾기</span><br /><kbd>B</kbd> <span>이 쪽 저장</span></div>
                 </div>
               </details>
             </div>
@@ -729,6 +738,7 @@
 
     /* ---------- 선 아이콘 ---------- */
     const ICONS = {
+      pagemark: '<path d="M7 3.500h10a1.500 1.500 0 0 1 1.500 1.500v14a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500z"/><path class="ribbon" d="M10.500 3.500v8l2.500-2 2.500 2v-8"/>',
       search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
       pen: '<path d="M14.500 5.500l4 4L9 19H5v-4z"/><path d="M12.500 7.500l4 4M13 20h7"/>', erase: '<path d="M8 19l-4-4a1.400 1.400 0 0 1 0-2l8.500-8.500a1.400 1.400 0 0 1 2 0l5 5a1.400 1.400 0 0 1 0 2L12 19zM8.500 8.500l7 7M8 19h12"/>',
       lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -760,6 +770,18 @@
     /* ---------- 한국어 / English ---------- */
     let lang = localStorage.getItem("cr4p_lang") || ((navigator.language || "ko").toLowerCase().startsWith("ko") ? "ko" : "en");
     const EN = {
+      "초록 테두리는 해석이 있는 쪽, 노란 밑줄은 저장한 쪽이에요.": "Green outline: has an explanation. Yellow underline: saved.",
+      "저장한 쪽": "Saved pages",
+      "이 쪽 저장": "Save this page",
+      "이 쪽 저장 (B)": "Save this page (B)",
+      "저장 취소": "Remove from saved",
+      "메모 남기기": "Add a note",
+      "{0}쪽 저장을 취소했어요.": "Page {0} removed from saved.",
+      "{0}쪽을 저장했어요. 처음 화면의 '저장한 쪽'에서 볼 수 있어요.": "Page {0} saved. Find it under Saved pages on the home screen.",
+      "{0}쪽부터 이어서 읽어요.": "Picking up at page {0}.",
+      "찾는 저장한 쪽이 없어요": "No matching saved pages",
+      "아직 저장한 쪽이 없어요": "No saved pages yet",
+      "논문을 읽다가 아래쪽 쪽 번호 옆의 저장 버튼을 누르면 여기에 모여요.": "While reading, use the save button next to the page number. Saved pages show up here.",
       "논문에서 찾기 (⌘F)": "Find in paper (⌘F)",
       "논문에서 찾기": "Find in paper",
       "찾기": "Find",
@@ -1529,7 +1551,7 @@
       const url = await pdfLink(p); if (editingId === p.id) $id("pdfDownloadLink").href = url;
     }
     setInterval(freshLink, 10 * 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) freshLink(); });
-    let pdfTurn = 0;
+    let pdfTurn = 0, askedPage = 0;
     async function loadPdf(p) {
       closePdf(); const turn = pdfTurn;
       $id("pdfEmpty").style.display = "none"; $id("pdfScroll").style.display = $id("pdfTools").style.display = "";
@@ -1537,7 +1559,8 @@
         const url = await pdfLink(p); if (turn !== pdfTurn) return;
         const doc = await (pdfTask = pdfjsLib.getDocument(url)).promise;
         if (turn !== pdfTurn) return;
-        pdfDoc = doc; goPage(curPage);
+        pdfDoc = doc; const back = wantPage; goPage(back || curPage);
+        if (back > 1 && curPage === back && !askedPage) showToast(T("{0}쪽부터 이어서 읽어요.", back));
         figuresOf(doc).then(f => { if (doc === pdfDoc) { figures = f; renderParagraphs(); } }, () => {});
       } catch (e) {
         if (turn !== pdfTurn) return;
@@ -1552,17 +1575,90 @@
     }
     function clearSheet() { for (const id of ["pdfText", "pdfHl", "pdfNums", "pdfMarks", "pdfFind"]) $id(id).innerHTML = ""; words = []; layerMap = []; stroke = null; $id("figDrag").style.display = "none"; }
 
+    /* ---------- 마지막으로 읽은 쪽과 저장한 쪽: 나만 본다. 이 기기에 바로 적고, 로그인했으면 계정에도 저장한다 ---------- */
+    const readCache = {}, readKey = () => "cr4p_reading_" + (currentUser?.id || "guest");        // { last: { 논문: { p, t, u } }, saved: { "논문|쪽": { id, p, n, t, u, x } } } u=아직 계정에 없음, x=지움
+    const readParse = k => { let v; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) {} return { last: v?.last || {}, saved: v?.saved || {} }; };
+    const reading = () => readCache[readKey()] ??= readParse(readKey());
+    const keepReading = () => { try { localStorage.setItem(readKey(), JSON.stringify(reading())); } catch (e) {} };
+    addEventListener("storage", e => { if (e.key?.startsWith("cr4p_reading_")) { delete readCache[e.key]; if (editingId) drawPageBar(); else renderHome(); } });        // 다른 탭에서 바꾼 것
+    let wantPage = 0, readTimer, readQueue = Promise.resolve(), readSynced = "", noReadTable = false;
+    const lastPage = id => reading().last[id]?.p || 0, savedAt = (id, n) => { const v = reading().saved[id + "|" + n]; return v && !v.x ? v : null; };
+    // 내가 마지막으로 읽은 쪽. 기록이 없으면 내 논문에 직접 적어 둔 쪽
+    const pageOf = p => lastPage(p.id) || (currentUser && p.user_id === currentUser.id ? p.current_page || 0 : 0);
+    function noteRead(id, n) {
+      if (lastPage(id) === n) return;
+      reading().last[id] = { p: n, t: Date.now(), u: 1 }; keepReading(); pushSoon();
+    }
+    function toggleSaved(id = editingId, n = curPage) {
+      const old = savedAt(id, n), k = id + "|" + n, sel = getSelection(), quote = id === editingId && $id("pdfText").contains(sel.anchorNode) ? String(sel).replace(/-\s*\n/g, "").replace(/\s+/g, " ").trim().slice(0, 200) : "";
+      reading().saved[k] = old ? { ...old, x: 1, u: 1 } : { id, p: n, n: quote, t: Date.now(), u: 1 };
+      keepReading(); pushSoon(); if (editingId) drawPageBar(); else renderHome();
+      showToast(old ? T("{0}쪽 저장을 취소했어요.", n) : T("{0}쪽을 저장했어요. 처음 화면의 '저장한 쪽'에서 볼 수 있어요.", n));
+    }
+    function saveNote(k, text) {
+      const v = reading().saved[k]; if (!v || v.x || v.n === text.trim()) return;
+      reading().saved[k] = { ...v, n: text.trim().slice(0, 300), u: 1 }; keepReading(); pushSoon();
+    }
+    function pushSoon() { clearTimeout(readTimer); readTimer = setTimeout(pushReading, 1500); }
+    const noTable = e => { if (["PGRST205", "42P01"].includes(e?.code)) noReadTable = true; return Boolean(e); };
+    function pushReading() {
+      clearTimeout(readTimer);
+      return readQueue = readQueue.then(async () => {
+        const uid = currentUser?.id, k = readKey(); if (!uid || noReadTable) return;
+        const { last, saved } = reading(), known = id => papers.some(p => p.id === id), iso = t => new Date(t).toISOString();
+        // 보내는 동안 또 바뀐 것은 다음에 다시 보낸다
+        const done = (kind, list) => { if (readKey() !== k) return; for (const [key, v] of list) if (reading()[kind][key] === v) { if (v.x) delete reading()[kind][key]; else delete v.u; } keepReading(); };
+        const a = Object.entries(last).filter(([id, v]) => v.u && known(id)), b = Object.entries(saved).filter(([, v]) => v.u && !v.x && known(v.id)), c = Object.entries(saved).filter(([, v]) => v.u && v.x);
+        if (a.length) { const { error } = await sb.from("reading_pages").upsert(a.map(([id, v]) => ({ paper_id: id, page: v.p, read_at: iso(v.t) })), { onConflict: "user_id,paper_id" }); if (noTable(error)) return; done("last", a); }
+        if (b.length && currentUser?.id === uid) { const { error } = await sb.from("saved_pages").upsert(b.map(([, v]) => ({ paper_id: v.id, page: v.p, note: v.n, saved_at: iso(v.t) })), { onConflict: "user_id,paper_id,page" }); if (noTable(error)) return; done("saved", b); }
+        for (const x of c) { if (currentUser?.id !== uid) return; const { error } = await sb.from("saved_pages").delete().eq("user_id", uid).eq("paper_id", x[1].id).eq("page", x[1].p); if (noTable(error)) return; done("saved", [x]); }
+      }).catch(() => {});
+    }
+    let readLoadedAt = 0;
+    function loadReading() {        // 다른 기기에서 읽은 자리를 가져온다
+      const uid = currentUser?.id; if (!uid || noReadTable || readSynced === uid && Date.now() - readLoadedAt < 60000) return;
+      const guest = readParse("cr4p_reading_guest"), mine = reading();        // 로그인 전에 남긴 것은 내 계정으로 옮긴다
+      for (const kind of ["last", "saved"]) for (const [k, v] of Object.entries(guest[kind])) if (!v.x && !(mine[kind][k]?.t > v.t)) mine[kind][k] = { ...v, u: 1 };
+      keepReading(); localStorage.removeItem("cr4p_reading_guest"); delete readCache["cr4p_reading_guest"];
+      readSynced = uid; readLoadedAt = Date.now();
+      readQueue = readQueue.then(async () => {
+        const [L, V] = await Promise.all([
+          sb.from("reading_pages").select("paper_id, page, read_at").eq("user_id", uid).order("read_at", { ascending: false }).limit(1000),
+          sb.from("saved_pages").select("paper_id, page, note, saved_at").eq("user_id", uid).order("saved_at", { ascending: false }).limit(1000)
+        ]);
+        if (noTable(L.error) || noTable(V.error) || currentUser?.id !== uid) return;
+        const { last, saved } = reading(), there = new Set();
+        for (const r of L.data) { const t = Date.parse(r.read_at), v = last[r.paper_id]; if (!v || !v.u || t > v.t) last[r.paper_id] = { p: r.page, t }; }
+        for (const r of V.data) { const k = r.paper_id + "|" + r.page; there.add(k); if (!saved[k]?.u) saved[k] = { id: r.paper_id, p: r.page, n: r.note || "", t: Date.parse(r.saved_at) }; }
+        if (V.data.length < 1000) for (const k in saved) if (!saved[k].u && !there.has(k)) delete saved[k];        // 다른 기기에서 지운 것
+        keepReading(); if (editingId) drawPageBar(); else renderHome();
+      }).catch(() => {});
+      pushReading();
+    }
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pushReading(); else loadReading(); });
+    function renderSaved(grid, q) {
+      if (grid.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;        // 메모를 쓰는 중에는 다시 그리지 않는다
+      const list = Object.entries(reading().saved).map(([k, v]) => ({ ...v, k, paper: papers.find(p => p.id === v.id) }))
+        .filter(v => !v.x && v.paper && (!tagFilter || (v.paper.tags || []).some(t => t.toLowerCase() === tagFilter.toLowerCase())) && (v.paper.title + " " + v.n).toLowerCase().includes(q)).sort((a, b) => b.t - a.t);
+      if (!list.length) { grid.innerHTML = `<div class="empty-state"><div style="font-size:15px; font-weight:700; color:var(--text);">${q || tagFilter ? T("찾는 저장한 쪽이 없어요") : T("아직 저장한 쪽이 없어요")}</div><div class="hint">${T("논문을 읽다가 아래쪽 쪽 번호 옆의 저장 버튼을 누르면 여기에 모여요.")}</div></div>`; return; }
+      grid.innerHTML = list.map(v => `<div class="saved-item"><button class="saved-open" data-id="${escapeAttr(v.id)}" onclick="openReview(this.dataset.id, ${Number(v.p)})"><b>${T("{0}쪽", Number(v.p))}</b><span>${escapeHtml(v.paper.title)}</span></button>
+        <input type="text" maxlength="300" data-k="${escapeAttr(v.k)}" value="${escapeAttr(v.n)}" placeholder="${T("메모 남기기")}" aria-label="${T("메모 남기기")}" onchange="saveNote(this.dataset.k, this.value)" onkeydown="if (event.key === 'Enter' && !event.isComposing) this.blur()" />
+        <time>${timeAgo(new Date(v.t).toISOString())}</time><button class="saved-x" data-id="${escapeAttr(v.id)}" onclick="toggleSaved(this.dataset.id, ${Number(v.p)})" aria-label="${T("저장 취소")}" title="${T("저장 취소")}">${ic("x")}</button></div>`).join("");
+    }
+
     function goPage(n) {
-      curPage = Math.min(pageTotal(), Math.max(1, Math.round(Number(n)) || 1));
+      wantPage = 0; curPage = Math.min(pageTotal(), Math.max(1, Math.round(Number(n)) || 1));
       keyGoal = {}; clearSheet(); $id("pdfScroll").scrollTop = 0; $id("reviewPane").scrollTop = 0;
       drawPageBar(true); drawPdfPage(); renderParagraphs();
       if (viewMode === "review") $id("trans-p" + curPage)?.scrollIntoView({ block: "start" });
+      if (pdfDoc && editingId) { noteRead(editingId, curPage); $id("editCurrent").value = curPage; }
     }
     function drawPageBar(scroll) {
       const total = pageTotal(), done = n => seen(editingId, n)?.cards, strip = $id("pageStrip");
       strip.innerHTML = Array.from({ length: total }, (_, i) => i + 1).map(n =>
-        `<button class="${n === curPage ? "on" : ""} ${transBusy?.id === editingId && transBusy.page === n ? "busy" : ""} ${done(n) ? "done" : ""}" onclick="togglePages(false); goPage(${n})" aria-label="${T("{0}쪽", n)}${done(n) ? ", " + T("해석 있음") : ""}"${n === curPage ? ' aria-current="page"' : ""}>${n}</button>`).join("");
+        `<button class="${n === curPage ? "on" : ""} ${transBusy?.id === editingId && transBusy.page === n ? "busy" : ""} ${done(n) ? "done" : ""} ${savedAt(editingId, n) ? "saved" : ""}" onclick="togglePages(false); goPage(${n})" aria-label="${T("{0}쪽", n)}${done(n) ? ", " + T("해석 있음") : ""}${savedAt(editingId, n) ? ", " + T("저장한 쪽") : ""}"${n === curPage ? ' aria-current="page"' : ""}>${n}</button>`).join("");
       $id("pageCount").textContent = `${curPage} / ${total}`;
+      const kept = Boolean(savedAt(editingId, curPage)); $id("pageSave").classList.toggle("on", kept); $id("pageSave").setAttribute("aria-pressed", kept);
       $id("pagePrev").disabled = curPage <= 1; $id("pageNext").disabled = curPage >= total;
       const on = strip.querySelector(".on");
       if (scroll && on) strip.scrollTop = on.offsetTop - strip.offsetTop - strip.clientHeight / 2;
@@ -2503,6 +2599,7 @@ ${text.slice(0, 160000)}`;
       if (!pdfDoc || viewMode === "sum") return;
       if (e.key === "ArrowLeft") goPage(curPage - 1);
       if (e.key === "ArrowRight") goPage(curPage + 1);
+      if (e.code === "KeyB" && !e.repeat) toggleSaved();
       if (viewMode !== "pdf" && (e.code === "KeyJ" || e.code === "KeyK")) { e.preventDefault(); stepPara(e.code === "KeyJ" ? 1 : -1); }
       if (e.key === "Enter" && !onButton) {
         const el = e.target.closest?.(".para-card[data-i]") || document.querySelector("#paraResultList .para-card.on"); if (!el) return;
@@ -2669,7 +2766,7 @@ ${text.slice(0, 160000)}`;
       myFollowingIds = currentUser ? followingOf(currentUser.id) : [];
       const me = currentUser && profiles.find(x => x.id === currentUser.id); if (me) myStatus = me.status;
       await signPhotos();
-      updateAuthUI(); renderGrid(); renderPeople(); backUpExplanations(); fixMyPapers(); dropFiles();
+      updateAuthUI(); renderGrid(); renderPeople(); backUpExplanations(); fixMyPapers(); dropFiles(); loadReading();
       await fetchMessages();
     }
 
@@ -3215,6 +3312,9 @@ ${text.slice(0, 160000)}`;
     function renderGrid() { fillFilters(); renderHome(); renderProfile(); }
     function renderHome() {
       const grid = document.getElementById("paperGrid"), q = document.getElementById("searchInput").value.trim().toLowerCase(), sort = document.getElementById("sortSelect").value, field = document.getElementById("fieldFilter").value, type = document.getElementById("typeFilter").value;
+      const savedView = scopeFilter === "saved"; grid.classList.toggle("saved-list", savedView);
+      for (const id of ["fieldFilter", "typeFilter", "sortSelect"]) $id(id).style.display = savedView ? "none" : "";
+      if (savedView) { renderSaved(grid, q); return; }
       let list = papers.filter(p => {
         if (scopeFilter === "mine" && (!currentUser || p.user_id !== currentUser.id)) return false;
         if (scopeFilter === "following" && !myFollowingIds.includes(p.user_id)) return false;
@@ -3230,13 +3330,13 @@ ${text.slice(0, 160000)}`;
       }
       if (sort === "recent") list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       if (sort === "popular") list.sort((a, b) => ((b.likes || 0) + repostCount(b.id) * 2) - ((a.likes || 0) + repostCount(a.id) * 2));
-      if (sort === "progress") list.sort((a, b) => (b.current_page / (b.total_pages || 1)) - (a.current_page / (a.total_pages || 1)));
+      if (sort === "progress") list.sort((a, b) => (pageOf(b) / (b.total_pages || 1)) - (pageOf(a) / (a.total_pages || 1)));
       if (sort === "title") list.sort((a, b) => a.title.localeCompare(b.title));
 
       grid.innerHTML = list.map(paperCard).join("");
     }
     function paperCard(p) {
-        const pct = Math.min(100, Math.round(((p.current_page || 0) / (p.total_pages || 1)) * 100));
+        const pct = Math.min(100, Math.round((pageOf(p) / (p.total_pages || 1)) * 100));
         const isMine = currentUser && p.user_id === currentUser.id, isBm = bookmarkedIds.includes(p.id), cCount = (commentsMap[p.id] || []).length;
         const prof = profiles.find(x => x.id === p.user_id), st = liveStatus(prof);
         const tagsHtml = (p.tags || []).length ? `<div class="tag-row">${p.tags.slice(0, 3).map(t => `<button class="tag-pill" data-tag="${escapeAttr(t)}" onclick="event.stopPropagation(); filterByTag(this.dataset.tag)">#${escapeHtml(t)}</button>`).join("")}${p.tags.length > 3 ? `<span class="hint" title="${escapeAttr(p.tags.slice(3).map(t => "#" + t).join(" "))}">+${p.tags.length - 3}</span>` : ""}</div>` : "";
@@ -3246,7 +3346,7 @@ ${text.slice(0, 160000)}`;
           <div class="card-title" onclick="openReview('${p.id}')">${p.is_private ? ic("lock") : ""}${escapeHtml(p.title)}</div>
           <div class="card-authors" title="${escapeAttr(p.authors)}">${authorLabel(p.authors)}</div>
           <div class="uploader-row"><span class="avatar-wrap" style="margin-right:2px;">${p.author_avatar ? `<img src="${p.author_avatar}" class="comment-avatar-img" style="margin:0;" />` : ic("user")}<span data-live="${p.user_id}" class="status-dot ${st}" style="width:7px;height:7px;border-width:1.5px;"></span></span><button class="name-link" onclick="openProfile('${p.user_id}')">${T("올린 사람:")} ${escapeHtml(p.author_name || T("익명"))}</button></div>
-          <div class="card-meta">${T("{0} / {1}쪽", p.current_page || 0, p.total_pages || 1)} · ${fieldNames(p.category)}${p.paper_type ? " · " + typeName(p.paper_type) : ""}</div>
+          <div class="card-meta">${T("{0} / {1}쪽", pageOf(p), p.total_pages || 1)} · ${fieldNames(p.category)}${p.paper_type ? " · " + typeName(p.paper_type) : ""}</div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           ${tagsHtml}
           <div class="social-bar"><div class="social-left"><button class="social-btn" onclick="toggleLike('${p.id}')" aria-label="${T("좋아요")}">${ic("heart")}<span>${p.likes || 0}</span></button><button class="social-btn" ${repostedByMe(p.id) ? 'style="color:var(--repost);" aria-pressed="true"' : ""} onclick="toggleRepost('${p.id}')" title="${T("리포스트")}" aria-label="${T("리포스트")}">${ic("repeat")}<span>${repostCount(p.id)}</span></button><button class="social-btn" onclick="openComments('${p.id}')" title="${T("댓글")}" aria-label="${T("댓글")}">${ic("comment")}<span>${cCount}</span></button>${p.pdf_url ? `<a class="social-btn" href="${escapeAttr(p.pdf_url)}" target="_blank" download title="${T("PDF 다운로드")}" aria-label="${T("PDF 다운로드")}">${ic("download")}</a>` : ""}</div><button class="social-btn ${isBm ? "bookmarked" : ""}" onclick="toggleBookmark('${p.id}')" aria-pressed="${isBm}" title="${T("북마크")}" aria-label="${T("북마크")}">${ic("bookmark")}</button></div>
@@ -3275,14 +3375,14 @@ ${text.slice(0, 160000)}`;
     }
     async function deletePaper(id) { if (!confirm(T("이 논문을 삭제할까요? 논문, PDF 파일, 해석이 모두 지워지고 되돌릴 수 없어요."))) return; const path = pdfPath(papers.find(x => x.id === id)); const { data: rows, error } = await sb.from("papers").delete().eq("id", id).select("id"); if (error || rows && !rows.length) { showToast(T("삭제 오류: {0}", error?.message || T("내가 올린 논문만 지울 수 있어요."))); return; } const clean = !path || await dropFile(path); if (transAll?.id === id) transAll.stop = true; for (const l of ["ko", "en"]) { delete transCache[transKey(id, l)]; localStorage.removeItem(transKey(id, l)); delete sharedRows[transKey(id, l)]; delete sharedLoad[transKey(id, l)]; } await fetchAll(); showToast(clean ? T("삭제되었습니다.") : T("논문은 지웠어요. PDF 파일은 아직 못 지워서 다음에 다시 지울게요.")); }
 
-    function openReview(id) {
+    function openReview(id, page = 0) {        // page가 없으면 마지막으로 읽은 쪽에서 연다
       const p = papers.find(x => x.id === id); if (!p) return;
       editingId = id;
       const dlLink = document.getElementById("pdfDownloadLink");
       document.getElementById("reviewModal").classList.add("open");
       document.getElementById("pageBar").style.display = p.pdf_url ? "" : "none";
       $id("splitBody").classList.toggle("has-pdf", Boolean(p.pdf_url));
-      curPage = Math.max(1, p.current_page || 1); setZoom(100);
+      askedPage = page; curPage = page || pageOf(p) || 1; const first = curPage; setZoom(100);
       if (p.pdf_url) {
         dlLink.style.display = "inline-flex"; dlLink.removeAttribute("href"); freshLink();
         setSplitMode("split"); loadPdf(p);
@@ -3292,11 +3392,12 @@ ${text.slice(0, 160000)}`;
         $id("pdfEmpty").style.display = "grid"; $id("pdfEmpty").textContent = T("저장된 PDF 원본이 없습니다.");
         setSplitMode("review");
       }
-      setSide("read"); goPage(curPage); loadShared(id); loadMarks(id);
+      setSide("read"); goPage(curPage); wantPage = first;        // 저장된 전체 쪽수가 틀려도 PDF가 열리면 이 쪽으로 간다
+      loadShared(id); loadMarks(id);
 
       document.getElementById("editTitle").value = p.title;
       document.getElementById("editAuthors").value = p.authors || "";
-      document.getElementById("editCurrent").value = p.current_page || 1;
+      document.getElementById("editCurrent").value = pageOf(p) || 1;
       document.getElementById("editTotal").value = p.total_pages || 1;
       document.getElementById("editReviewed").value = p.reviewed_pages || 0;
       fillPickers(p.category || NONE, p.paper_type || "");
@@ -3308,7 +3409,7 @@ ${text.slice(0, 160000)}`;
       document.getElementById("autofillBtn").style.display = p.pdf_url && currentUser && p.user_id === currentUser.id ? "" : "none";
       document.getElementById("saveReviewBtn").style.display = (currentUser && p.user_id === currentUser.id) ? "inline-block" : "none";
     }
-    function closeReview() { delete sharedLoad[transKey(editingId)]; document.getElementById("reviewModal").classList.remove("open"); closePdf(); editingId = null; tick(); }
+    function closeReview() { delete sharedLoad[transKey(editingId)]; document.getElementById("reviewModal").classList.remove("open"); closePdf(); editingId = null; tick(); pushReading(); renderHome(); }
     async function saveReview() {
       const p = papers.find(x => x.id === editingId); if (!p) return;
       if (document.getElementById("fieldNew").value.trim()) addField(); if (document.getElementById("tagNew").value.trim()) addTags();        // 추가를 누르지 않고 저장해도 넣는다
@@ -3325,6 +3426,7 @@ ${text.slice(0, 160000)}`;
       };
       const { error } = await sb.from("papers").update(updates).eq("id", editingId);
       if (error) { showToast(T("저장 오류: {0}", error.message)); return; }
+      if (p.pdf_url && updates.current_page) noteRead(p.id, updates.current_page);
       await fetchAll(); closeReview(); showToast(T("DB에 저장되었습니다!"));
     }
 
